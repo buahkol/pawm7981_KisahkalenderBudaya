@@ -1,0 +1,36 @@
+// Kartu satu kisah: thumbnail, label jenis, judul, ringkasan, jumlah baca & simpan
+import { Pressable, View, StyleSheet } from 'react-native';
+import { Feather } from '@expo/vector-icons';
+import Teks from './Teks';
+import Gambar from './Gambar';
+import LabelJenis from './LabelJenis';
+import { warna } from '../theme';
+
+export default function KartuKisah({ kisah, onPress }) {
+  return (
+    <Pressable onPress={onPress} style={({ pressed }) => [styles.kartu, pressed && { opacity: 0.8 }]}>
+      <Gambar />
+      <View style={styles.isi}>
+        <LabelJenis jenis={kisah.type} />
+        <Teks tebal="bold" ukuran={14} numberOfLines={2}>{kisah.title}</Teks>
+        <Teks ukuran={12} warna={warna.redup} numberOfLines={2}>{kisah.summary}</Teks>
+        <View style={styles.meta}>
+          <Feather name="eye" size={13} color={warna.redup} />
+          <Teks tebal="medium" ukuran={11} warna={warna.redup}>{kisah.read_count_7d ?? 0}</Teks>
+          <View style={{ width: 8 }} />
+          <Feather name="bookmark" size={13} color={warna.redup} />
+          <Teks tebal="medium" ukuran={11} warna={warna.redup}>{kisah.save_count ?? 0}</Teks>
+        </View>
+      </View>
+    </Pressable>
+  );
+}
+
+const styles = StyleSheet.create({
+  kartu: {
+    flexDirection: 'row', alignItems: 'center', gap: 12, padding: 10, borderRadius: 14,
+    backgroundColor: warna.krem,
+  },
+  isi: { flex: 1, gap: 4 },
+  meta: { flexDirection: 'row', alignItems: 'center', gap: 4 },
+});
