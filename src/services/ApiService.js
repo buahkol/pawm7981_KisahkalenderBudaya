@@ -1,0 +1,312 @@
+// ============================================================
+// ApiService.js
+// SATU-SATUNYA file yang tahu alamat API. Layar (screens) cukup
+// memanggil fungsi di sini, misalnya ApiService.getStories().
+//
+// Isi:
+//   1. Helper request (fetch + token + timeout + pesan error)
+//   2. API Kisah & Kalender Budaya (backend kita)
+//   3. API Jelajah Rute  (cuaca di lokasi acara)
+//   4. API SIGAP         (fasilitas kesehatan terdekat dari acara)
+//   5. Data mock untuk mode USE_MOCK
+// ============================================================
+import {
+  USE_MOCK, KKB_BASE_URL, JELAJAH_RUTE_BASE_URL, SIGAP_BASE_URL, REQUEST_TIMEOUT,
+} from '../config';
+import mock from '../mock/data.json';
+import { keISO, tambahHari } from '../utils/tanggal';
+
+// Token disimpan di sini oleh AuthContext setelah login,
+// supaya setiap request ke backend otomatis membawa header Authorization.
+let authToken = null;
+export function setAuthToken(token) {
+  authToken = token;
+}
+
+// Error khusus supaya layar bisa membaca pesan dan status HTTP-nya
+export class ApiError extends Error {
+  constructor(message, status, details) {
+    super(message);
+    this.status = status;
+    this.details = details || [];
+  }
+}
+
+// Ubah isi error FastAPI menjadi kalimat yang bisa ditampilkan
+function bacaPesanError(data, status) {
+  const d = data && data.detail;
+  if (typeof d === 'string') return { pesan: d, rincian: [] };
+  if (d && Array.isArray(d.errors)) return { pesan: d.errors[0], rincian: d.errors };
+  if (Array.isArray(d)) {
+    // Error validasi Pydantic: [{loc: [...], msg: '...'}]
+    const rincian = d.map((e) => `${(e.loc || []).slice(-1)[0]}: ${e.msg}`);
+    return { pesan: rincian[0], rincian };
+  }
+  return { pesan: `Terjadi kesalahan (HTTP ${status})`, rincian: [] };
+}
+
+// 1. Helper request umum
+async function request(baseUrl, path, { method = 'GET', body, params, auth = false } = {}) {
+  let url = baseUrl + path;
+  if (params) {
+    const qs = Object.entries(params)
+      .filter(([, v]) => v !== undefined && v !== null && v !== '')
+      .map(([k, v]) => `${encodeURIComponent(k)}=${encodeURIComponent(v)}`)
+      .join('&');
+    if (qs) url += `?${qs}`;
+  }
+
+  const headers = { Accept: 'application/json' };
+  if (body) headers['Content-Type'] = 'application/json';
+  if (auth && authToken) headers.Authorization = `Bearer ${authToken}`;
+
+  // AbortController untuk membatalkan request yang terlalu lama
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), REQUEST_TIMEOUT);
+
+  let res;
+  try {
+    res = await fetch(url, {
+      method,
+      headers,
+      body: body ? JSON.stringify(body) : undefined,
+      signal: controller.signal,
+    });
+  } catch {
+    throw new ApiError('Tidak bisa terhubung ke server. Cek internet atau alamat API.', 0);
+  } finally {
+    clearTimeout(timer);
+  }
+
+  const text = await res.text();
+  const data = text ? JSON.parse(text) : null;
+  if (!res.ok) {
+    const { pesan, rincian } = bacaPesanError(data, res.status);
+    throw new ApiError(pesan, res.status, rincian);
+  }
+  return data;
+}
+
+const kkb = (path, opts) => request(KKB_BASE_URL, path, opts);
+
+// Pura-pura menunggu jaringan di mode mock, supaya loading terlihat
+const jeda = (ms = 400) => new Promise((r) => setTimeout(r, ms));
+
+// ============================================================
+// 5. Mock (dipakai kalau USE_MOCK = true)
+// ============================================================
+const mockState = {
+  saved: new Set(['sty_seed01']),
+  submissions: [],
+  user: null,
+};
+
+// Tanggal acara mock dihitung dari hari ini supaya kalender selalu ada isinya
+function eventsMock() {
+  const hariIni = new Date();
+  return mock.events.map((e) => {
+    const mulai = tambahHari(hariIni, e.offset_days);
+    return {
+      ...e,
+      start_date: keISO(mulai),
+      end_date: keISO(tambahHari(mulai, e.duration_days)),
+    };
+  });
+}
+
+function namaWilayah(code) {
+  const r = mock.region_codes.find((x) => x.code === code);
+  return r ? r.name : code;
+}
+
+// ============================================================
+// 2. API Kisah & Kalender Budaya
+// ============================================================
+const ApiService = {
+  // ---------- Akun ----------
+  async login(email, password) {
+    if (USE_MOCK) {
+      await jeda();
+      if (password.length < 8) throw new ApiError('Email atau kata sandi salah', 401);
+      mockState.user = {
+        id: 'usr_mock', email, display_name: email.split('@')[0], role: 'contributor',
+        home_region_code: null, published_count: 1,
+      };
+      return { access_token: 'token-mock', user: mockState.user };
+    }
+    return kkb('/api/auth/login', { method: 'POST', body: { email, password } });
+  },
+
+  async register({ email, password, display_name }) {
+    if (USE_MOCK) {
+      await jeda();
+      mockState.user = {
+        id: 'usr_mock', email, display_name, role: 'contributor', home_region_code: null, published_count: 0,
+      };
+      return { access_token: 'token-mock', user: mockState.user };
+    }
+    return kkb('/api/auth/register', { method: 'POST', body: { email, password, display_name } });
+  },
+
+  async getMe() {
+    if (USE_MOCK) return mockState.user;
+    return kkb('/api/me', { auth: true });
+  },
+
+  // ---------- Kisah ----------
+  // params: { q, type, region_code, sort: 'popular' | 'latest', limit, offset }
+  async getStories(params = {}) {
+    if (USE_MOCK) {
+      await jeda();
+      let items = mock.stories.map(({ body, sources, related_story_ids, ...ringkas }) => ringkas);
+      if (params.type) items = items.filter((s) => s.type === params.type);
+      if (params.q) {
+        const q = params.q.toLowerCase();
+        items = items.filter((s) => (s.title + s.summary).toLowerCase().includes(q));
+      }
+      items.sort((a, b) => b.popularity - a.popularity);
+      return { total: items.length, items };
+    }
+    return kkb('/api/stories', { params: { sort: 'popular', ...params } });
+  },
+
+  async getStory(id) {
+    if (USE_MOCK) {
+      await jeda();
+      const s = mock.stories.find((x) => x.id === id);
+      if (!s) throw new ApiError('Kisah tidak ditemukan', 404);
+      return { ...s, saved_by_me: mockState.saved.has(id) };
+    }
+    return kkb(`/api/stories/${id}`, { auth: true });
+  },
+
+  async saveStory(id) {
+    if (USE_MOCK) { await jeda(200); mockState.saved.add(id); return { story_id: id, saved: true }; }
+    return kkb(`/api/stories/${id}/save`, { method: 'POST', auth: true });
+  },
+
+  async unsaveStory(id) {
+    if (USE_MOCK) { await jeda(200); mockState.saved.delete(id); return { story_id: id, saved: false }; }
+    return kkb(`/api/stories/${id}/save`, { method: 'DELETE', auth: true });
+  },
+
+  async getSavedStories() {
+    if (USE_MOCK) {
+      await jeda();
+      const items = mock.stories.filter((s) => mockState.saved.has(s.id));
+      return { items };
+    }
+    return kkb('/api/me/saved', { auth: true });
+  },
+
+  // ---------- Kiriman (kontributor) ----------
+  // data: { region_code, type, title, body, sources: [{kind, url_or_ref}], oral_knowledge }
+  async submitStory(data) {
+    if (USE_MOCK) {
+      await jeda(700);
+      const sub = {
+        id: `sub_${Date.now()}`, ...data, status: 'in_review', ai_status: 'queued',
+        created_at: new Date().toISOString(),
+      };
+      mockState.submissions.unshift(sub);
+      return sub;
+    }
+    // submit=true artinya langsung dikirim ke kurator (bukan disimpan sebagai draf)
+    return kkb('/api/submissions', { method: 'POST', body: data, params: { submit: true }, auth: true });
+  },
+
+  async getMySubmissions() {
+    if (USE_MOCK) { await jeda(); return { items: mockState.submissions }; }
+    return kkb('/api/submissions', { auth: true });
+  },
+
+  // ---------- Wilayah ----------
+  async searchRegionCodes(q) {
+    if (USE_MOCK) {
+      const s = (q || '').toLowerCase();
+      return { items: mock.region_codes.filter((r) => (r.name + r.kabkota).toLowerCase().includes(s)) };
+    }
+    return kkb('/api/regions/codes', { params: { q } });
+  },
+
+  regionName: namaWilayah,
+
+  // ---------- Kalender acara ----------
+  // from, to: 'YYYY-MM-DD'
+  async getEvents({ from, to }) {
+    if (USE_MOCK) {
+      await jeda();
+      const items = eventsMock()
+        .filter((e) => e.end_date >= from && e.start_date <= to)
+        .sort((a, b) => a.start_date.localeCompare(b.start_date));
+      return { from, to, items };
+    }
+    return kkb('/api/events', { params: { from, to } });
+  },
+
+  async getEvent(id) {
+    if (USE_MOCK) {
+      await jeda();
+      const e = eventsMock().find((x) => x.id === id);
+      if (!e) throw new ApiError('Acara tidak ditemukan', 404);
+      return e;
+    }
+    return kkb(`/api/events/${id}`);
+  },
+
+  // ============================================================
+  // 3. Jelajah Rute: prakiraan cuaca di lokasi dan tanggal acara
+  //    GET {JELAJAH_RUTE_BASE_URL}/weather?lat&lon&date
+  // ============================================================
+  async getCuacaAcara({ lat, lon, date }) {
+    if (USE_MOCK || !JELAJAH_RUTE_BASE_URL) {
+      await jeda(300);
+      return { ...mock.cuaca, sumber: 'contoh' };
+    }
+    const data = await request(JELAJAH_RUTE_BASE_URL, '/weather', { params: { lat, lon, date } });
+    return keCuaca(data);
+  },
+
+  // ============================================================
+  // 4. SIGAP: fasilitas kesehatan di sekitar lokasi acara
+  //    GET {SIGAP_BASE_URL}/api/faskes?lat&lon&radius_m
+  // ============================================================
+  async getFaskesSekitar({ lat, lon, radius_m = 2000 }) {
+    if (USE_MOCK || !SIGAP_BASE_URL) {
+      await jeda(300);
+      return { items: mock.faskes, sumber: 'contoh' };
+    }
+    const data = await request(SIGAP_BASE_URL, '/api/faskes', { params: { lat, lon, radius_m } });
+    return { items: keFaskes(data), sumber: 'SIGAP' };
+  },
+};
+
+// ------------------------------------------------------------
+// Penerjemah (Anti-Corruption Layer kecil):
+// bentuk JSON kelompok lain diubah ke bentuk yang dipakai layar kita.
+// Kalau kontrak mereka berubah, cukup ubah fungsi di bawah ini.
+// ------------------------------------------------------------
+function keCuaca(d) {
+  const x = (d && (d.forecast || d.data || d)) || {};
+  return {
+    kondisi: x.summary || x.condition || x.kondisi || x.weather || '-',
+    suhu_min: x.temp_min ?? x.suhu_min ?? x.temperature_min ?? null,
+    suhu_max: x.temp_max ?? x.suhu_max ?? x.temperature_max ?? null,
+    peluang_hujan: x.rain_probability ?? x.precipitation_probability ?? x.peluang_hujan ?? null,
+    sumber: 'Jelajah Rute',
+  };
+}
+
+function keFaskes(d) {
+  const list = Array.isArray(d) ? d : (d && (d.items || d.data)) || [];
+  return list.map((f, i) => ({
+    id: f.id || String(i),
+    nama: f.nama || f.name || 'Faskes',
+    jenis: f.jenis || f.type || '',
+    jarak_m: f.jarak_m ?? f.distance_m ?? null,
+    buka_24_jam: Boolean(f.buka_24_jam ?? f.open_24h),
+    jam_buka: f.jam_buka || f.opening_hours || '',
+  }));
+}
+
+export default ApiService;
