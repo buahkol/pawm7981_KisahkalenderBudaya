@@ -1,0 +1,150 @@
+// Form kirim kisah dengan validasi yang sama dengan aturan backend:
+//   judul wajib (maks 150), jenis wajib, kecamatan wajib,
+//   isi 150 sampai 3000 karakter, minimal satu sumber ATAU tandai pengetahuan lisan.
+import { useEffect, useState } from 'react';
+import { View, Pressable, Switch, Alert, StyleSheet } from 'react-native';
+import { Feather } from '@expo/vector-icons';
+import Layar from '../components/Layar';
+import Teks from '../components/Teks';
+import Input from '../components/Input';
+import Chip from '../components/Chip';
+import Tombol from '../components/Tombol';
+import ApiService from '../services/ApiService';
+import { warna, JENIS_KISAH } from '../theme';
+
+const ISI_MIN = 150;
+const ISI_MAKS = 3000;
+const FORM_KOSONG = { title: '', type: '', region: null, body: '', sumber: '', oral: false };
+
+export default function KirimKisahScreen({ navigation }) {
+  const [form, setForm] = useState(FORM_KOSONG);
+  const [error, setError] = useState({});
+  const [loading, setLoading] = useState(false);
+  const [cariWilayah, setCariWilayah] = useState('');
+  const [saranWilayah, setSaranWilayah] = useState([]);
+
+  const ubah = (kunci, nilai) => setForm((f) => ({ ...f, [kunci]: nilai }));
+
+  // Cari kecamatan saat user mengetik (minimal 2 huruf)
+  useEffect(() => {
+    if (form.region || cariWilayah.trim().length < 2) return;
+    const t = setTimeout(async () => {
+      try {
+        const hasil = await ApiService.searchRegionCodes(cariWilayah.trim());
+        setSaranWilayah(hasil.items.slice(0, 5));
+      } catch { setSaranWilayah([]); }
+    }, 300);
+    return () => clearTimeout(t);
+  }, [cariWilayah, form.region]);
+
+  const tampilSaran = form.region || cariWilayah.trim().length < 2 ? [] : saranWilayah;
+
+  function validasi() {
+    const e = {};
+    if (!form.title.trim()) e.title = 'Judul wajib diisi';
+    else if (form.title.length > 150) e.title = 'Judul maksimal 150 karakter';
+    if (!form.type) e.type = 'Pilih salah satu jenis';
+    if (!form.region) e.region = 'Kecamatan wajib dipilih dari daftar';
+    const n = form.body.trim().length;
+    if (n < ISI_MIN || n > ISI_MAKS) e.body = `Isi kisah ${ISI_MIN} sampai ${ISI_MAKS} karakter (sekarang ${n})`;
+    if (!form.sumber.trim() && !form.oral) e.sumber = 'Isi sumber, atau tandai sebagai pengetahuan lisan warga';
+    setError(e);
+    return Object.keys(e).length === 0;
+  }
+
+  async function kirim() {
+    if (!validasi()) return;
+    setLoading(true);
+    try {
+      const sumber = form.sumber.trim();
+      await ApiService.submitStory({
+        title: form.title.trim(),
+        type: form.type,
+        region_code: form.region.code,
+        body: form.body.trim(),
+        sources: sumber ? [{ kind: sumber.includes('wikipedia.org') ? 'wikipedia' : 'lainnya', url_or_ref: sumber }] : [],
+        oral_knowledge: form.oral,
+      });
+      setForm(FORM_KOSONG);
+      setCariWilayah('');
+      Alert.alert('Terkirim', 'Kisahmu sedang dirapikan AI lalu dicek kurator.', [
+        { text: 'Lihat kiriman', onPress: () => navigation.navigate('ProfilTab', { screen: 'KirimanSaya' }) },
+        { text: 'OK' },
+      ]);
+    } catch (err) {
+      // Error dari backend (misal 422) ditampilkan di atas tombol
+      setError({ umum: err.details?.length ? err.details.join('\n') : err.message });
+    } finally {
+      setLoading(false);
+    }
+  }
+
+  return (
+    <Layar scroll>
+      <Teks tebal="extrabold" ukuran={22}>Kirim Kisah</Teks>
+      <Teks ukuran={13} warna={warna.redup}>Kisahmu akan dirapikan AI lalu dicek kurator</Teks>
+
+      <Input label="Judul kisah" placeholder="Contoh: Asal Usul Situ Patenggang" value={form.title}
+        onChangeText={(v) => ubah('title', v)} error={error.title} maxLength={150} />
+
+      <View style={{ gap: 6 }}>
+        <Teks tebal="semibold" ukuran={12}>Jenis</Teks>
+        <View style={styles.chips}>
+          {JENIS_KISAH.map((j) => (
+            <Chip key={j.value} label={j.label} aktif={form.type === j.value} onPress={() => ubah('type', j.value)} />
+          ))}
+        </View>
+        {error.type ? <Teks tebal="medium" ukuran={11} warna={warna.merah}>{error.type}</Teks> : null}
+      </View>
+
+      {form.region ? (
+        <View style={{ gap: 6 }}>
+          <Teks tebal="semibold" ukuran={12}>Kecamatan</Teks>
+          <View style={styles.wilayahTerpilih}>
+            <Feather name="map-pin" size={16} color={warna.cokelat} />
+            <Teks tebal="semibold" style={{ flex: 1 }}>{form.region.name}, {form.region.kabkota}</Teks>
+            <Pressable onPress={() => ubah('region', null)} hitSlop={10}>
+              <Feather name="x" size={18} color={warna.redup} />
+            </Pressable>
+          </View>
+        </View>
+      ) : (
+        <View style={{ gap: 6 }}>
+          <Input label="Kecamatan" ikon="map-pin" placeholder="Ketik nama kecamatan..." value={cariWilayah}
+            onChangeText={setCariWilayah} error={error.region} />
+          {tampilSaran.map((r) => (
+            <Pressable key={r.code} style={styles.saran} onPress={() => { ubah('region', r); setCariWilayah(''); }}>
+              <Teks tebal="semibold" ukuran={13}>{r.name}</Teks>
+              <Teks ukuran={11} warna={warna.redup}>{r.kabkota}</Teks>
+            </Pressable>
+          ))}
+        </View>
+      )}
+
+      <Input label={`Isi kisah (${form.body.trim().length}/${ISI_MAKS})`} placeholder={`Ceritakan kisahnya minimal ${ISI_MIN} karakter...`}
+        value={form.body} onChangeText={(v) => ubah('body', v)} multiline error={error.body} maxLength={ISI_MAKS} />
+
+      <Input label="Sumber" placeholder="Link Wikipedia, judul buku, atau nama narasumber" value={form.sumber}
+        onChangeText={(v) => ubah('sumber', v)} autoCapitalize="none" error={error.sumber} />
+
+      <View style={styles.saklar}>
+        <Teks ukuran={13} style={{ flex: 1 }}>Ini pengetahuan lisan warga (tanpa sumber tertulis)</Teks>
+        <Switch value={form.oral} onValueChange={(v) => ubah('oral', v)}
+          trackColor={{ true: warna.tan, false: '#ddd' }} thumbColor={form.oral ? warna.cokelat : '#fff'} />
+      </View>
+
+      {error.umum ? <Teks tebal="medium" ukuran={12} warna={warna.merah}>{error.umum}</Teks> : null}
+      <Tombol label="Kirim ke Kurator" ikon="send" onPress={kirim} loading={loading} />
+    </Layar>
+  );
+}
+
+const styles = StyleSheet.create({
+  chips: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
+  wilayahTerpilih: {
+    flexDirection: 'row', alignItems: 'center', gap: 8, backgroundColor: warna.krem,
+    borderRadius: 20, paddingHorizontal: 14, paddingVertical: 12,
+  },
+  saran: { backgroundColor: warna.abuMenu, borderRadius: 12, paddingHorizontal: 14, paddingVertical: 10 },
+  saklar: { flexDirection: 'row', alignItems: 'center', gap: 12 },
+});
