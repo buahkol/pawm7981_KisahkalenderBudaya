@@ -1,0 +1,97 @@
+import { useEffect, useState } from 'react';
+import { View, Linking } from 'react-native';
+import { Feather } from '@expo/vector-icons';
+import Layar from '../components/Layar';
+import Teks from '../components/Teks';
+import Gambar from '../components/Gambar';
+import LabelJenis from '../components/LabelJenis';
+import Tombol from '../components/Tombol';
+import TombolKembali from '../components/TombolKembali';
+import { Memuat, PesanError } from '../components/Status';
+import ApiService from '../services/ApiService';
+import { warna } from '../theme';
+
+export default function DetailKisahScreen({ route }) {
+  const { id } = route.params; // id dikirim dari Beranda lewat navigation.navigate
+  const [kisah, setKisah] = useState(null);
+  const [error, setError] = useState(null);
+  const [menyimpan, setMenyimpan] = useState(false);
+
+  const [percobaan, setPercobaan] = useState(0); // naik 1 setiap tombol "Coba lagi" ditekan
+
+  useEffect(() => {
+    let batal = false;
+    (async () => {
+      try {
+        const hasil = await ApiService.getStory(id);
+        if (batal) return;
+        setKisah(hasil);
+        setError(null);
+      } catch (err) {
+        if (!batal) setError(err.message);
+      }
+    })();
+    return () => { batal = true; };
+  }, [id, percobaan]);
+
+  const cobaLagi = () => { setError(null); setPercobaan((n) => n + 1); };
+
+  async function toggleSimpan() {
+    setMenyimpan(true);
+    try {
+      if (kisah.saved_by_me) {
+        await ApiService.unsaveStory(id);
+        setKisah({ ...kisah, saved_by_me: false, save_count: kisah.save_count - 1 });
+      } else {
+        await ApiService.saveStory(id);
+        setKisah({ ...kisah, saved_by_me: true, save_count: kisah.save_count + 1 });
+      }
+    } catch (err) {
+      setError(err.message);
+    } finally {
+      setMenyimpan(false);
+    }
+  }
+
+  if (error && !kisah) return <Layar><TombolKembali /><PesanError pesan={error} onCobaLagi={cobaLagi} /></Layar>;
+  if (!kisah) return <Layar><TombolKembali /><Memuat /></Layar>;
+
+  return (
+    <Layar scroll>
+      <TombolKembali />
+      <Gambar tinggi={180} />
+      <LabelJenis jenis={kisah.type} />
+      <Teks tebal="extrabold" ukuran={20}>{kisah.title}</Teks>
+      <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4, flexWrap: 'wrap' }}>
+        <Feather name="map-pin" size={13} color={warna.redup} />
+        <Teks tebal="medium" ukuran={12} warna={warna.redup}>{ApiService.regionName(kisah.region_code)}</Teks>
+        <View style={{ width: 8 }} />
+        <Feather name="eye" size={13} color={warna.redup} />
+        <Teks tebal="medium" ukuran={12} warna={warna.redup}>{kisah.read_count_7d}</Teks>
+        <View style={{ width: 8 }} />
+        <Feather name="bookmark" size={13} color={warna.redup} />
+        <Teks tebal="medium" ukuran={12} warna={warna.redup}>{kisah.save_count}</Teks>
+      </View>
+      <Teks ukuran={14} style={{ lineHeight: 22 }}>{kisah.body}</Teks>
+      {kisah.sources?.length ? (
+        <View style={{ gap: 4 }}>
+          <Teks tebal="semibold" ukuran={12} warna={warna.redup}>Sumber</Teks>
+          {kisah.sources.map((s, i) => (
+            <Teks key={i} ukuran={12} warna={warna.cokelat} onPress={() => s.url_or_ref?.startsWith('http') && Linking.openURL(s.url_or_ref)}>
+              {s.url_or_ref}
+            </Teks>
+          ))}
+        </View>
+      ) : null}
+      <Teks ukuran={11} warna={warna.redup}>Ditulis oleh {kisah.author_display}</Teks>
+      {error ? <Teks ukuran={12} warna={warna.merah}>{error}</Teks> : null}
+      <Tombol
+        label={kisah.saved_by_me ? 'Hapus dari Tersimpan' : 'Simpan Kisah'}
+        ikon="bookmark"
+        sekunder={kisah.saved_by_me}
+        loading={menyimpan}
+        onPress={toggleSimpan}
+      />
+    </Layar>
+  );
+}

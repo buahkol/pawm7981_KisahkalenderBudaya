@@ -1,0 +1,83 @@
+import { useCallback, useEffect, useState } from 'react';
+import { View, FlatList, ScrollView, RefreshControl, StyleSheet } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import Teks from '../components/Teks';
+import Input from '../components/Input';
+import Chip from '../components/Chip';
+import KartuKisah from '../components/KartuKisah';
+import { Memuat, PesanError, Kosong } from '../components/Status';
+import ApiService from '../services/ApiService';
+import { useAuth } from '../context/AuthContext';
+import { warna, JENIS_KISAH } from '../theme';
+
+const FILTER = [{ value: '', label: 'Semua' }, ...JENIS_KISAH];
+
+export default function BerandaScreen({ navigation }) {
+  const { user } = useAuth();
+  const insets = useSafeAreaInsets();
+  const [cari, setCari] = useState('');
+  const [jenis, setJenis] = useState('');
+  const [kisah, setKisah] = useState([]);
+  const [memuat, setMemuat] = useState(true);
+  const [error, setError] = useState(null);
+
+  // useCallback supaya fungsi ini hanya berubah kalau cari/jenis berubah
+  const ambilData = useCallback(async () => {
+    setError(null);
+    try {
+      const hasil = await ApiService.getStories({ q: cari.trim(), type: jenis, sort: 'popular', limit: 30 });
+      setKisah(hasil.items);
+    } catch (err) {
+      setError(err.message);
+    } finally {
+      setMemuat(false);
+    }
+  }, [cari, jenis]);
+
+  const ubahCari = (teks) => { setCari(teks); setMemuat(true); };
+  const ubahJenis = (nilai) => { setJenis(nilai); setMemuat(true); };
+
+  // Ambil ulang data 400 ms setelah user berhenti mengetik (debounce)
+  useEffect(() => {
+    const t = setTimeout(ambilData, 400);
+    return () => clearTimeout(t);
+  }, [ambilData]);
+
+  const header = (
+    <View style={{ gap: 12, paddingBottom: 12 }}>
+      <View>
+        <Teks tebal="extrabold" ukuran={22}>Halo, {user?.display_name || 'Penjelajah'}</Teks>
+        <Teks ukuran={13} warna={warna.redup}>Jelajahi kisah budaya Bandung Raya</Teks>
+      </View>
+      <Input ikon="search" placeholder="Cari kisah, tempat, tradisi..." value={cari} onChangeText={ubahCari} />
+      <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 8 }}>
+        {FILTER.map((f) => (
+          <Chip key={f.value} label={f.label} aktif={jenis === f.value} onPress={() => ubahJenis(f.value)} />
+        ))}
+      </ScrollView>
+      <Teks tebal="bold" ukuran={15}>Kisah Populer</Teks>
+    </View>
+  );
+
+  return (
+    <FlatList
+      style={styles.latar}
+      contentContainerStyle={{ paddingHorizontal: 16, paddingTop: insets.top + 8, paddingBottom: 24 }}
+      data={memuat || error ? [] : kisah}
+      keyExtractor={(item) => item.id}
+      ListHeaderComponent={header}
+      ItemSeparatorComponent={() => <View style={{ height: 12 }} />}
+      renderItem={({ item }) => (
+        <KartuKisah kisah={item} onPress={() => navigation.navigate('DetailKisah', { id: item.id })} />
+      )}
+      ListEmptyComponent={
+        memuat ? <Memuat />
+          : error ? <PesanError pesan={error} onCobaLagi={ambilData} />
+            : <Kosong ikon="book-open" pesan="Tidak ada kisah yang cocok." />
+      }
+      refreshControl={<RefreshControl refreshing={false} onRefresh={ambilData} tintColor={warna.cokelat} />}
+    />
+  );
+}
+
+const styles = StyleSheet.create({ latar: { flex: 1, backgroundColor: warna.putih } });
