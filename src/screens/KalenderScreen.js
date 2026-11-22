@@ -1,0 +1,108 @@
+import { useEffect, useState } from 'react';
+import { View, Pressable, StyleSheet } from 'react-native';
+import { Feather } from '@expo/vector-icons';
+import Layar from '../components/Layar';
+import Teks from '../components/Teks';
+import KartuAcara from '../components/KartuAcara';
+import { Memuat, PesanError, Kosong } from '../components/Status';
+import ApiService from '../services/ApiService';
+import { warna } from '../theme';
+import { awalMinggu, tambahHari, keISO, BULAN, HARI_PENDEK } from '../utils/tanggal';
+
+export default function KalenderScreen({ navigation }) {
+  const [senin, setSenin] = useState(awalMinggu(new Date()));
+  const [dipilih, setDipilih] = useState(null); // 'YYYY-MM-DD' atau null = semua hari
+  const [acara, setAcara] = useState([]);
+  const [memuat, setMemuat] = useState(true);
+  const [error, setError] = useState(null);
+
+  const hari = Array.from({ length: 7 }, (_, i) => tambahHari(senin, i));
+  const from = keISO(hari[0]);
+  const to = keISO(hari[6]);
+
+  const [percobaan, setPercobaan] = useState(0); // naik 1 setiap tombol "Coba lagi" ditekan
+
+  // Ambil ulang setiap kali minggu berganti
+  useEffect(() => {
+    let batal = false;
+    (async () => {
+      try {
+        const hasil = await ApiService.getEvents({ from, to });
+        if (!batal) setAcara(hasil.items);
+      } catch (err) {
+        if (!batal) setError(err.message);
+      } finally {
+        if (!batal) setMemuat(false);
+      }
+    })();
+    return () => { batal = true; };
+  }, [from, to, percobaan]);
+
+  const gantiMinggu = (selisih) => {
+    setSenin(tambahHari(senin, selisih));
+    setDipilih(null);
+    setError(null);
+    setMemuat(true);
+  };
+  const cobaLagi = () => { setError(null); setMemuat(true); setPercobaan((n) => n + 1); };
+
+  const tampil = dipilih ? acara.filter((a) => a.start_date <= dipilih && a.end_date >= dipilih) : acara;
+  const hariIni = keISO(new Date());
+  const tengah = hari[3]; // judul bulan diambil dari hari Kamis
+
+  return (
+    <Layar scroll>
+      <Teks tebal="extrabold" ukuran={22}>Kalender Budaya</Teks>
+      <Teks ukuran={13} warna={warna.redup}>Acara budaya di sekitar Bandung Raya</Teks>
+
+      <View style={styles.bulan}>
+        <Pressable onPress={() => gantiMinggu(-7)} hitSlop={10}>
+          <Feather name="chevron-left" size={22} color={warna.cokelat} />
+        </Pressable>
+        <Teks tebal="bold" ukuran={15}>{BULAN[tengah.getMonth()]} {tengah.getFullYear()}</Teks>
+        <Pressable onPress={() => gantiMinggu(7)} hitSlop={10}>
+          <Feather name="chevron-right" size={22} color={warna.cokelat} />
+        </Pressable>
+      </View>
+
+      <View style={styles.minggu}>
+        {hari.map((d) => {
+          const iso = keISO(d);
+          const aktif = iso === dipilih;
+          const adaAcara = acara.some((a) => a.start_date <= iso && a.end_date >= iso);
+          return (
+            <Pressable key={iso} onPress={() => setDipilih(aktif ? null : iso)}
+              style={[styles.hari, aktif && { backgroundColor: warna.cokelat }, iso === hariIni && !aktif && styles.hariIni]}>
+              <Teks tebal="medium" ukuran={10} warna={aktif ? warna.putih : warna.redup}>{HARI_PENDEK[d.getDay()]}</Teks>
+              <Teks tebal="bold" ukuran={15} warna={aktif ? warna.putih : warna.gelap}>{d.getDate()}</Teks>
+              <View style={[styles.titik, { backgroundColor: adaAcara ? (aktif ? warna.putih : warna.tan) : 'transparent' }]} />
+            </Pressable>
+          );
+        })}
+      </View>
+
+      <View style={styles.judulBagian}>
+        <Teks tebal="bold" ukuran={15}>{dipilih ? 'Acara di hari ini' : 'Acara minggu ini'}</Teks>
+        <Teks tebal="semibold" ukuran={12} warna={warna.tan}>{tampil.length} acara</Teks>
+      </View>
+
+      {memuat ? <Memuat />
+        : error ? <PesanError pesan={error} onCobaLagi={cobaLagi} />
+          : tampil.length === 0 ? <Kosong ikon="calendar" pesan="Belum ada acara. Coba geser ke minggu lain." />
+            : tampil.map((a) => (
+              <KartuAcara key={a.id} acara={a} onPress={() => navigation.navigate('DetailAcara', { id: a.id })} />
+            ))}
+    </Layar>
+  );
+}
+
+const styles = StyleSheet.create({
+  bulan: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
+  minggu: { flexDirection: 'row', justifyContent: 'space-between' },
+  hari: {
+    width: 42, paddingVertical: 8, borderRadius: 20, alignItems: 'center', gap: 2, backgroundColor: warna.krem,
+  },
+  hariIni: { borderWidth: 1.5, borderColor: warna.cokelat },
+  titik: { width: 5, height: 5, borderRadius: 3 },
+  judulBagian: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
+});
