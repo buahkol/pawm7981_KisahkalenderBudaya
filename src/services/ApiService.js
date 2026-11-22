@@ -241,7 +241,11 @@ const ApiService = {
         .sort((a, b) => a.start_date.localeCompare(b.start_date));
       return { from, to, items };
     }
-    return kkb('/api/events', { params: { from, to } });
+    const data = await kkb('/api/events', { params: { from, to } });
+    // Backend bisa mengirim acara yang sama dua kali kalau rentang melintasi
+    // pergantian tahun, jadi buang id ganda supaya key di daftar tetap unik.
+    const items = [...new Map((data.items || []).map((e) => [e.id, e])).values()];
+    return { ...data, items };
   },
 
   async getEvent(id) {
