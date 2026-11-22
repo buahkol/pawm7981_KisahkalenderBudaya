@@ -105,14 +105,18 @@ const mockState = {
     {
       id: 'sub_mock01', author_id: 'usr_warga', author_name: 'Dewi Warga', region_code: '32.73.19',
       type: 'tradisi', title: 'Tradisi Ngabuburit di Alun-Alun Bandung',
-      body: 'Setiap bulan puasa, warga Bandung berkumpul di sekitar Alun-Alun dan Masjid Raya menjelang magrib. '
-        + 'Kegiatan ini disebut ngabuburit, berasal dari kata burit yang artinya sore dalam bahasa Sunda. '
-        + 'Anak-anak bermain, pedagang takjil berjajar, dan keluarga duduk bersama menunggu azan.',
+      // Isi sengaja memuat salah ketik supaya tampilan perapian AI bisa dicoba dalam mode mock
+      body: 'setiap bulan puasa ,warga bandung berkumpul di sekitar Alun-Alun dan Masjid Raya menjelang magrib. '
+        + 'Kegiatan ini di sebut ngabuburit, berasal dari kata burit yg artinya sore dlm bahasa Sunda.'
+        + 'anak anak bermain, pedagang takjil berjajar, dan keluarga duduk bersama menunggu azan.',
       sources: [{ kind: 'wawancara_warga', url_or_ref: 'Wawancara pedagang Alun-Alun, 2026' }],
       oral_knowledge: false, status: 'in_review', ai_status: 'done',
       ai_assist: {
         summary: 'Ngabuburit adalah tradisi warga Bandung menunggu magrib di Alun-Alun saat bulan puasa.',
-        tidied_body: null, flags: [], duplicate_candidates: [], engine: 'contoh',
+        tidied_body: 'Setiap bulan puasa, warga Bandung berkumpul di sekitar Alun-Alun dan Masjid Raya menjelang magrib. '
+          + 'Kegiatan ini disebut ngabuburit, berasal dari kata burit yang artinya sore dalam bahasa Sunda. '
+          + 'Anak-anak bermain, pedagang takjil berjajar, dan keluarga duduk bersama menunggu azan.',
+        tidy_rejected_reason: null, flags: [], duplicate_candidates: [], engine: 'local',
       },
       submitted_at: new Date().toISOString(),
     },
