@@ -1,0 +1,1276 @@
+{
+ "_catatan": "Data contoh untuk mode USE_MOCK. Kisah dan acara disalin dari seed backend Kisah & Kalender Budaya. Tanggal acara dihitung dari hari ini (offset_days).",
+ "stories": [
+  {
+   "id": "sty_seed01",
+   "region_code": "32.17.01",
+   "location": {
+    "lat": -6.7596,
+    "lon": 107.6098
+   },
+   "type": "legenda",
+   "title": "Sangkuriang dan Lahirnya Tangkuban Parahu",
+   "summary": "Menurut legenda Sunda, Sangkuriang adalah putra Dayang Sumbi yang terusir dari rumah setelah membunuh Si Tumang, anjing yang ternyata ayahnya sendiri. Bertahun-tahun kemudian ia kembali sebagai pemuda gagah...",
+   "origin": "seed",
+   "author_display": "Tim Kisah & Kalender Budaya (disusun dari Wikipedia)",
+   "local_label": false,
+   "read_count_7d": 102,
+   "save_count": 12,
+   "popularity": 138,
+   "published_at": "2026-11-20T00:00:00Z",
+   "body": "Menurut legenda Sunda, Sangkuriang adalah putra Dayang Sumbi yang terusir dari rumah setelah membunuh Si Tumang, anjing yang ternyata ayahnya sendiri. Bertahun-tahun kemudian ia kembali sebagai pemuda gagah dan jatuh cinta kepada Dayang Sumbi tanpa mengenalinya. Dayang Sumbi yang menyadari bekas luka di kepala Sangkuriang lalu mengajukan syarat mustahil: membendung Sungai Citarum menjadi danau dan membuat perahu besar dalam satu malam. Ketika pekerjaan hampir selesai, Dayang Sumbi membentangkan kain putih dan membuat ayam berkokok seolah fajar tiba. Sangkuriang yang marah menendang perahunya hingga tertelungkup, dan perahu itulah yang menurut cerita menjadi Gunung Tangkuban Parahu di utara Bandung.",
+   "sources": [
+    {
+     "kind": "wikipedia",
+     "url_or_ref": "https://id.wikipedia.org/wiki/Sangkuriang",
+     "license": "CC BY-SA 4.0",
+     "retrieved_at": null
+    }
+   ],
+   "related_story_ids": []
+  },
+  {
+   "id": "sty_seed02",
+   "region_code": "32.17.07",
+   "location": {
+    "lat": -6.8237,
+    "lon": 107.4341
+   },
+   "type": "sejarah",
+   "title": "Gua Pawon, Rumah Manusia Prasejarah Bandung",
+   "summary": "Gua Pawon terletak di perbukitan karst Citatah, Kecamatan Cipatat. Di dalam gua ini para peneliti menemukan kerangka manusia prasejarah beserta alat batu, tulang hewan, dan perhiasan sederhana. Temuan...",
+   "origin": "seed",
+   "author_display": "Tim Kisah & Kalender Budaya (disusun dari Wikipedia)",
+   "local_label": false,
+   "read_count_7d": 121,
+   "save_count": 6,
+   "popularity": 139,
+   "published_at": "2026-11-20T00:00:00Z",
+   "body": "Gua Pawon terletak di perbukitan karst Citatah, Kecamatan Cipatat. Di dalam gua ini para peneliti menemukan kerangka manusia prasejarah beserta alat batu, tulang hewan, dan perhiasan sederhana. Temuan tersebut menunjukkan bahwa kawasan di tepi danau Bandung purba sudah dihuni manusia ribuan tahun lalu. Nama pawon dalam bahasa Sunda berarti dapur, dan warga sekitar sejak lama menganggap gua ini sebagai tempat yang dihormati. Kini Gua Pawon menjadi situs cagar budaya dan tujuan wisata edukasi tentang asal-usul penghuni cekungan Bandung.",
+   "sources": [
+    {
+     "kind": "wikipedia",
+     "url_or_ref": "https://id.wikipedia.org/wiki/Gua_Pawon",
+     "license": "CC BY-SA 4.0",
+     "retrieved_at": null
+    }
+   ],
+   "related_story_ids": []
+  },
+  {
+   "id": "sty_seed03",
+   "region_code": "32.04.40",
+   "location": {
+    "lat": -7.1667,
+    "lon": 107.3577
+   },
+   "type": "legenda",
+   "title": "Situ Patenggang dan Batu Cinta",
+   "summary": "Situ Patenggang di Rancabali menyimpan kisah Ki Santang dan Dewi Rengganis, sepasang kekasih yang lama terpisah. Konon tangis kerinduan keduanya membentuk danau, sementara tempat mereka akhirnya bertemu kembali...",
+   "origin": "seed",
+   "author_display": "Tim Kisah & Kalender Budaya (disusun dari Wikipedia)",
+   "local_label": false,
+   "read_count_7d": 38,
+   "save_count": 37,
+   "popularity": 149,
+   "published_at": "2026-11-20T00:00:00Z",
+   "body": "Situ Patenggang di Rancabali menyimpan kisah Ki Santang dan Dewi Rengganis, sepasang kekasih yang lama terpisah. Konon tangis kerinduan keduanya membentuk danau, sementara tempat mereka akhirnya bertemu kembali dikenal sebagai Batu Cinta. Nama patenggang sendiri dikaitkan dengan kata pateangan, yang berarti saling mencari. Warga percaya pasangan yang mengelilingi pulau kecil di tengah danau, yang disebut Pulau Asmara, akan langgeng hubungannya. Danau ini dikelilingi kebun teh dan menjadi salah satu tujuan wisata utama Bandung Selatan.",
+   "sources": [
+    {
+     "kind": "wikipedia",
+     "url_or_ref": "https://id.wikipedia.org/wiki/Situ_Patenggang",
+     "license": "CC BY-SA 4.0",
+     "retrieved_at": null
+    }
+   ],
+   "related_story_ids": []
+  },
+  {
+   "id": "sty_seed04",
+   "region_code": "32.04.38",
+   "location": {
+    "lat": -7.1662,
+    "lon": 107.4021
+   },
+   "type": "sejarah",
+   "title": "Kawah Putih dan Burung yang Tak Berani Melintas",
+   "summary": "Kawah Putih adalah danau kawah Gunung Patuha di kawasan Ciwidey yang airnya berwarna putih kehijauan karena kandungan belerang. Dahulu warga menganggap kawasan ini angker karena burung yang terbang...",
+   "origin": "seed",
+   "author_display": "Tim Kisah & Kalender Budaya (disusun dari Wikipedia)",
+   "local_label": false,
+   "read_count_7d": 44,
+   "save_count": 26,
+   "popularity": 122,
+   "published_at": "2026-11-20T00:00:00Z",
+   "body": "Kawah Putih adalah danau kawah Gunung Patuha di kawasan Ciwidey yang airnya berwarna putih kehijauan karena kandungan belerang. Dahulu warga menganggap kawasan ini angker karena burung yang terbang di atasnya kerap jatuh mati, sehingga jarang ada yang berani mendekat. Pada abad ke-19 naturalis Franz Wilhelm Junghuhn menelusuri kawasan tersebut dan mencatat keberadaan danau kawah ini. Pada masa kolonial belerangnya sempat ditambang. Sekarang Kawah Putih dikelola sebagai objek wisata dengan kabut dan warna air yang berubah-ubah menurut cuaca.",
+   "sources": [
+    {
+     "kind": "wikipedia",
+     "url_or_ref": "https://id.wikipedia.org/wiki/Kawah_Putih",
+     "license": "CC BY-SA 4.0",
+     "retrieved_at": null
+    }
+   ],
+   "related_story_ids": []
+  },
+  {
+   "id": "sty_seed05",
+   "region_code": "32.73.09",
+   "location": {
+    "lat": -6.9025,
+    "lon": 107.6188
+   },
+   "type": "sejarah",
+   "title": "Gedung Sate dan Enam Tusuk Satenya",
+   "summary": "Gedung Sate dibangun mulai tahun 1920 sebagai gedung pemerintahan Hindia Belanda, dengan arsitek J. Gerber. Bangunan ini memadukan gaya Eropa dengan unsur arsitektur Nusantara. Julukan Gedung Sate berasal...",
+   "origin": "seed",
+   "author_display": "Tim Kisah & Kalender Budaya (disusun dari Wikipedia)",
+   "local_label": false,
+   "read_count_7d": 34,
+   "save_count": 35,
+   "popularity": 139,
+   "published_at": "2026-11-20T00:00:00Z",
+   "body": "Gedung Sate dibangun mulai tahun 1920 sebagai gedung pemerintahan Hindia Belanda, dengan arsitek J. Gerber. Bangunan ini memadukan gaya Eropa dengan unsur arsitektur Nusantara. Julukan Gedung Sate berasal dari ornamen di puncak menaranya yang menyerupai tusuk sate dengan enam bulatan, yang sering ditafsirkan sebagai lambang biaya pembangunan sebesar enam juta gulden. Kini gedung ini menjadi kantor Gubernur Jawa Barat dan ikon Kota Bandung, dengan Lapangan Gasibu di depannya sebagai ruang publik warga.",
+   "sources": [
+    {
+     "kind": "wikipedia",
+     "url_or_ref": "https://id.wikipedia.org/wiki/Gedung_Sate",
+     "license": "CC BY-SA 4.0",
+     "retrieved_at": null
+    }
+   ],
+   "related_story_ids": []
+  },
+  {
+   "id": "sty_seed06",
+   "region_code": "32.73.19",
+   "location": {
+    "lat": -6.9211,
+    "lon": 107.6094
+   },
+   "type": "sejarah",
+   "title": "Gedung Merdeka dan Konferensi Asia Afrika",
+   "summary": "Gedung Merdeka di Jalan Asia Afrika awalnya adalah gedung pertemuan Sociëteit Concordia, tempat berkumpul kalangan elite Eropa di Bandung. Pada April 1955 gedung ini menjadi tempat Konferensi Asia...",
+   "origin": "seed",
+   "author_display": "Tim Kisah & Kalender Budaya (disusun dari Wikipedia)",
+   "local_label": false,
+   "read_count_7d": 74,
+   "save_count": 5,
+   "popularity": 89,
+   "published_at": "2026-11-20T00:00:00Z",
+   "body": "Gedung Merdeka di Jalan Asia Afrika awalnya adalah gedung pertemuan Sociëteit Concordia, tempat berkumpul kalangan elite Eropa di Bandung. Pada April 1955 gedung ini menjadi tempat Konferensi Asia Afrika yang dihadiri wakil puluhan negara yang baru merdeka atau sedang memperjuangkan kemerdekaan. Konferensi tersebut menghasilkan Dasasila Bandung yang memengaruhi gerakan dekolonisasi dunia. Kini gedung ini menjadi Museum Konferensi Asia Afrika, dan setiap tahun kawasan sekitarnya ramai oleh peringatan KAA.",
+   "sources": [
+    {
+     "kind": "wikipedia",
+     "url_or_ref": "https://id.wikipedia.org/wiki/Gedung_Merdeka",
+     "license": "CC BY-SA 4.0",
+     "retrieved_at": null
+    }
+   ],
+   "related_story_ids": []
+  },
+  {
+   "id": "sty_seed07",
+   "region_code": "32.73.11",
+   "location": {
+    "lat": -6.9346,
+    "lon": 107.6036
+   },
+   "type": "sejarah",
+   "title": "Bandung Lautan Api",
+   "summary": "Pada 24 Maret 1946, para pejuang dan warga Bandung membakar rumah serta bangunan di bagian selatan kota sebelum mengungsi, agar tidak dapat dimanfaatkan pasukan Sekutu dan Belanda. Ratusan...",
+   "origin": "seed",
+   "author_display": "Tim Kisah & Kalender Budaya (disusun dari Wikipedia)",
+   "local_label": false,
+   "read_count_7d": 42,
+   "save_count": 30,
+   "popularity": 132,
+   "published_at": "2026-11-20T00:00:00Z",
+   "body": "Pada 24 Maret 1946, para pejuang dan warga Bandung membakar rumah serta bangunan di bagian selatan kota sebelum mengungsi, agar tidak dapat dimanfaatkan pasukan Sekutu dan Belanda. Ratusan ribu orang meninggalkan kota dalam semalam dan langit Bandung tampak merah oleh api. Peristiwa ini dikenal sebagai Bandung Lautan Api dan melahirkan lagu perjuangan Halo-Halo Bandung. Monumen Bandung Lautan Api kini berdiri di Lapangan Tegallega sebagai pengingat pengorbanan warga kota.",
+   "sources": [
+    {
+     "kind": "wikipedia",
+     "url_or_ref": "https://id.wikipedia.org/wiki/Bandung_Lautan_Api",
+     "license": "CC BY-SA 4.0",
+     "retrieved_at": null
+    }
+   ],
+   "related_story_ids": []
+  },
+  {
+   "id": "sty_seed08",
+   "region_code": "32.04.12",
+   "location": {
+    "lat": -6.987,
+    "lon": 107.625
+   },
+   "type": "sejarah",
+   "title": "Mohammad Toha dan Gudang Mesiu Dayeuhkolot",
+   "summary": "Mohammad Toha adalah pemuda pejuang yang dikenang karena aksinya meledakkan gudang mesiu milik Sekutu di Dayeuhkolot pada masa revolusi kemerdekaan, tak lama setelah peristiwa Bandung Lautan Api. Ledakan...",
+   "origin": "seed",
+   "author_display": "Tim Kisah & Kalender Budaya (disusun dari Wikipedia)",
+   "local_label": false,
+   "read_count_7d": 127,
+   "save_count": 7,
+   "popularity": 148,
+   "published_at": "2026-11-20T00:00:00Z",
+   "body": "Mohammad Toha adalah pemuda pejuang yang dikenang karena aksinya meledakkan gudang mesiu milik Sekutu di Dayeuhkolot pada masa revolusi kemerdekaan, tak lama setelah peristiwa Bandung Lautan Api. Ledakan tersebut menghancurkan persediaan amunisi musuh, namun Toha diyakini gugur dalam aksi itu. Bekas lokasi ledakan kini menjadi kolam yang dikenal warga sebagai situ peninggalan peristiwa tersebut, dan namanya diabadikan sebagai nama jalan utama di Bandung.",
+   "sources": [
+    {
+     "kind": "wikipedia",
+     "url_or_ref": "https://id.wikipedia.org/wiki/Mohammad_Toha",
+     "license": "CC BY-SA 4.0",
+     "retrieved_at": null
+    }
+   ],
+   "related_story_ids": []
+  },
+  {
+   "id": "sty_seed09",
+   "region_code": "32.73.19",
+   "location": {
+    "lat": -6.9175,
+    "lon": 107.6093
+   },
+   "type": "sejarah",
+   "title": "Jalan Braga, Parijs van Java",
+   "summary": "Jalan Braga berawal dari jalan setapak berlumpur yang dilalui pedati pengangkut hasil bumi. Pada awal abad ke-20 jalan ini berkembang menjadi kawasan belanja elite dengan toko, kafe, dan...",
+   "origin": "seed",
+   "author_display": "Tim Kisah & Kalender Budaya (disusun dari Wikipedia)",
+   "local_label": false,
+   "read_count_7d": 81,
+   "save_count": 8,
+   "popularity": 105,
+   "published_at": "2026-11-20T00:00:00Z",
+   "body": "Jalan Braga berawal dari jalan setapak berlumpur yang dilalui pedati pengangkut hasil bumi. Pada awal abad ke-20 jalan ini berkembang menjadi kawasan belanja elite dengan toko, kafe, dan bangunan bergaya art deco, sehingga Bandung dijuluki Parijs van Java. Banyak bangunan tua di sepanjang Braga masih bertahan dan kini diisi galeri lukisan, kafe, dan restoran. Braga juga menjadi panggung berbagai festival kota dan tempat favorit warga untuk berjalan kaki pada akhir pekan.",
+   "sources": [
+    {
+     "kind": "wikipedia",
+     "url_or_ref": "https://id.wikipedia.org/wiki/Jalan_Braga",
+     "license": "CC BY-SA 4.0",
+     "retrieved_at": null
+    }
+   ],
+   "related_story_ids": []
+  },
+  {
+   "id": "sty_seed10",
+   "region_code": "32.17.01",
+   "location": {
+    "lat": -6.8247,
+    "lon": 107.6157
+   },
+   "type": "sejarah",
+   "title": "Observatorium Bosscha di Lembang",
+   "summary": "Observatorium Bosscha dibangun pada tahun 1920-an atas prakarsa Perhimpunan Astronomi Hindia Belanda dengan dukungan dana Karel Albert Rudolf Bosscha, seorang pengusaha perkebunan teh di Malabar. Observatorium ini menjadi...",
+   "origin": "seed",
+   "author_display": "Tim Kisah & Kalender Budaya (disusun dari Wikipedia)",
+   "local_label": false,
+   "read_count_7d": 128,
+   "save_count": 6,
+   "popularity": 146,
+   "published_at": "2026-11-20T00:00:00Z",
+   "body": "Observatorium Bosscha dibangun pada tahun 1920-an atas prakarsa Perhimpunan Astronomi Hindia Belanda dengan dukungan dana Karel Albert Rudolf Bosscha, seorang pengusaha perkebunan teh di Malabar. Observatorium ini menjadi salah satu yang tertua di Asia Tenggara dan kini dikelola Institut Teknologi Bandung untuk penelitian dan pendidikan astronomi. Teleskop besarnya yang tersimpan di bawah kubah putih menjadi ikon Lembang, dan observatorium ini rutin membuka kunjungan publik.",
+   "sources": [
+    {
+     "kind": "wikipedia",
+     "url_or_ref": "https://id.wikipedia.org/wiki/Observatorium_Bosscha",
+     "license": "CC BY-SA 4.0",
+     "retrieved_at": null
+    }
+   ],
+   "related_story_ids": []
+  },
+  {
+   "id": "sty_seed11",
+   "region_code": "32.73.14",
+   "location": {
+    "lat": -6.8977,
+    "lon": 107.6545
+   },
+   "type": "tradisi",
+   "title": "Saung Angklung Udjo dan Bunyi Bambu",
+   "summary": "Saung Angklung Udjo didirikan pada tahun 1966 oleh Udjo Ngalagena bersama istrinya, Uum Sumiati, di kawasan Padasuka. Tempat ini menjadi sanggar dan pusat pelestarian angklung, alat musik bambu...",
+   "origin": "seed",
+   "author_display": "Tim Kisah & Kalender Budaya (disusun dari Wikipedia)",
+   "local_label": false,
+   "read_count_7d": 51,
+   "save_count": 17,
+   "popularity": 102,
+   "published_at": "2026-11-20T00:00:00Z",
+   "body": "Saung Angklung Udjo didirikan pada tahun 1966 oleh Udjo Ngalagena bersama istrinya, Uum Sumiati, di kawasan Padasuka. Tempat ini menjadi sanggar dan pusat pelestarian angklung, alat musik bambu khas Sunda yang dimainkan dengan cara digoyangkan. Pengunjung tidak hanya menonton, tetapi juga diajak memainkan angklung bersama dalam satu pertunjukan. Pada tahun 2010 UNESCO menetapkan angklung sebagai Warisan Budaya Takbenda, dan Saung Angklung Udjo ikut berperan mengenalkannya ke dunia.",
+   "sources": [
+    {
+     "kind": "wikipedia",
+     "url_or_ref": "https://id.wikipedia.org/wiki/Saung_Angklung_Udjo",
+     "license": "CC BY-SA 4.0",
+     "retrieved_at": null
+    }
+   ],
+   "related_story_ids": []
+  },
+  {
+   "id": "sty_seed12",
+   "region_code": "32.73.19",
+   "location": null,
+   "type": "tradisi",
+   "title": "Jaipongan, Tari Pergaulan dari Bandung",
+   "summary": "Jaipongan adalah tari pergaulan Sunda yang diciptakan Gugum Gumbira di Bandung pada tahun 1970-an. Ia menggali gerak dari ketuk tilu, pencak silat, dan kesenian rakyat lain, lalu memadukannya...",
+   "origin": "seed",
+   "author_display": "Tim Kisah & Kalender Budaya (disusun dari Wikipedia)",
+   "local_label": false,
+   "read_count_7d": 35,
+   "save_count": 39,
+   "popularity": 152,
+   "published_at": "2026-11-20T00:00:00Z",
+   "body": "Jaipongan adalah tari pergaulan Sunda yang diciptakan Gugum Gumbira di Bandung pada tahun 1970-an. Ia menggali gerak dari ketuk tilu, pencak silat, dan kesenian rakyat lain, lalu memadukannya dengan iringan kendang yang dinamis. Nama jaipongan konon berasal dari tiruan bunyi kendang yang terdengar seperti jaipong. Tarian ini cepat populer dan kini menjadi salah satu identitas seni Jawa Barat yang diajarkan di sanggar dan sekolah.",
+   "sources": [
+    {
+     "kind": "wikipedia",
+     "url_or_ref": "https://id.wikipedia.org/wiki/Jaipongan",
+     "license": "CC BY-SA 4.0",
+     "retrieved_at": null
+    }
+   ],
+   "related_story_ids": []
+  },
+  {
+   "id": "sty_seed13",
+   "region_code": "32.04.32",
+   "location": {
+    "lat": -7.0013,
+    "lon": 107.6563
+   },
+   "type": "tradisi",
+   "title": "Wayang Golek dari Jelekong",
+   "summary": "Kampung Jelekong di Baleendah dikenal sebagai kampung seni, terutama wayang golek dan lukisan. Dari sini lahir dalang legendaris Asep Sunandar Sunarya dari keluarga padepokan Giri Harja. Ia memperkenalkan...",
+   "origin": "seed",
+   "author_display": "Tim Kisah & Kalender Budaya (disusun dari Wikipedia)",
+   "local_label": false,
+   "read_count_7d": 121,
+   "save_count": 6,
+   "popularity": 139,
+   "published_at": "2026-11-20T00:00:00Z",
+   "body": "Kampung Jelekong di Baleendah dikenal sebagai kampung seni, terutama wayang golek dan lukisan. Dari sini lahir dalang legendaris Asep Sunandar Sunarya dari keluarga padepokan Giri Harja. Ia memperkenalkan banyak pembaruan dalam pertunjukan, misalnya golek yang bisa mengeluarkan asap atau bergerak lebih luwes, dan membuat tokoh Cepot sangat digemari. Hingga kini keluarga dan murid Giri Harja masih menjaga tradisi pembuatan golek dan pementasan wayang di Jelekong.",
+   "sources": [
+    {
+     "kind": "wikipedia",
+     "url_or_ref": "https://id.wikipedia.org/wiki/Asep_Sunandar_Sunarya",
+     "license": "CC BY-SA 4.0",
+     "retrieved_at": null
+    }
+   ],
+   "related_story_ids": []
+  },
+  {
+   "id": "sty_seed14",
+   "region_code": "32.73.11",
+   "location": {
+    "lat": -6.9218,
+    "lon": 107.6069
+   },
+   "type": "sejarah",
+   "title": "Masjid Raya Bandung di Alun-Alun",
+   "summary": "Masjid Raya Bandung berdiri di sisi barat Alun-Alun Bandung sejak awal abad ke-19, seiring perpindahan pusat pemerintahan Kabupaten Bandung ke lokasi kota sekarang. Bangunan awalnya sederhana dengan atap...",
+   "origin": "seed",
+   "author_display": "Tim Kisah & Kalender Budaya (disusun dari Wikipedia)",
+   "local_label": false,
+   "read_count_7d": 76,
+   "save_count": 5,
+   "popularity": 91,
+   "published_at": "2026-11-20T00:00:00Z",
+   "body": "Masjid Raya Bandung berdiri di sisi barat Alun-Alun Bandung sejak awal abad ke-19, seiring perpindahan pusat pemerintahan Kabupaten Bandung ke lokasi kota sekarang. Bangunan awalnya sederhana dengan atap bertingkat khas masjid Nusantara, lalu beberapa kali dirombak. Renovasi besar pada awal 2000-an menambahkan dua menara tinggi dan menyatukan alun-alun dengan halaman masjid. Kawasan ini menjadi titik nol kegiatan warga, dari ibadah hingga berkumpul pada akhir pekan.",
+   "sources": [
+    {
+     "kind": "wikipedia",
+     "url_or_ref": "https://id.wikipedia.org/wiki/Masjid_Raya_Bandung",
+     "license": "CC BY-SA 4.0",
+     "retrieved_at": null
+    }
+   ],
+   "related_story_ids": []
+  },
+  {
+   "id": "sty_seed15",
+   "region_code": "32.04.12",
+   "location": {
+    "lat": -6.987,
+    "lon": 107.626
+   },
+   "type": "sejarah",
+   "title": "Dari Krapyak ke Bandung: Pindahnya Ibu Kota Kabupaten",
+   "summary": "Pusat pemerintahan Kabupaten Bandung semula berada di Krapyak, kawasan Dayeuhkolot sekarang, di tepi Sungai Citarum. Pada awal abad ke-19, saat Gubernur Jenderal Daendels membangun Jalan Raya Pos, Bupati...",
+   "origin": "seed",
+   "author_display": "Tim Kisah & Kalender Budaya (disusun dari Wikipedia)",
+   "local_label": false,
+   "read_count_7d": 54,
+   "save_count": 21,
+   "popularity": 117,
+   "published_at": "2026-11-20T00:00:00Z",
+   "body": "Pusat pemerintahan Kabupaten Bandung semula berada di Krapyak, kawasan Dayeuhkolot sekarang, di tepi Sungai Citarum. Pada awal abad ke-19, saat Gubernur Jenderal Daendels membangun Jalan Raya Pos, Bupati Wiranatakusumah II memindahkan ibu kota kabupaten ke utara, mendekati jalan raya tersebut. Lokasi baru inilah yang tumbuh menjadi Kota Bandung. Nama Dayeuhkolot sendiri berarti kota lama dalam bahasa Sunda, sebagai pengingat bahwa di sanalah Bandung pertama kali berpusat.",
+   "sources": [
+    {
+     "kind": "wikipedia",
+     "url_or_ref": "https://id.wikipedia.org/wiki/Kota_Bandung",
+     "license": "CC BY-SA 4.0",
+     "retrieved_at": null
+    }
+   ],
+   "related_story_ids": []
+  },
+  {
+   "id": "sty_seed16",
+   "region_code": "32.04.15",
+   "location": {
+    "lat": -7.1925,
+    "lon": 107.5375
+   },
+   "type": "sejarah",
+   "title": "Situ Cileunca, Danau Buatan Pangalengan",
+   "summary": "Situ Cileunca di Pangalengan adalah danau buatan yang dibangun pada masa kolonial untuk kebutuhan air dan pembangkit listrik. Warga setempat menuturkan bahwa danau ini digali secara manual oleh...",
+   "origin": "seed",
+   "author_display": "Tim Kisah & Kalender Budaya (disusun dari Wikipedia)",
+   "local_label": false,
+   "read_count_7d": 127,
+   "save_count": 12,
+   "popularity": 163,
+   "published_at": "2026-11-20T00:00:00Z",
+   "body": "Situ Cileunca di Pangalengan adalah danau buatan yang dibangun pada masa kolonial untuk kebutuhan air dan pembangkit listrik. Warga setempat menuturkan bahwa danau ini digali secara manual oleh banyak pekerja selama bertahun-tahun. Airnya mengalir ke pembangkit listrik tenaga air di bawahnya dan ikut memasok listrik bagi Bandung. Kini Situ Cileunca dikelilingi kebun teh dan menjadi tempat arung jeram, berkemah, dan menikmati kabut pagi.",
+   "sources": [
+    {
+     "kind": "wikipedia",
+     "url_or_ref": "https://id.wikipedia.org/wiki/Situ_Cileunca",
+     "license": "CC BY-SA 4.0",
+     "retrieved_at": null
+    }
+   ],
+   "related_story_ids": []
+  },
+  {
+   "id": "sty_seed17",
+   "region_code": "32.73.19",
+   "location": null,
+   "type": "kuliner",
+   "title": "Batagor, Bakso Tahu Goreng Khas Bandung",
+   "summary": "Batagor adalah singkatan dari bakso tahu goreng, makanan yang lahir di Bandung. Adonan ikan tenggiri dan tepung tapioka diisikan ke dalam tahu atau dibungkus kulit pangsit, lalu digoreng...",
+   "origin": "seed",
+   "author_display": "Tim Kisah & Kalender Budaya (disusun dari Wikipedia)",
+   "local_label": false,
+   "read_count_7d": 158,
+   "save_count": 10,
+   "popularity": 188,
+   "published_at": "2026-11-20T00:00:00Z",
+   "body": "Batagor adalah singkatan dari bakso tahu goreng, makanan yang lahir di Bandung. Adonan ikan tenggiri dan tepung tapioka diisikan ke dalam tahu atau dibungkus kulit pangsit, lalu digoreng hingga renyah. Batagor disajikan dengan bumbu kacang, kecap manis, sambal, dan perasan jeruk limau. Penjaja batagor mudah ditemui di seluruh Bandung, dan makanan ini sering dibawa pulang wisatawan sebagai oleh-oleh dalam kemasan kering.",
+   "sources": [
+    {
+     "kind": "wikipedia",
+     "url_or_ref": "https://id.wikipedia.org/wiki/Batagor",
+     "license": "CC BY-SA 4.0",
+     "retrieved_at": null
+    }
+   ],
+   "related_story_ids": []
+  },
+  {
+   "id": "sty_seed18",
+   "region_code": "32.73.09",
+   "location": {
+    "lat": -6.9008,
+    "lon": 107.6215
+   },
+   "type": "sejarah",
+   "title": "Museum Geologi dan Cerita Bumi Bandung",
+   "summary": "Museum Geologi Bandung diresmikan pada tahun 1928 sebagai laboratorium dan tempat penyimpanan koleksi Dinas Geologi Hindia Belanda. Museum ini menyimpan batuan, mineral, dan fosil dari seluruh Indonesia, termasuk...",
+   "origin": "seed",
+   "author_display": "Tim Kisah & Kalender Budaya (disusun dari Wikipedia)",
+   "local_label": false,
+   "read_count_7d": 98,
+   "save_count": 38,
+   "popularity": 212,
+   "published_at": "2026-11-20T00:00:00Z",
+   "body": "Museum Geologi Bandung diresmikan pada tahun 1928 sebagai laboratorium dan tempat penyimpanan koleksi Dinas Geologi Hindia Belanda. Museum ini menyimpan batuan, mineral, dan fosil dari seluruh Indonesia, termasuk replika fosil manusia purba dan kerangka dinosaurus. Koleksinya juga menjelaskan pembentukan cekungan Bandung yang dahulu merupakan danau purba. Bangunan bergaya art deco ini kini menjadi tujuan karya wisata sekolah yang paling populer di Bandung.",
+   "sources": [
+    {
+     "kind": "wikipedia",
+     "url_or_ref": "https://id.wikipedia.org/wiki/Museum_Geologi_Bandung",
+     "license": "CC BY-SA 4.0",
+     "retrieved_at": null
+    }
+   ],
+   "related_story_ids": []
+  },
+  {
+   "id": "sty_seed19",
+   "region_code": "32.73.02",
+   "location": {
+    "lat": -6.8684,
+    "lon": 107.6194
+   },
+   "type": "sejarah",
+   "title": "Curug Dago dan Prasasti Raja Thailand",
+   "summary": "Curug Dago adalah air terjun kecil di aliran Sungai Cikapundung, di kawasan Dago. Di dekatnya terdapat dua prasasti batu peninggalan Raja Thailand, yaitu Raja Chulalongkorn yang berkunjung pada...",
+   "origin": "seed",
+   "author_display": "Tim Kisah & Kalender Budaya (disusun dari Wikipedia)",
+   "local_label": false,
+   "read_count_7d": 66,
+   "save_count": 9,
+   "popularity": 93,
+   "published_at": "2026-11-20T00:00:00Z",
+   "body": "Curug Dago adalah air terjun kecil di aliran Sungai Cikapundung, di kawasan Dago. Di dekatnya terdapat dua prasasti batu peninggalan Raja Thailand, yaitu Raja Chulalongkorn yang berkunjung pada akhir abad ke-19 dan Raja Prajadhipok yang datang beberapa dekade kemudian. Kedua raja itu konon terkesan dengan suasana sejuk dan tenang di tempat ini. Prasasti tersebut kini dilindungi bangunan kecil dan menjadi bukti hubungan lama antara Bandung dan Thailand.",
+   "sources": [
+    {
+     "kind": "wikipedia",
+     "url_or_ref": "https://id.wikipedia.org/wiki/Curug_Dago",
+     "license": "CC BY-SA 4.0",
+     "retrieved_at": null
+    }
+   ],
+   "related_story_ids": []
+  },
+  {
+   "id": "sty_seed20",
+   "region_code": "32.04.06",
+   "location": {
+    "lat": -6.8562,
+    "lon": 107.6327
+   },
+   "type": "sejarah",
+   "title": "Gua Jepang dan Gua Belanda di Hutan Raya Djuanda",
+   "summary": "Di dalam Taman Hutan Raya Ir. H. Djuanda terdapat dua gua buatan yang menyimpan jejak masa penjajahan. Gua Belanda dibangun pada masa kolonial sebagai terowongan air untuk pembangkit...",
+   "origin": "seed",
+   "author_display": "Tim Kisah & Kalender Budaya (disusun dari Wikipedia)",
+   "local_label": false,
+   "read_count_7d": 68,
+   "save_count": 26,
+   "popularity": 146,
+   "published_at": "2026-11-20T00:00:00Z",
+   "body": "Di dalam Taman Hutan Raya Ir. H. Djuanda terdapat dua gua buatan yang menyimpan jejak masa penjajahan. Gua Belanda dibangun pada masa kolonial sebagai terowongan air untuk pembangkit listrik, lalu sempat dipakai sebagai pusat komunikasi militer. Gua Jepang digali pada masa pendudukan Jepang sebagai tempat perlindungan dan penyimpanan logistik. Kini keduanya terbuka untuk pengunjung yang berjalan kaki menyusuri hutan pinus di sepanjang Sungai Cikapundung.",
+   "sources": [
+    {
+     "kind": "wikipedia",
+     "url_or_ref": "https://id.wikipedia.org/wiki/Taman_Hutan_Raya_Ir._H._Djuanda",
+     "license": "CC BY-SA 4.0",
+     "retrieved_at": null
+    }
+   ],
+   "related_story_ids": []
+  }
+ ],
+ "events": [
+  {
+   "id": "evt_seed01",
+   "region_code": "32.73.19",
+   "name": "Peringatan Konferensi Asia Afrika",
+   "description": "Kirab budaya dan pameran di sepanjang Jalan Asia Afrika untuk memperingati KAA 1955.",
+   "offset_days": 0,
+   "duration_days": 0,
+   "location": {
+    "lat": -6.9211,
+    "lon": 107.6094
+   },
+   "location_text": "Jalan Asia Afrika dan Gedung Merdeka",
+   "setting": "outdoor",
+   "expected_attendance": 20000,
+   "recurrence": "annual",
+   "source_url": "https://id.wikipedia.org/wiki/Konferensi_Asia%E2%80%93Afrika"
+  },
+  {
+   "id": "evt_seed02",
+   "region_code": "32.73.19",
+   "name": "Hari Jadi Kota Bandung",
+   "description": "Pawai budaya, pentas seni, dan kegiatan warga untuk ulang tahun Kota Bandung.",
+   "offset_days": 1,
+   "duration_days": 0,
+   "location": {
+    "lat": -6.9218,
+    "lon": 107.6069
+   },
+   "location_text": "Alun-Alun Bandung dan pusat kota",
+   "setting": "outdoor",
+   "expected_attendance": 30000,
+   "recurrence": "annual",
+   "source_url": "https://id.wikipedia.org/wiki/Kota_Bandung"
+  },
+  {
+   "id": "evt_seed03",
+   "region_code": "32.73.11",
+   "name": "Peringatan Bandung Lautan Api",
+   "description": "Long march dan upacara obor mengenang peristiwa 24 Maret 1946.",
+   "offset_days": 3,
+   "duration_days": 2,
+   "location": {
+    "lat": -6.9346,
+    "lon": 107.6036
+   },
+   "location_text": "Monumen Bandung Lautan Api, Tegallega",
+   "setting": "outdoor",
+   "expected_attendance": 5000,
+   "recurrence": "annual",
+   "source_url": "https://id.wikipedia.org/wiki/Bandung_Lautan_Api"
+  },
+  {
+   "id": "evt_seed04",
+   "region_code": "32.04.37",
+   "name": "Hari Jadi Kabupaten Bandung",
+   "description": "Upacara, kirab budaya, dan pentas seni Sunda di pusat pemerintahan Soreang.",
+   "offset_days": 5,
+   "duration_days": 0,
+   "location": {
+    "lat": -7.0247,
+    "lon": 107.5197
+   },
+   "location_text": "Kompleks Pemkab Bandung, Soreang",
+   "setting": "outdoor",
+   "expected_attendance": 10000,
+   "recurrence": "annual",
+   "source_url": "https://id.wikipedia.org/wiki/Kabupaten_Bandung"
+  },
+  {
+   "id": "evt_seed05",
+   "region_code": "32.73.19",
+   "name": "Braga Festival",
+   "description": "Festival seni, kuliner, dan musik di sepanjang Jalan Braga.",
+   "offset_days": 8,
+   "duration_days": 2,
+   "location": {
+    "lat": -6.9175,
+    "lon": 107.6093
+   },
+   "location_text": "Jalan Braga",
+   "setting": "outdoor",
+   "expected_attendance": 50000,
+   "recurrence": "annual",
+   "source_url": "https://id.wikipedia.org/wiki/Jalan_Braga"
+  },
+  {
+   "id": "evt_seed06",
+   "region_code": "32.73.09",
+   "name": "Hari Angklung Sedunia",
+   "description": "Permainan angklung massal memperingati penetapan angklung oleh UNESCO pada 16 November 2010.",
+   "offset_days": 10,
+   "duration_days": 0,
+   "location": {
+    "lat": -6.9025,
+    "lon": 107.6188
+   },
+   "location_text": "Gedung Sate dan Lapangan Gasibu",
+   "setting": "outdoor",
+   "expected_attendance": 5000,
+   "recurrence": "annual",
+   "source_url": "https://id.wikipedia.org/wiki/Angklung"
+  },
+  {
+   "id": "evt_seed07",
+   "region_code": "32.73.09",
+   "name": "Hari Jadi Provinsi Jawa Barat",
+   "description": "Upacara dan pergelaran budaya di Gedung Sate.",
+   "offset_days": 13,
+   "duration_days": 0,
+   "location": {
+    "lat": -6.9025,
+    "lon": 107.6188
+   },
+   "location_text": "Gedung Sate",
+   "setting": "outdoor",
+   "expected_attendance": 15000,
+   "recurrence": "annual",
+   "source_url": "https://id.wikipedia.org/wiki/Gedung_Sate"
+  },
+  {
+   "id": "evt_seed08",
+   "region_code": "32.73.02",
+   "name": "Upacara HUT Kemerdekaan RI di Gasibu",
+   "description": "Upacara bendera dan kegiatan warga di Lapangan Gasibu.",
+   "offset_days": 16,
+   "duration_days": 0,
+   "location": {
+    "lat": -6.9006,
+    "lon": 107.6187
+   },
+   "location_text": "Lapangan Gasibu",
+   "setting": "outdoor",
+   "expected_attendance": 20000,
+   "recurrence": "annual",
+   "source_url": "https://id.wikipedia.org/wiki/Gedung_Sate"
+  },
+  {
+   "id": "evt_seed09",
+   "region_code": "32.73.05",
+   "name": "Perayaan Imlek di Kelenteng Satya Budhi",
+   "description": "Ibadah dan kegiatan budaya Tionghoa di salah satu kelenteng tertua Bandung.",
+   "offset_days": 20,
+   "duration_days": 2,
+   "location": {
+    "lat": -6.918,
+    "lon": 107.598
+   },
+   "location_text": "Vihara Satya Budhi, Jalan Kelenteng",
+   "setting": "indoor",
+   "expected_attendance": 3000,
+   "recurrence": "once",
+   "source_url": "https://id.wikipedia.org/wiki/Vihara_Satya_Budhi"
+  },
+  {
+   "id": "evt_seed10",
+   "region_code": "32.73.10",
+   "name": "Kirab Cap Go Meh Bandung",
+   "description": "Arak-arakan barongsai, liong, dan joli di pusat kota pada hari ke-15 Imlek.",
+   "offset_days": 24,
+   "duration_days": 0,
+   "location": {
+    "lat": -6.923,
+    "lon": 107.601
+   },
+   "location_text": "Jalan Cibadak dan sekitarnya",
+   "setting": "outdoor",
+   "expected_attendance": 20000,
+   "recurrence": "once",
+   "source_url": "https://id.wikipedia.org/wiki/Cap_Go_Meh"
+  },
+  {
+   "id": "evt_seed11",
+   "region_code": "32.73.14",
+   "name": "Pertunjukan Bambu Petang Saung Angklung Udjo",
+   "description": "Pertunjukan angklung, wayang golek, dan tari harian yang dibuka untuk umum.",
+   "offset_days": 28,
+   "duration_days": 2,
+   "location": {
+    "lat": -6.8977,
+    "lon": 107.6545
+   },
+   "location_text": "Saung Angklung Udjo, Padasuka",
+   "setting": "indoor",
+   "expected_attendance": 400,
+   "recurrence": "annual",
+   "source_url": "https://id.wikipedia.org/wiki/Saung_Angklung_Udjo"
+  }
+ ],
+ "region_codes": [
+  {
+   "code": "32.04.05",
+   "name": "Cileunyi",
+   "kabkota": "Kabupaten Bandung",
+   "cultural_region_id": "reg_bandung_timur"
+  },
+  {
+   "code": "32.04.06",
+   "name": "Cimenyan",
+   "kabkota": "Kabupaten Bandung",
+   "cultural_region_id": "reg_bandung_utara"
+  },
+  {
+   "code": "32.04.07",
+   "name": "Cilengkrang",
+   "kabkota": "Kabupaten Bandung",
+   "cultural_region_id": "reg_bandung_utara"
+  },
+  {
+   "code": "32.04.08",
+   "name": "Bojongsoang",
+   "kabkota": "Kabupaten Bandung",
+   "cultural_region_id": "reg_bandung_selatan"
+  },
+  {
+   "code": "32.04.09",
+   "name": "Margahayu",
+   "kabkota": "Kabupaten Bandung",
+   "cultural_region_id": "reg_bandung_selatan"
+  },
+  {
+   "code": "32.04.10",
+   "name": "Margaasih",
+   "kabkota": "Kabupaten Bandung",
+   "cultural_region_id": "reg_bandung_selatan"
+  },
+  {
+   "code": "32.04.11",
+   "name": "Katapang",
+   "kabkota": "Kabupaten Bandung",
+   "cultural_region_id": "reg_bandung_selatan"
+  },
+  {
+   "code": "32.04.12",
+   "name": "Dayeuhkolot",
+   "kabkota": "Kabupaten Bandung",
+   "cultural_region_id": "reg_bandung_selatan"
+  },
+  {
+   "code": "32.04.13",
+   "name": "Banjaran",
+   "kabkota": "Kabupaten Bandung",
+   "cultural_region_id": "reg_bandung_selatan"
+  },
+  {
+   "code": "32.04.14",
+   "name": "Pameungpeuk",
+   "kabkota": "Kabupaten Bandung",
+   "cultural_region_id": "reg_bandung_selatan"
+  },
+  {
+   "code": "32.04.15",
+   "name": "Pangalengan",
+   "kabkota": "Kabupaten Bandung",
+   "cultural_region_id": "reg_bandung_selatan"
+  },
+  {
+   "code": "32.04.16",
+   "name": "Arjasari",
+   "kabkota": "Kabupaten Bandung",
+   "cultural_region_id": "reg_bandung_selatan"
+  },
+  {
+   "code": "32.04.17",
+   "name": "Cimaung",
+   "kabkota": "Kabupaten Bandung",
+   "cultural_region_id": "reg_bandung_selatan"
+  },
+  {
+   "code": "32.04.25",
+   "name": "Cicalengka",
+   "kabkota": "Kabupaten Bandung",
+   "cultural_region_id": "reg_bandung_timur"
+  },
+  {
+   "code": "32.04.26",
+   "name": "Nagreg",
+   "kabkota": "Kabupaten Bandung",
+   "cultural_region_id": "reg_bandung_timur"
+  },
+  {
+   "code": "32.04.27",
+   "name": "Cikancung",
+   "kabkota": "Kabupaten Bandung",
+   "cultural_region_id": "reg_bandung_timur"
+  },
+  {
+   "code": "32.04.28",
+   "name": "Rancaekek",
+   "kabkota": "Kabupaten Bandung",
+   "cultural_region_id": "reg_bandung_timur"
+  },
+  {
+   "code": "32.04.29",
+   "name": "Ciparay",
+   "kabkota": "Kabupaten Bandung",
+   "cultural_region_id": "reg_bandung_timur"
+  },
+  {
+   "code": "32.04.30",
+   "name": "Pacet",
+   "kabkota": "Kabupaten Bandung",
+   "cultural_region_id": "reg_bandung_timur"
+  },
+  {
+   "code": "32.04.31",
+   "name": "Kertasari",
+   "kabkota": "Kabupaten Bandung",
+   "cultural_region_id": "reg_bandung_timur"
+  },
+  {
+   "code": "32.04.32",
+   "name": "Baleendah",
+   "kabkota": "Kabupaten Bandung",
+   "cultural_region_id": "reg_bandung_selatan"
+  },
+  {
+   "code": "32.04.33",
+   "name": "Majalaya",
+   "kabkota": "Kabupaten Bandung",
+   "cultural_region_id": "reg_bandung_timur"
+  },
+  {
+   "code": "32.04.34",
+   "name": "Solokanjeruk",
+   "kabkota": "Kabupaten Bandung",
+   "cultural_region_id": "reg_bandung_timur"
+  },
+  {
+   "code": "32.04.35",
+   "name": "Paseh",
+   "kabkota": "Kabupaten Bandung",
+   "cultural_region_id": "reg_bandung_timur"
+  },
+  {
+   "code": "32.04.36",
+   "name": "Ibun",
+   "kabkota": "Kabupaten Bandung",
+   "cultural_region_id": "reg_bandung_timur"
+  },
+  {
+   "code": "32.04.37",
+   "name": "Soreang",
+   "kabkota": "Kabupaten Bandung",
+   "cultural_region_id": "reg_bandung_selatan"
+  },
+  {
+   "code": "32.04.38",
+   "name": "Pasirjambu",
+   "kabkota": "Kabupaten Bandung",
+   "cultural_region_id": "reg_bandung_selatan"
+  },
+  {
+   "code": "32.04.39",
+   "name": "Ciwidey",
+   "kabkota": "Kabupaten Bandung",
+   "cultural_region_id": "reg_bandung_selatan"
+  },
+  {
+   "code": "32.04.40",
+   "name": "Rancabali",
+   "kabkota": "Kabupaten Bandung",
+   "cultural_region_id": "reg_bandung_selatan"
+  },
+  {
+   "code": "32.04.44",
+   "name": "Cangkuang",
+   "kabkota": "Kabupaten Bandung",
+   "cultural_region_id": "reg_bandung_selatan"
+  },
+  {
+   "code": "32.04.46",
+   "name": "Kutawaringin",
+   "kabkota": "Kabupaten Bandung",
+   "cultural_region_id": "reg_bandung_selatan"
+  },
+  {
+   "code": "32.17.01",
+   "name": "Lembang",
+   "kabkota": "Kabupaten Bandung Barat",
+   "cultural_region_id": "reg_bandung_utara"
+  },
+  {
+   "code": "32.17.02",
+   "name": "Parongpong",
+   "kabkota": "Kabupaten Bandung Barat",
+   "cultural_region_id": "reg_bandung_utara"
+  },
+  {
+   "code": "32.17.03",
+   "name": "Cisarua",
+   "kabkota": "Kabupaten Bandung Barat",
+   "cultural_region_id": "reg_bandung_utara"
+  },
+  {
+   "code": "32.17.04",
+   "name": "Cikalongwetan",
+   "kabkota": "Kabupaten Bandung Barat",
+   "cultural_region_id": "reg_bandung_barat"
+  },
+  {
+   "code": "32.17.05",
+   "name": "Cipeundeuy",
+   "kabkota": "Kabupaten Bandung Barat",
+   "cultural_region_id": "reg_bandung_barat"
+  },
+  {
+   "code": "32.17.06",
+   "name": "Ngamprah",
+   "kabkota": "Kabupaten Bandung Barat",
+   "cultural_region_id": "reg_bandung_barat"
+  },
+  {
+   "code": "32.17.07",
+   "name": "Cipatat",
+   "kabkota": "Kabupaten Bandung Barat",
+   "cultural_region_id": "reg_bandung_barat"
+  },
+  {
+   "code": "32.17.08",
+   "name": "Padalarang",
+   "kabkota": "Kabupaten Bandung Barat",
+   "cultural_region_id": "reg_bandung_barat"
+  },
+  {
+   "code": "32.17.09",
+   "name": "Batujajar",
+   "kabkota": "Kabupaten Bandung Barat",
+   "cultural_region_id": "reg_bandung_barat"
+  },
+  {
+   "code": "32.17.10",
+   "name": "Cihampelas",
+   "kabkota": "Kabupaten Bandung Barat",
+   "cultural_region_id": "reg_bandung_barat"
+  },
+  {
+   "code": "32.17.11",
+   "name": "Cililin",
+   "kabkota": "Kabupaten Bandung Barat",
+   "cultural_region_id": "reg_bandung_barat"
+  },
+  {
+   "code": "32.17.12",
+   "name": "Cipongkor",
+   "kabkota": "Kabupaten Bandung Barat",
+   "cultural_region_id": "reg_bandung_barat"
+  },
+  {
+   "code": "32.17.13",
+   "name": "Rongga",
+   "kabkota": "Kabupaten Bandung Barat",
+   "cultural_region_id": "reg_bandung_barat"
+  },
+  {
+   "code": "32.17.14",
+   "name": "Sindangkerta",
+   "kabkota": "Kabupaten Bandung Barat",
+   "cultural_region_id": "reg_bandung_barat"
+  },
+  {
+   "code": "32.17.15",
+   "name": "Gununghalu",
+   "kabkota": "Kabupaten Bandung Barat",
+   "cultural_region_id": "reg_bandung_barat"
+  },
+  {
+   "code": "32.17.16",
+   "name": "Saguling",
+   "kabkota": "Kabupaten Bandung Barat",
+   "cultural_region_id": "reg_bandung_barat"
+  },
+  {
+   "code": "32.73.01",
+   "name": "Sukasari",
+   "kabkota": "Kota Bandung",
+   "cultural_region_id": "reg_bandung_kota"
+  },
+  {
+   "code": "32.73.02",
+   "name": "Coblong",
+   "kabkota": "Kota Bandung",
+   "cultural_region_id": "reg_bandung_kota"
+  },
+  {
+   "code": "32.73.03",
+   "name": "Babakan Ciparay",
+   "kabkota": "Kota Bandung",
+   "cultural_region_id": "reg_bandung_kota"
+  },
+  {
+   "code": "32.73.04",
+   "name": "Bojongloa Kaler",
+   "kabkota": "Kota Bandung",
+   "cultural_region_id": "reg_bandung_kota"
+  },
+  {
+   "code": "32.73.05",
+   "name": "Andir",
+   "kabkota": "Kota Bandung",
+   "cultural_region_id": "reg_bandung_kota"
+  },
+  {
+   "code": "32.73.06",
+   "name": "Cicendo",
+   "kabkota": "Kota Bandung",
+   "cultural_region_id": "reg_bandung_kota"
+  },
+  {
+   "code": "32.73.07",
+   "name": "Sukajadi",
+   "kabkota": "Kota Bandung",
+   "cultural_region_id": "reg_bandung_kota"
+  },
+  {
+   "code": "32.73.08",
+   "name": "Cidadap",
+   "kabkota": "Kota Bandung",
+   "cultural_region_id": "reg_bandung_kota"
+  },
+  {
+   "code": "32.73.09",
+   "name": "Bandung Wetan",
+   "kabkota": "Kota Bandung",
+   "cultural_region_id": "reg_bandung_kota"
+  },
+  {
+   "code": "32.73.10",
+   "name": "Astanaanyar",
+   "kabkota": "Kota Bandung",
+   "cultural_region_id": "reg_bandung_kota"
+  },
+  {
+   "code": "32.73.11",
+   "name": "Regol",
+   "kabkota": "Kota Bandung",
+   "cultural_region_id": "reg_bandung_kota"
+  },
+  {
+   "code": "32.73.12",
+   "name": "Batununggal",
+   "kabkota": "Kota Bandung",
+   "cultural_region_id": "reg_bandung_kota"
+  },
+  {
+   "code": "32.73.13",
+   "name": "Lengkong",
+   "kabkota": "Kota Bandung",
+   "cultural_region_id": "reg_bandung_kota"
+  },
+  {
+   "code": "32.73.14",
+   "name": "Cibeunying Kidul",
+   "kabkota": "Kota Bandung",
+   "cultural_region_id": "reg_bandung_kota"
+  },
+  {
+   "code": "32.73.15",
+   "name": "Bandung Kulon",
+   "kabkota": "Kota Bandung",
+   "cultural_region_id": "reg_bandung_kota"
+  },
+  {
+   "code": "32.73.16",
+   "name": "Kiaracondong",
+   "kabkota": "Kota Bandung",
+   "cultural_region_id": "reg_bandung_kota"
+  },
+  {
+   "code": "32.73.17",
+   "name": "Bojongloa Kidul",
+   "kabkota": "Kota Bandung",
+   "cultural_region_id": "reg_bandung_kota"
+  },
+  {
+   "code": "32.73.18",
+   "name": "Cibeunying Kaler",
+   "kabkota": "Kota Bandung",
+   "cultural_region_id": "reg_bandung_kota"
+  },
+  {
+   "code": "32.73.19",
+   "name": "Sumur Bandung",
+   "kabkota": "Kota Bandung",
+   "cultural_region_id": "reg_bandung_kota"
+  },
+  {
+   "code": "32.73.20",
+   "name": "Antapani",
+   "kabkota": "Kota Bandung",
+   "cultural_region_id": "reg_bandung_kota"
+  },
+  {
+   "code": "32.73.21",
+   "name": "Bandung Kidul",
+   "kabkota": "Kota Bandung",
+   "cultural_region_id": "reg_bandung_kota"
+  },
+  {
+   "code": "32.73.22",
+   "name": "Buahbatu",
+   "kabkota": "Kota Bandung",
+   "cultural_region_id": "reg_bandung_kota"
+  },
+  {
+   "code": "32.73.23",
+   "name": "Rancasari",
+   "kabkota": "Kota Bandung",
+   "cultural_region_id": "reg_bandung_kota"
+  },
+  {
+   "code": "32.73.24",
+   "name": "Arcamanik",
+   "kabkota": "Kota Bandung",
+   "cultural_region_id": "reg_bandung_kota"
+  },
+  {
+   "code": "32.73.25",
+   "name": "Cibiru",
+   "kabkota": "Kota Bandung",
+   "cultural_region_id": "reg_bandung_kota"
+  },
+  {
+   "code": "32.73.26",
+   "name": "Ujungberung",
+   "kabkota": "Kota Bandung",
+   "cultural_region_id": "reg_bandung_kota"
+  },
+  {
+   "code": "32.73.27",
+   "name": "Gedebage",
+   "kabkota": "Kota Bandung",
+   "cultural_region_id": "reg_bandung_kota"
+  },
+  {
+   "code": "32.73.28",
+   "name": "Panyileukan",
+   "kabkota": "Kota Bandung",
+   "cultural_region_id": "reg_bandung_kota"
+  },
+  {
+   "code": "32.73.29",
+   "name": "Cinambo",
+   "kabkota": "Kota Bandung",
+   "cultural_region_id": "reg_bandung_kota"
+  },
+  {
+   "code": "32.73.30",
+   "name": "Mandalajati",
+   "kabkota": "Kota Bandung",
+   "cultural_region_id": "reg_bandung_kota"
+  }
+ ],
+ "cultural_regions": [
+  {
+   "id": "reg_bandung_kota",
+   "name": "Bandung Kota",
+   "parent": "Priangan",
+   "summary": "Pusat kota kolonial dan Konferensi Asia Afrika, kampung kota, kuliner, serta seni Sunda modern seperti angklung dan jaipongan."
+  },
+  {
+   "id": "reg_bandung_utara",
+   "name": "Bandung Utara",
+   "parent": "Priangan",
+   "summary": "Lereng Tangkuban Parahu dan Burangrang: legenda Sangkuriang, perkebunan, dan kawasan hutan raya."
+  },
+  {
+   "id": "reg_bandung_selatan",
+   "name": "Bandung Selatan",
+   "parent": "Priangan",
+   "summary": "Dataran tinggi Ciwidey dan Pangalengan, perkebunan teh, situ dan kawah, serta pusat wayang golek di Jelekong."
+  },
+  {
+   "id": "reg_bandung_timur",
+   "name": "Bandung Timur",
+   "parent": "Priangan",
+   "summary": "Majalaya, Cicalengka, dan Rancaekek: kota tekstil, hulu Citarum, dan jalur Nagreg."
+  },
+  {
+   "id": "reg_bandung_barat",
+   "name": "Bandung Barat",
+   "parent": "Priangan",
+   "summary": "Padalarang, Cipatat, dan Saguling: karst Citatah, Gua Pawon, dan jejak danau Bandung purba."
+  }
+ ],
+ "faskes": [
+  {
+   "id": "fk1",
+   "nama": "Puskesmas Terdekat (contoh)",
+   "jenis": "puskesmas",
+   "jarak_m": 650,
+   "buka_24_jam": false,
+   "jam_buka": "07.00-14.00"
+  },
+  {
+   "id": "fk2",
+   "nama": "RS Umum (contoh)",
+   "jenis": "rumah_sakit",
+   "jarak_m": 1400,
+   "buka_24_jam": true,
+   "jam_buka": "24 jam"
+  },
+  {
+   "id": "fk3",
+   "nama": "Apotek (contoh)",
+   "jenis": "apotek",
+   "jarak_m": 300,
+   "buka_24_jam": false,
+   "jam_buka": "08.00-22.00"
+  }
+ ],
+ "cuaca": {
+  "kondisi": "Berawan, peluang hujan sore",
+  "suhu_min": 19,
+  "suhu_max": 27,
+  "peluang_hujan": 60
+ }
+}
