@@ -3,7 +3,7 @@
 //   Minta revisi   -> dikembalikan ke penulis, alasan wajib
 //   Tolak          -> tidak diterbitkan, alasan wajib
 // Aturan yang sama dicek lagi oleh backend (CurationPolicy), jadi pesan error dari server tetap ditampilkan.
-import { useEffect, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { View, Pressable, Switch, Linking, StyleSheet } from 'react-native';
 import { Feather } from '@expo/vector-icons';
 import Layar from '../components/Layar';
@@ -19,6 +19,24 @@ import { useAuth } from '../context/AuthContext';
 import { konfirmasi, beriTahu } from '../utils/konfirmasi';
 import { warna } from '../theme';
 import { STATUS_AI } from './AntreanKurasiScreen';
+import { diffKata, jumlahPerubahan } from '../utils/diffKata';
+
+// Mesin yang menghasilkan saran (ai_assist.engine), ditampilkan ke kurator sesuai US-03
+const LABEL_MESIN = {
+  local: 'AI laptop tim', deepseek: 'DeepSeek', cache: 'AI (tersimpan)', none: 'tanpa AI', contoh: 'contoh',
+};
+
+// Teks rapi dengan tanda perubahan: coret merah = teks asli, hijau = perbaikan AI
+function PerbandinganTeks({ segmen }) {
+  return (
+    <Teks ukuran={13} style={{ lineHeight: 21 }}>
+      {segmen.map((s, i) => (s.jenis === 'sama' ? s.teks : (
+        <Teks key={i} ukuran={13} warna={s.jenis === 'hapus' ? warna.merah : warna.hijau}
+          style={s.jenis === 'hapus' ? styles.dihapus : styles.ditambah}>{s.teks}</Teks>
+      )))}
+    </Teks>
+  );
+}
 
 const LABEL_SUMBER = {
   wikipedia: 'Wikipedia', buku: 'Buku', wawancara_warga: 'Wawancara warga', artikel: 'Artikel', lainnya: 'Lainnya',
@@ -66,6 +84,12 @@ export default function TinjauKirimanScreen({ route, navigation }) {
     return () => { batal = true; };
   }, [id, percobaan]);
 
+  // Dihitung sekali per kiriman (hook harus dipanggil sebelum return lebih awal di bawah)
+  const segmenRapi = useMemo(
+    () => (kiriman?.ai_assist?.tidied_body ? diffKata(kiriman.body, kiriman.ai_assist.tidied_body) : null),
+    [kiriman],
+  );
+
   const muatUlang = () => { setError(null); setPercobaan((n) => n + 1); };
 
   if (error) return <Layar><TombolKembali label="Antrean" /><PesanError pesan={error} onCobaLagi={muatUlang} /></Layar>;
@@ -76,6 +100,9 @@ export default function TinjauKirimanScreen({ route, navigation }) {
   const milikSendiri = kiriman.author_id === user?.id;
   const sudahDiputuskan = kiriman.status !== 'in_review';
   const [labelAi, warnaAi] = STATUS_AI[kiriman.ai_status] || [kiriman.ai_status, warna.redup];
+  const mesin = ai.engine ? LABEL_MESIN[ai.engine] || ai.engine : null;
+  // null = perbandingan dilewati karena teks terlalu panjang; tampilkan teks rapi apa adanya
+  const nPerubahan = segmenRapi ? jumlahPerubahan(segmenRapi) : null;
 
   function validasi(decision) {
     if (decision !== 'published' && !alasan.trim()) {
@@ -161,21 +188,41 @@ export default function TinjauKirimanScreen({ route, navigation }) {
       </Bagian>
 
       <Bagian judul="Saran AI">
-        <View style={[styles.lencana, { borderColor: warnaAi }]}>
-          <Teks tebal="bold" ukuran={10} warna={warnaAi}>{labelAi}</Teks>
+        <View style={styles.baris}>
+          <View style={[styles.lencana, { borderColor: warnaAi }]}>
+            <Teks tebal="bold" ukuran={10} warna={warnaAi}>{labelAi}</Teks>
+          </View>
+          {mesin ? <Teks ukuran={11} warna={warna.redup}>oleh {mesin}</Teks> : null}
         </View>
         {ai.summary ? <Teks ukuran={13}><Teks tebal="semibold" ukuran={13}>Ringkasan: </Teks>{ai.summary}</Teks> : null}
         {ai.flags?.length > 0 && (
           <Teks tebal="semibold" ukuran={13} warna={warna.merah}>Perlu dicek: {ai.flags.join(', ')}</Teks>
         )}
         {ai.tidied_body ? (
-          <View style={styles.saklar}>
-            <Teks ukuran={13} style={{ flex: 1 }}>Terbitkan versi yang sudah dirapikan AI (ejaan dan tanda baca)</Teks>
-            <Switch value={pakaiVersiRapi} onValueChange={setPakaiVersiRapi}
-              trackColor={{ true: warna.tan, false: '#ddd' }} thumbColor={pakaiVersiRapi ? warna.cokelat : '#fff'} />
-          </View>
+          <>
+            <Teks tebal="semibold" ukuran={13}>
+              Perapian ejaan dan tanda baca
+              {nPerubahan === null ? '' : nPerubahan === 0 ? ': tidak ada perubahan' : `: ${nPerubahan} perubahan`}
+            </Teks>
+            {nPerubahan !== 0 && (
+              segmenRapi
+                ? <PerbandinganTeks segmen={segmenRapi} />
+                : <Teks ukuran={13} warna={warna.redup} style={{ lineHeight: 20 }}>{ai.tidied_body}</Teks>
+            )}
+            {nPerubahan !== 0 && (
+              <View style={styles.saklar}>
+                <Teks ukuran={13} style={{ flex: 1 }}>Terbitkan versi yang sudah dirapikan AI. Teks asli tetap tersimpan.</Teks>
+                <Switch value={pakaiVersiRapi} onValueChange={setPakaiVersiRapi}
+                  trackColor={{ true: warna.tan, false: '#ddd' }} thumbColor={pakaiVersiRapi ? warna.cokelat : '#fff'} />
+              </View>
+            )}
+          </>
         ) : null}
-        {pakaiVersiRapi && ai.tidied_body ? <Teks ukuran={13} warna={warna.redup} style={{ lineHeight: 20 }}>{ai.tidied_body}</Teks> : null}
+        {ai.tidy_rejected_reason ? (
+          <Teks ukuran={12} warna={warna.redup}>
+            Hasil perapian AI tidak dipakai karena mengubah isi ({ai.tidy_rejected_reason}). Yang terbit adalah teks asli.
+          </Teks>
+        ) : null}
         {(kiriman.ai_status === 'failed' || kiriman.ai_status === 'queued') && !sudahDiputuskan && (
           <Tombol label="Proses ulang dengan AI" ikon="refresh-cw" sekunder onPress={ulangiAi} />
         )}
@@ -233,6 +280,8 @@ const styles = StyleSheet.create({
   baris: { flexDirection: 'row', alignItems: 'center', gap: 8 },
   lencana: { alignSelf: 'flex-start', borderWidth: 1, borderRadius: 6, paddingHorizontal: 6, paddingVertical: 2 },
   saklar: { flexDirection: 'row', alignItems: 'center', gap: 12 },
+  dihapus: { textDecorationLine: 'line-through' },
+  ditambah: { backgroundColor: '#DCFCE7' },
   kandidat: { backgroundColor: warna.putih, borderRadius: 12, padding: 12, gap: 6, borderWidth: 1.5, borderColor: 'transparent' },
   chips: { flexDirection: 'row', flexWrap: 'wrap', gap: 6 },
   duaTombol: { flexDirection: 'row', gap: 10 },
