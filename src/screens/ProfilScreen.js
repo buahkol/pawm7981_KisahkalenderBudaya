@@ -1,0 +1,77 @@
+import { useCallback, useState } from 'react';
+import { View, Pressable, StyleSheet } from 'react-native';
+import { Feather } from '@expo/vector-icons';
+import { useFocusEffect } from '@react-navigation/native';
+import Layar from '../components/Layar';
+import Teks from '../components/Teks';
+import Gambar from '../components/Gambar';
+import Tombol from '../components/Tombol';
+import ApiService from '../services/ApiService';
+import { useAuth } from '../context/AuthContext';
+import { warna } from '../theme';
+
+const PERAN = { contributor: 'Kontributor', curator: 'Kurator', admin: 'Admin' };
+
+function Menu({ ikon, label, onPress }) {
+  return (
+    <Pressable onPress={onPress} style={({ pressed }) => [styles.menu, pressed && { opacity: 0.7 }]}>
+      <Feather name={ikon} size={18} color={warna.cokelat} />
+      <Teks tebal="semibold" style={{ flex: 1 }}>{label}</Teks>
+      <Feather name="chevron-right" size={18} color={warna.redup} />
+    </Pressable>
+  );
+}
+
+export default function ProfilScreen({ navigation }) {
+  const { user, logout } = useAuth();
+  const [jumlah, setJumlah] = useState({ disimpan: '-', dikirim: '-' });
+
+  // useFocusEffect: dijalankan setiap kali tab Profil dibuka, jadi angkanya selalu baru
+  useFocusEffect(useCallback(() => {
+    let aktif = true;
+    Promise.allSettled([ApiService.getSavedStories(), ApiService.getMySubmissions()]).then(([s, k]) => {
+      if (!aktif) return;
+      setJumlah({
+        disimpan: s.status === 'fulfilled' ? s.value.items.length : '-',
+        dikirim: k.status === 'fulfilled' ? k.value.items.length : '-',
+      });
+    });
+    return () => { aktif = false; };
+  }, []));
+
+  return (
+    <Layar scroll style={{ alignItems: 'center', paddingTop: 40 }}>
+      <Gambar ukuran={88} bulat />
+      <Teks tebal="extrabold" ukuran={20}>{user?.display_name}</Teks>
+      <Teks ukuran={13} warna={warna.redup}>{user?.email}</Teks>
+      <View style={styles.peran}>
+        <Teks tebal="bold" ukuran={11} warna={warna.cokelat}>{PERAN[user?.role] || user?.role}</Teks>
+      </View>
+
+      <View style={styles.statistik}>
+        {[[jumlah.disimpan, 'Disimpan'], [jumlah.dikirim, 'Dikirim'], [user?.published_count ?? 0, 'Terbit']].map(([n, l]) => (
+          <View key={l} style={styles.stat}>
+            <Teks tebal="extrabold" ukuran={18} warna={warna.cokelat}>{n}</Teks>
+            <Teks tebal="medium" ukuran={11} warna={warna.redup}>{l}</Teks>
+          </View>
+        ))}
+      </View>
+
+      <View style={{ alignSelf: 'stretch', gap: 12 }}>
+        <Menu ikon="bookmark" label="Kisah Tersimpan" onPress={() => navigation.navigate('Tersimpan')} />
+        <Menu ikon="file-text" label="Kiriman Saya" onPress={() => navigation.navigate('KirimanSaya')} />
+        <Tombol label="Keluar" ikon="log-out" sekunder onPress={logout} />
+      </View>
+    </Layar>
+  );
+}
+
+const styles = StyleSheet.create({
+  peran: { backgroundColor: warna.krem, borderRadius: 10, paddingHorizontal: 10, paddingVertical: 4 },
+  statistik: { flexDirection: 'row', gap: 12, alignSelf: 'stretch' },
+  stat: { flex: 1, height: 64, borderRadius: 14, backgroundColor: warna.krem, alignItems: 'center', justifyContent: 'center' },
+  menu: {
+    flexDirection: 'row', alignItems: 'center', gap: 10, backgroundColor: warna.abuMenu,
+    borderRadius: 14, paddingHorizontal: 16, paddingVertical: 14,
+  },
+});
