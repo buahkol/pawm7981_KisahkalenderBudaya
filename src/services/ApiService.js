@@ -290,13 +290,28 @@ const ApiService = {
 // bentuk JSON kelompok lain diubah ke bentuk yang dipakai layar kita.
 // Kalau kontrak mereka berubah, cukup ubah fungsi di bawah ini.
 // ------------------------------------------------------------
+// Kode cuaca WMO (dipakai Open-Meteo, sumber data Jelajah Rute) -> teks
+function teksCuaca(kode) {
+  if (kode == null) return null;
+  if (kode === 0) return 'Cerah';
+  if (kode <= 3) return 'Berawan';
+  if (kode <= 48) return 'Berkabut';
+  if (kode <= 57) return 'Gerimis';
+  if (kode <= 67) return 'Hujan';
+  if (kode <= 77) return 'Salju';
+  if (kode <= 82) return 'Hujan lokal';
+  return 'Badai petir';
+}
+
+// Contoh respons Jelajah Rute:
+// { date, precipitation_probability, precipitation_mm, temp_min, temp_max, weather_code, source }
 function keCuaca(d) {
   const x = (d && (d.forecast || d.data || d)) || {};
   return {
-    kondisi: x.summary || x.condition || x.kondisi || x.weather || '-',
-    suhu_min: x.temp_min ?? x.suhu_min ?? x.temperature_min ?? null,
-    suhu_max: x.temp_max ?? x.suhu_max ?? x.temperature_max ?? null,
-    peluang_hujan: x.rain_probability ?? x.precipitation_probability ?? x.peluang_hujan ?? null,
+    kondisi: x.summary || x.condition || teksCuaca(x.weather_code) || '-',
+    suhu_min: x.temp_min ?? x.temperature_min ?? null,
+    suhu_max: x.temp_max ?? x.temperature_max ?? null,
+    peluang_hujan: x.precipitation_probability ?? x.rain_probability ?? null,
     sumber: 'Jelajah Rute',
   };
 }

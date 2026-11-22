@@ -11,7 +11,16 @@ import TombolKembali from '../components/TombolKembali';
 import { Memuat, PesanError } from '../components/Status';
 import ApiService from '../services/ApiService';
 import { warna } from '../theme';
-import { formatRentang } from '../utils/tanggal';
+import { formatRentang, keISO, tambahHari } from '../utils/tanggal';
+
+// Prakiraan cuaca hanya ada untuk hari ini s.d. ~15 hari ke depan.
+function tanggalPrakiraan(mulai, selesai) {
+  const hariIni = keISO(new Date());
+  const batas = keISO(tambahHari(new Date(), 15));
+  if ((selesai || mulai) < hariIni) return null;        // acara sudah lewat
+  const t = mulai < hariIni ? hariIni : mulai;          // sedang berlangsung -> hari ini
+  return t <= batas ? t : null;                         // terlalu jauh -> belum ada
+}
 
 function Baris({ ikon, children }) {
   return (
@@ -52,10 +61,13 @@ export default function DetailAcaraScreen({ route }) {
         setError(null);
         setAcara(a);
         const titik = { lat: a.location.lat, lon: a.location.lon };
+        const tanggalCuaca = tanggalPrakiraan(a.start_date, a.end_date);
         // Dua API kelompok lain dipanggil bersamaan. Kalau salah satu gagal,
         // layar tetap tampil (allSettled tidak membatalkan yang lain).
         const [c, f] = await Promise.allSettled([
-          ApiService.getCuacaAcara({ ...titik, date: a.start_date }),
+          tanggalCuaca
+            ? ApiService.getCuacaAcara({ ...titik, date: tanggalCuaca })
+            : Promise.resolve({ gagal: true, pesan: 'Prakiraan cuaca tersedia sekitar 2 minggu sebelum acara.' }),
           ApiService.getFaskesSekitar({ ...titik, radius_m: 2000 }),
         ]);
         if (batal) return;
@@ -88,7 +100,7 @@ export default function DetailAcaraScreen({ route }) {
 
       <Panel judul="Prakiraan cuaca" sumber={cuaca?.sumber || 'Jelajah Rute'}>
         {!cuaca ? <Memuat />
-          : cuaca.gagal ? <Teks ukuran={12} warna={warna.redup}>Data cuaca belum tersedia.</Teks>
+          : cuaca.gagal ? <Teks ukuran={12} warna={warna.redup}>{cuaca.pesan || 'Data cuaca belum tersedia.'}</Teks>
             : (
               <>
                 <Baris ikon="cloud">{cuaca.kondisi}</Baris>
