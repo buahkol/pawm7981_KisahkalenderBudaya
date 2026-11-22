@@ -14,8 +14,9 @@ export const KKB_BASE_URL = 'https://ciciclaypot.stei.fun';
 
 // API kelompok lain. Kosongkan ('') kalau belum online,
 // nanti otomatis memakai data contoh supaya layar tetap jalan.
-// Jelajah Rute: GET /weather?lat&lon&date (publik)
-export const JELAJAH_RUTE_BASE_URL = '';
+// Jelajah Rute: GET {URL}/weather?lat&lon&date (publik).
+// Alamat asli mereka: https://bertigasamatitut.stei.fun/api/weather, jadi URL di sini diakhiri /api
+export const JELAJAH_RUTE_BASE_URL = 'https://bertigasamatitut.stei.fun/api';
 // SIGAP: GET /api/faskes?lat&lon&radius_m (publik)
 export const SIGAP_BASE_URL = '';
 
