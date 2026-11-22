@@ -38,16 +38,20 @@ export default function ProfilScreen({ navigation }) {
     let aktif = true;
     Promise.allSettled([ApiService.getSavedStories(), ApiService.getMySubmissions()]).then(([s, k]) => {
       if (!aktif) return;
-      setJumlah({
-        disimpan: s.status === 'fulfilled' ? s.value.items.length : '-',
-        dikirim: k.status === 'fulfilled' ? k.value.items.length : '-',
-      });
+      // Catat penyebab kalau gagal (lihat di terminal Expo), dan jangan timpa angka
+      // yang sudah benar dengan "-" hanya karena satu pemuatan ulang gagal.
+      if (s.status === 'rejected') console.warn('Profil: gagal memuat kisah tersimpan:', s.reason?.status, s.reason?.message);
+      if (k.status === 'rejected') console.warn('Profil: gagal memuat kiriman saya:', k.reason?.status, k.reason?.message);
+      setJumlah((lama) => ({
+        disimpan: s.status === 'fulfilled' ? s.value.items.length : lama.disimpan,
+        dikirim: k.status === 'fulfilled' ? k.value.items.length : lama.dikirim,
+      }));
     });
     // Kurator: hitung kiriman yang menunggu keputusan
     if (kurator) {
       ApiService.getReviewQueue()
         .then((hasil) => { if (aktif) setAntrean(hasil.items.length); })
-        .catch(() => {});
+        .catch((err) => console.warn('Profil: gagal memuat antrean kurasi:', err?.status, err?.message));
     }
     return () => { aktif = false; };
   }, [kurator]));
