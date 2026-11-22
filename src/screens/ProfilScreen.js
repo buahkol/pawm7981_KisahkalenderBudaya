@@ -12,11 +12,16 @@ import { warna } from '../theme';
 
 const PERAN = { contributor: 'Kontributor', curator: 'Kurator', admin: 'Admin' };
 
-function Menu({ ikon, label, onPress }) {
+function Menu({ ikon, label, onPress, angka }) {
   return (
     <Pressable onPress={onPress} style={({ pressed }) => [styles.menu, pressed && { opacity: 0.7 }]}>
       <Feather name={ikon} size={18} color={warna.cokelat} />
       <Teks tebal="semibold" style={{ flex: 1 }}>{label}</Teks>
+      {angka > 0 && (
+        <View style={styles.angka}>
+          <Teks tebal="bold" ukuran={11} warna={warna.putih}>{angka}</Teks>
+        </View>
+      )}
       <Feather name="chevron-right" size={18} color={warna.redup} />
     </Pressable>
   );
@@ -25,6 +30,8 @@ function Menu({ ikon, label, onPress }) {
 export default function ProfilScreen({ navigation }) {
   const { user, logout } = useAuth();
   const [jumlah, setJumlah] = useState({ disimpan: '-', dikirim: '-' });
+  const [antrean, setAntrean] = useState(0);
+  const kurator = user?.role === 'curator';
 
   // useFocusEffect: dijalankan setiap kali tab Profil dibuka, jadi angkanya selalu baru
   useFocusEffect(useCallback(() => {
@@ -36,8 +43,14 @@ export default function ProfilScreen({ navigation }) {
         dikirim: k.status === 'fulfilled' ? k.value.items.length : '-',
       });
     });
+    // Kurator: hitung kiriman yang menunggu keputusan
+    if (kurator) {
+      ApiService.getReviewQueue()
+        .then((hasil) => { if (aktif) setAntrean(hasil.items.length); })
+        .catch(() => {});
+    }
     return () => { aktif = false; };
-  }, []));
+  }, [kurator]));
 
   return (
     <Layar scroll style={{ alignItems: 'center', paddingTop: 40 }}>
@@ -60,6 +73,13 @@ export default function ProfilScreen({ navigation }) {
       <View style={{ alignSelf: 'stretch', gap: 12 }}>
         <Menu ikon="bookmark" label="Kisah Tersimpan" onPress={() => navigation.navigate('Tersimpan')} />
         <Menu ikon="file-text" label="Kiriman Saya" onPress={() => navigation.navigate('KirimanSaya')} />
+        {kurator && (
+          <>
+            <Teks tebal="bold" ukuran={13} warna={warna.redup} style={{ marginTop: 8 }}>MENU KURATOR</Teks>
+            <Menu ikon="inbox" label="Antrean Kurasi" angka={antrean} onPress={() => navigation.navigate('AntreanKurasi')} />
+            <Menu ikon="plus-circle" label="Tambah Acara" onPress={() => navigation.navigate('FormAcara')} />
+          </>
+        )}
         <Tombol label="Keluar" ikon="log-out" sekunder onPress={logout} />
       </View>
     </Layar>
@@ -70,6 +90,10 @@ const styles = StyleSheet.create({
   peran: { backgroundColor: warna.krem, borderRadius: 10, paddingHorizontal: 10, paddingVertical: 4 },
   statistik: { flexDirection: 'row', gap: 12, alignSelf: 'stretch' },
   stat: { flex: 1, height: 64, borderRadius: 14, backgroundColor: warna.krem, alignItems: 'center', justifyContent: 'center' },
+  angka: {
+    minWidth: 22, height: 22, borderRadius: 11, paddingHorizontal: 6,
+    backgroundColor: warna.cokelat, alignItems: 'center', justifyContent: 'center',
+  },
   menu: {
     flexDirection: 'row', alignItems: 'center', gap: 10, backgroundColor: warna.abuMenu,
     borderRadius: 14, paddingHorizontal: 16, paddingVertical: 14,

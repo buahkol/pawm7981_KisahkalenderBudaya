@@ -4,9 +4,10 @@
 // Belum login  -> Stack: Login, Register
 // Sudah login  -> Tab bawah (4 tab), dan beberapa tab punya Stack sendiri:
 //   BerandaTab  : Beranda -> DetailKisah
-//   KalenderTab : Kalender -> DetailAcara
+//   KalenderTab : Kalender -> DetailAcara, FormAcara (kurator)
 //   KirimTab    : KirimKisah
-//   ProfilTab   : Profil -> Tersimpan, KirimanSaya
+//   ProfilTab   : Profil -> Tersimpan, KirimanSaya,
+//                 AntreanKurasi -> TinjauKiriman, FormAcara (kurator)
 // ============================================================
 import { View, ActivityIndicator } from 'react-native';
 import { NavigationContainer } from '@react-navigation/native';
@@ -26,6 +27,9 @@ import KirimKisahScreen from '../screens/KirimKisahScreen';
 import ProfilScreen from '../screens/ProfilScreen';
 import TersimpanScreen from '../screens/TersimpanScreen';
 import KirimanSayaScreen from '../screens/KirimanSayaScreen';
+import AntreanKurasiScreen from '../screens/AntreanKurasiScreen';
+import TinjauKirimanScreen from '../screens/TinjauKirimanScreen';
+import FormAcaraScreen from '../screens/FormAcaraScreen';
 
 const Stack = createNativeStackNavigator();
 const Tab = createBottomTabNavigator();
@@ -45,6 +49,7 @@ function KalenderStack() {
     <Stack.Navigator screenOptions={tanpaHeader}>
       <Stack.Screen name="Kalender" component={KalenderScreen} />
       <Stack.Screen name="DetailAcara" component={DetailAcaraScreen} />
+      <Stack.Screen name="FormAcara" component={FormAcaraScreen} />
     </Stack.Navigator>
   );
 }
@@ -55,6 +60,9 @@ function ProfilStack() {
       <Stack.Screen name="Profil" component={ProfilScreen} />
       <Stack.Screen name="Tersimpan" component={TersimpanScreen} />
       <Stack.Screen name="KirimanSaya" component={KirimanSayaScreen} />
+      <Stack.Screen name="AntreanKurasi" component={AntreanKurasiScreen} />
+      <Stack.Screen name="TinjauKiriman" component={TinjauKirimanScreen} />
+      <Stack.Screen name="FormAcara" component={FormAcaraScreen} />
     </Stack.Navigator>
   );
 }

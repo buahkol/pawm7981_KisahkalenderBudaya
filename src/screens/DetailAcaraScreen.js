@@ -1,25 +1,30 @@
 // Detail acara + data dari 2 kelompok lain:
 //   - Jelajah Rute: prakiraan cuaca di lokasi & tanggal acara
 //   - SIGAP: fasilitas kesehatan terdekat dari lokasi acara
-import { useEffect, useState } from 'react';
+// Kurator juga bisa mengubah atau menghapus acara dari layar ini.
+import { useCallback, useState } from 'react';
 import { View, Linking, StyleSheet } from 'react-native';
 import { Feather } from '@expo/vector-icons';
+import { useFocusEffect } from '@react-navigation/native';
 import Layar from '../components/Layar';
 import Teks from '../components/Teks';
 import Tombol from '../components/Tombol';
 import TombolKembali from '../components/TombolKembali';
 import { Memuat, PesanError } from '../components/Status';
 import ApiService from '../services/ApiService';
+import { useAuth } from '../context/AuthContext';
+import { konfirmasi } from '../utils/konfirmasi';
 import { warna } from '../theme';
 import { formatRentang, keISO, tambahHari } from '../utils/tanggal';
 
-// Prakiraan cuaca hanya ada untuk hari ini s.d. ~15 hari ke depan.
+// Prakiraan cuaca (Open-Meteo lewat Jelajah Rute) hanya ada untuk hari ini s.d. ~15 hari ke depan.
+// Mengembalikan tanggal yang bisa ditanyakan, atau null kalau belum/tidak bisa.
 function tanggalPrakiraan(mulai, selesai) {
   const hariIni = keISO(new Date());
   const batas = keISO(tambahHari(new Date(), 15));
-  if ((selesai || mulai) < hariIni) return null;        // acara sudah lewat
-  const t = mulai < hariIni ? hariIni : mulai;          // sedang berlangsung -> hari ini
-  return t <= batas ? t : null;                         // terlalu jauh -> belum ada
+  if ((selesai || mulai) < hariIni) return null; // acara sudah lewat
+  const t = mulai < hariIni ? hariIni : mulai; // acara sedang berlangsung -> pakai hari ini
+  return t <= batas ? t : null; // masih terlalu jauh
 }
 
 function Baris({ ikon, children }) {
@@ -43,8 +48,12 @@ function Panel({ judul, sumber, children }) {
   );
 }
 
-export default function DetailAcaraScreen({ route }) {
-  const { id } = route.params;
+export default function DetailAcaraScreen({ route, navigation }) {
+  // start_date/end_date dari Kalender = tanggal kejadian minggu itu (penting untuk acara tahunan)
+  const { id, start_date: mulaiKalender, end_date: selesaiKalender } = route.params;
+  const { user } = useAuth();
+  const kurator = user?.role === 'curator';
+  const [menghapus, setMenghapus] = useState(false);
   const [acara, setAcara] = useState(null);
   const [cuaca, setCuaca] = useState(null);
   const [faskes, setFaskes] = useState(null);
@@ -52,8 +61,10 @@ export default function DetailAcaraScreen({ route }) {
 
   const [percobaan, setPercobaan] = useState(0); // naik 1 setiap tombol "Coba lagi" ditekan
 
-  useEffect(() => {
+  // useFocusEffect: dimuat ulang juga setelah kurator selesai mengubah acara
+  useFocusEffect(useCallback(() => {
     let batal = false;
+    void percobaan; // tombol "Coba lagi" menaikkan angka ini supaya data dimuat ulang
     (async () => {
       try {
         const a = await ApiService.getEvent(id);
@@ -61,12 +72,12 @@ export default function DetailAcaraScreen({ route }) {
         setError(null);
         setAcara(a);
         const titik = { lat: a.location.lat, lon: a.location.lon };
-        const tanggalCuaca = tanggalPrakiraan(a.start_date, a.end_date);
+        const tanggal = tanggalPrakiraan(mulaiKalender || a.start_date, selesaiKalender || a.end_date);
         // Dua API kelompok lain dipanggil bersamaan. Kalau salah satu gagal,
         // layar tetap tampil (allSettled tidak membatalkan yang lain).
         const [c, f] = await Promise.allSettled([
-          tanggalCuaca
-            ? ApiService.getCuacaAcara({ ...titik, date: tanggalCuaca })
+          tanggal
+            ? ApiService.getCuacaAcara({ ...titik, date: tanggal })
             : Promise.resolve({ gagal: true, pesan: 'Prakiraan cuaca tersedia sekitar 2 minggu sebelum acara.' }),
           ApiService.getFaskesSekitar({ ...titik, radius_m: 2000 }),
         ]);
@@ -78,9 +89,25 @@ export default function DetailAcaraScreen({ route }) {
       }
     })();
     return () => { batal = true; };
-  }, [id, percobaan]);
+  }, [id, mulaiKalender, selesaiKalender, percobaan]));
 
   const cobaLagi = () => { setError(null); setPercobaan((n) => n + 1); };
+
+  function hapus() {
+    const pesan = acara?.recurrence === 'annual'
+      ? 'Acara tahunan ini akan hilang dari semua tahun di Kalender.'
+      : 'Acara akan hilang dari Kalender.';
+    konfirmasi('Hapus acara?', `${acara?.name}\n${pesan}`, 'Hapus', async () => {
+      setMenghapus(true);
+      try {
+        await ApiService.deleteEvent(id);
+        navigation.goBack();
+      } catch (err) {
+        setMenghapus(false);
+        setError(err.message);
+      }
+    });
+  }
 
   if (error) return <Layar><TombolKembali label="Kalender" /><PesanError pesan={error} onCobaLagi={cobaLagi} /></Layar>;
   if (!acara) return <Layar><TombolKembali label="Kalender" /><Memuat /></Layar>;
@@ -91,7 +118,7 @@ export default function DetailAcaraScreen({ route }) {
     <Layar scroll>
       <TombolKembali label="Kalender" />
       <Teks tebal="extrabold" ukuran={20}>{acara.name}</Teks>
-      <Baris ikon="calendar">{formatRentang(acara.start_date, acara.end_date)}</Baris>
+      <Baris ikon="calendar">{formatRentang(mulaiKalender || acara.start_date, selesaiKalender || acara.end_date)}</Baris>
       <Baris ikon="map-pin">{acara.location_text}</Baris>
       <Baris ikon="users">
         {acara.setting === 'outdoor' ? 'Outdoor' : 'Indoor'} · perkiraan ±{Number(acara.expected_attendance).toLocaleString('id-ID')} pengunjung
@@ -133,6 +160,20 @@ export default function DetailAcaraScreen({ route }) {
       {acara.source_url ? (
         <Tombol label="Sumber informasi" ikon="external-link" sekunder onPress={() => Linking.openURL(acara.source_url)} />
       ) : null}
+
+      {kurator && (
+        <View style={styles.kurator}>
+          <Teks tebal="bold" ukuran={13} warna={warna.redup}>MENU KURATOR</Teks>
+          <View style={styles.duaTombol}>
+            <View style={{ flex: 1 }}>
+              <Tombol label="Ubah" ikon="edit-2" sekunder onPress={() => navigation.navigate('FormAcara', { acara })} />
+            </View>
+            <View style={{ flex: 1 }}>
+              <Tombol label="Hapus" ikon="trash-2" sekunder loading={menghapus} onPress={hapus} />
+            </View>
+          </View>
+        </View>
+      )}
     </Layar>
   );
 }
@@ -142,4 +183,6 @@ const styles = StyleSheet.create({
   panel: { backgroundColor: warna.abuMenu, borderRadius: 14, padding: 14, gap: 8 },
   judulPanel: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
   faskes: { flexDirection: 'row', alignItems: 'center', gap: 10 },
+  kurator: { gap: 8, marginTop: 8 },
+  duaTombol: { flexDirection: 'row', gap: 10 },
 });

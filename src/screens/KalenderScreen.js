@@ -1,15 +1,18 @@
-import { useEffect, useState } from 'react';
+import { useCallback, useState } from 'react';
 import { View, Pressable, StyleSheet } from 'react-native';
 import { Feather } from '@expo/vector-icons';
+import { useFocusEffect } from '@react-navigation/native';
 import Layar from '../components/Layar';
 import Teks from '../components/Teks';
 import KartuAcara from '../components/KartuAcara';
 import { Memuat, PesanError, Kosong } from '../components/Status';
 import ApiService from '../services/ApiService';
+import { useAuth } from '../context/AuthContext';
 import { warna } from '../theme';
 import { awalMinggu, tambahHari, keISO, BULAN, HARI_PENDEK } from '../utils/tanggal';
 
 export default function KalenderScreen({ navigation }) {
+  const { user } = useAuth();
   const [senin, setSenin] = useState(awalMinggu(new Date()));
   const [dipilih, setDipilih] = useState(null); // 'YYYY-MM-DD' atau null = semua hari
   const [acara, setAcara] = useState([]);
@@ -22,9 +25,11 @@ export default function KalenderScreen({ navigation }) {
 
   const [percobaan, setPercobaan] = useState(0); // naik 1 setiap tombol "Coba lagi" ditekan
 
-  // Ambil ulang setiap kali minggu berganti
-  useEffect(() => {
+  // Ambil ulang setiap kali minggu berganti, dan setiap kali layar dibuka lagi
+  // (misalnya setelah kurator menambah atau menghapus acara)
+  useFocusEffect(useCallback(() => {
     let batal = false;
+    void percobaan; // tombol "Coba lagi" menaikkan angka ini supaya data dimuat ulang
     (async () => {
       try {
         const hasil = await ApiService.getEvents({ from, to });
@@ -36,7 +41,7 @@ export default function KalenderScreen({ navigation }) {
       }
     })();
     return () => { batal = true; };
-  }, [from, to, percobaan]);
+  }, [from, to, percobaan]));
 
   const gantiMinggu = (selisih) => {
     setSenin(tambahHari(senin, selisih));
@@ -52,8 +57,18 @@ export default function KalenderScreen({ navigation }) {
 
   return (
     <Layar scroll>
-      <Teks tebal="extrabold" ukuran={22}>Kalender Budaya</Teks>
-      <Teks ukuran={13} warna={warna.redup}>Acara budaya di sekitar Bandung Raya</Teks>
+      <View style={styles.judul}>
+        <View style={{ flex: 1, gap: 2 }}>
+          <Teks tebal="extrabold" ukuran={22}>Kalender Budaya</Teks>
+          <Teks ukuran={13} warna={warna.redup}>Acara budaya di sekitar Bandung Raya</Teks>
+        </View>
+        {user?.role === 'curator' && (
+          <Pressable onPress={() => navigation.navigate('FormAcara')} hitSlop={10} style={styles.tambah}
+            accessibilityLabel="Tambah acara">
+            <Feather name="plus" size={20} color={warna.putih} />
+          </Pressable>
+        )}
+      </View>
 
       <View style={styles.bulan}>
         <Pressable onPress={() => gantiMinggu(-7)} hitSlop={10}>
@@ -90,13 +105,19 @@ export default function KalenderScreen({ navigation }) {
         : error ? <PesanError pesan={error} onCobaLagi={cobaLagi} />
           : tampil.length === 0 ? <Kosong ikon="calendar" pesan="Belum ada acara. Coba geser ke minggu lain." />
             : tampil.map((a) => (
-              <KartuAcara key={a.id} acara={a} onPress={() => navigation.navigate('DetailAcara', { id: a.id })} />
+              <KartuAcara key={`${a.id}-${a.start_date}`} acara={a}
+                onPress={() => navigation.navigate('DetailAcara', { id: a.id, start_date: a.start_date, end_date: a.end_date })} />
             ))}
     </Layar>
   );
 }
 
 const styles = StyleSheet.create({
+  judul: { flexDirection: 'row', alignItems: 'center', gap: 12 },
+  tambah: {
+    width: 40, height: 40, borderRadius: 20, backgroundColor: warna.cokelat,
+    alignItems: 'center', justifyContent: 'center',
+  },
   bulan: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
   minggu: { flexDirection: 'row', justifyContent: 'space-between' },
   hari: {

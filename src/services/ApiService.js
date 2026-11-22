@@ -5,7 +5,8 @@
 //
 // Isi:
 //   1. Helper request (fetch + token + timeout + pesan error)
-//   2. API Kisah & Kalender Budaya (backend kita)
+//   2. API Kisah & Kalender Budaya (backend kita),
+//      termasuk fitur kurator: antrean kurasi dan kelola acara
 //   3. API Jelajah Rute  (cuaca di lokasi acara)
 //   4. API SIGAP         (fasilitas kesehatan terdekat dari acara)
 //   5. Data mock untuk mode USE_MOCK
@@ -99,12 +100,47 @@ const mockState = {
   saved: new Set(['sty_seed01']),
   submissions: [],
   user: null,
+  // Untuk mencoba fitur kurator tanpa backend: login dengan email yang mengandung "kurator"
+  antrean: [
+    {
+      id: 'sub_mock01', author_id: 'usr_warga', author_name: 'Dewi Warga', region_code: '32.73.19',
+      type: 'tradisi', title: 'Tradisi Ngabuburit di Alun-Alun Bandung',
+      body: 'Setiap bulan puasa, warga Bandung berkumpul di sekitar Alun-Alun dan Masjid Raya menjelang magrib. '
+        + 'Kegiatan ini disebut ngabuburit, berasal dari kata burit yang artinya sore dalam bahasa Sunda. '
+        + 'Anak-anak bermain, pedagang takjil berjajar, dan keluarga duduk bersama menunggu azan.',
+      sources: [{ kind: 'wawancara_warga', url_or_ref: 'Wawancara pedagang Alun-Alun, 2026' }],
+      oral_knowledge: false, status: 'in_review', ai_status: 'done',
+      ai_assist: {
+        summary: 'Ngabuburit adalah tradisi warga Bandung menunggu magrib di Alun-Alun saat bulan puasa.',
+        tidied_body: null, flags: [], duplicate_candidates: [], engine: 'contoh',
+      },
+      submitted_at: new Date().toISOString(),
+    },
+    {
+      id: 'sub_mock02', author_id: 'usr_warga2', author_name: 'Asep', region_code: '32.17.11',
+      type: 'legenda', title: 'Sangkuriang versi kampung saya',
+      body: 'Di kampung kami, orang tua bercerita bahwa Sangkuriang menendang perahu sampai terbalik dan menjadi '
+        + 'Gunung Tangkuban Parahu. Versi ini sedikit berbeda karena Dayang Sumbi disebut meminta bantuan ayam jago '
+        + 'yang berkokok lebih awal supaya fajar tampak datang sebelum danau selesai dibuat.',
+      sources: [], oral_knowledge: true, status: 'in_review', ai_status: 'done',
+      ai_assist: {
+        summary: 'Versi lisan legenda Sangkuriang dari warga, dengan peran ayam jago.',
+        tidied_body: null, flags: [],
+        duplicate_candidates: [{ story_id: 'sty_seed01', title: 'Sangkuriang dan Lahirnya Tangkuban Parahu', similarity: 0.42 }],
+        engine: 'contoh',
+      },
+      submitted_at: new Date().toISOString(),
+    },
+  ],
+  acaraBaru: [],
+  acaraDiubah: {},
+  acaraDihapus: new Set(),
 };
 
 // Tanggal acara mock dihitung dari hari ini supaya kalender selalu ada isinya
 function eventsMock() {
   const hariIni = new Date();
-  return mock.events.map((e) => {
+  const bawaan = mock.events.map((e) => {
     const mulai = tambahHari(hariIni, e.offset_days);
     return {
       ...e,
@@ -112,6 +148,15 @@ function eventsMock() {
       end_date: keISO(tambahHari(mulai, e.duration_days)),
     };
   });
+  return [...bawaan, ...mockState.acaraBaru]
+    .filter((e) => !mockState.acaraDihapus.has(e.id))
+    .map((e) => ({ ...e, ...(mockState.acaraDiubah[e.id] || {}) }));
+}
+
+// Bentuk data form acara -> bentuk acara yang dikembalikan backend (untuk mode mock)
+function acaraDariForm(data) {
+  const { lat, lon, ...lain } = data;
+  return { ...lain, location: { lat, lon } };
 }
 
 function namaWilayah(code) {
@@ -129,7 +174,8 @@ const ApiService = {
       await jeda();
       if (password.length < 8) throw new ApiError('Email atau kata sandi salah', 401);
       mockState.user = {
-        id: 'usr_mock', email, display_name: email.split('@')[0], role: 'contributor',
+        id: 'usr_mock', email, display_name: email.split('@')[0],
+        role: email.includes('kurator') ? 'curator' : 'contributor',
         home_region_code: null, published_count: 1,
       };
       return { access_token: 'token-mock', user: mockState.user };
@@ -256,6 +302,77 @@ const ApiService = {
       return e;
     }
     return kkb(`/api/events/${id}`);
+  },
+
+  // ---------- Kelola acara (khusus kurator) ----------
+  // data: { region_code, name, description, start_date, end_date, lat, lon,
+  //         location_text, setting, expected_attendance, recurrence, source_url }
+  async createEvent(data) {
+    if (USE_MOCK) {
+      await jeda(500);
+      const e = { id: `evt_${Date.now()}`, ...acaraDariForm(data) };
+      mockState.acaraBaru.push(e);
+      return e;
+    }
+    return kkb('/api/events', { method: 'POST', body: data, auth: true });
+  },
+
+  async updateEvent(id, data) {
+    if (USE_MOCK) {
+      await jeda(500);
+      mockState.acaraDiubah[id] = acaraDariForm(data);
+      return eventsMock().find((x) => x.id === id);
+    }
+    return kkb(`/api/events/${id}`, { method: 'PATCH', body: data, auth: true });
+  },
+
+  async deleteEvent(id) {
+    if (USE_MOCK) { await jeda(300); mockState.acaraDihapus.add(id); return null; }
+    return kkb(`/api/events/${id}`, { method: 'DELETE', auth: true });
+  },
+
+  // ---------- Kurasi (khusus kurator) ----------
+  // Kiriman berstatus in_review, urut dari yang paling lama menunggu
+  async getReviewQueue() {
+    if (USE_MOCK) {
+      await jeda();
+      return { items: mockState.antrean.filter((s) => s.status === 'in_review') };
+    }
+    return kkb('/api/review-queue', { auth: true });
+  },
+
+  async getSubmission(id) {
+    if (USE_MOCK) {
+      await jeda();
+      const s = mockState.antrean.find((x) => x.id === id) || mockState.submissions.find((x) => x.id === id);
+      if (!s) throw new ApiError('Kiriman tidak ditemukan', 404);
+      return s;
+    }
+    return kkb(`/api/submissions/${id}`, { auth: true });
+  },
+
+  // keputusan: { decision: 'published' | 'needs_revision' | 'rejected', reason,
+  //              use_tidied_body, duplicate_resolution: { kind: 'distinct' | 'linked' | 'duplicate', story_id } }
+  async decideSubmission(id, keputusan) {
+    if (USE_MOCK) {
+      await jeda(500);
+      const s = mockState.antrean.find((x) => x.id === id);
+      if (!s) throw new ApiError('Kiriman tidak ditemukan', 404);
+      if (keputusan.decision !== 'published' && !keputusan.reason?.trim()) {
+        throw new ApiError('Alasan wajib diisi untuk tolak atau minta revisi', 422);
+      }
+      const decision = keputusan.duplicate_resolution?.kind === 'duplicate' ? 'rejected' : keputusan.decision;
+      s.status = decision;
+      s.review = { decision, reason: keputusan.reason, decided_at: new Date().toISOString() };
+      return s;
+    }
+    return kkb(`/api/review-queue/${id}/decision`, { method: 'POST', body: keputusan, auth: true });
+  },
+
+  // Minta AI memproses ulang kiriman (misal waktu mesin AI sempat mati)
+  async retryAi(id) {
+    if (USE_MOCK) { await jeda(300); return { id, ai_status: 'queued' }; }
+    return kkb(`/api/review-queue/${id}/ai-retry`, { method: 'POST', auth: true });
   },
 
   // ============================================================
