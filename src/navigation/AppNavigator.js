@@ -1,0 +1,109 @@
+// ============================================================
+// Navigasi aplikasi
+//
+// Belum login  -> Stack: Login, Register
+// Sudah login  -> Tab bawah (4 tab), dan beberapa tab punya Stack sendiri:
+//   BerandaTab  : Beranda -> DetailKisah
+//   KalenderTab : Kalender -> DetailAcara
+//   KirimTab    : KirimKisah
+//   ProfilTab   : Profil -> Tersimpan, KirimanSaya
+// ============================================================
+import { View, ActivityIndicator } from 'react-native';
+import { NavigationContainer } from '@react-navigation/native';
+import { createNativeStackNavigator } from '@react-navigation/native-stack';
+import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
+import { Feather } from '@expo/vector-icons';
+import { useAuth } from '../context/AuthContext';
+import { warna, font } from '../theme';
+
+import LoginScreen from '../screens/LoginScreen';
+import RegisterScreen from '../screens/RegisterScreen';
+import BerandaScreen from '../screens/BerandaScreen';
+import DetailKisahScreen from '../screens/DetailKisahScreen';
+import KalenderScreen from '../screens/KalenderScreen';
+import DetailAcaraScreen from '../screens/DetailAcaraScreen';
+import KirimKisahScreen from '../screens/KirimKisahScreen';
+import ProfilScreen from '../screens/ProfilScreen';
+import TersimpanScreen from '../screens/TersimpanScreen';
+import KirimanSayaScreen from '../screens/KirimanSayaScreen';
+
+const Stack = createNativeStackNavigator();
+const Tab = createBottomTabNavigator();
+const tanpaHeader = { headerShown: false };
+
+function BerandaStack() {
+  return (
+    <Stack.Navigator screenOptions={tanpaHeader}>
+      <Stack.Screen name="Beranda" component={BerandaScreen} />
+      <Stack.Screen name="DetailKisah" component={DetailKisahScreen} />
+    </Stack.Navigator>
+  );
+}
+
+function KalenderStack() {
+  return (
+    <Stack.Navigator screenOptions={tanpaHeader}>
+      <Stack.Screen name="Kalender" component={KalenderScreen} />
+      <Stack.Screen name="DetailAcara" component={DetailAcaraScreen} />
+    </Stack.Navigator>
+  );
+}
+
+function ProfilStack() {
+  return (
+    <Stack.Navigator screenOptions={tanpaHeader}>
+      <Stack.Screen name="Profil" component={ProfilScreen} />
+      <Stack.Screen name="Tersimpan" component={TersimpanScreen} />
+      <Stack.Screen name="KirimanSaya" component={KirimanSayaScreen} />
+    </Stack.Navigator>
+  );
+}
+
+const IKON_TAB = { BerandaTab: 'home', KalenderTab: 'calendar', KirimTab: 'edit-3', ProfilTab: 'user' };
+
+function MainTabs() {
+  return (
+    <Tab.Navigator
+      screenOptions={({ route }) => ({
+        headerShown: false,
+        tabBarActiveTintColor: warna.cokelat,
+        tabBarInactiveTintColor: warna.redup,
+        tabBarLabelStyle: { fontFamily: font.semibold, fontSize: 11 },
+        tabBarStyle: { borderTopColor: '#EDE5DA', height: 64, paddingTop: 6 },
+        tabBarIcon: ({ color }) => <Feather name={IKON_TAB[route.name]} size={22} color={color} />,
+      })}
+    >
+      <Tab.Screen name="BerandaTab" component={BerandaStack} options={{ title: 'Beranda' }} />
+      <Tab.Screen name="KalenderTab" component={KalenderStack} options={{ title: 'Kalender' }} />
+      <Tab.Screen name="KirimTab" component={KirimKisahScreen} options={{ title: 'Kirim' }} />
+      <Tab.Screen name="ProfilTab" component={ProfilStack} options={{ title: 'Profil' }} />
+    </Tab.Navigator>
+  );
+}
+
+export default function AppNavigator() {
+  const { token, memuat } = useAuth();
+
+  if (memuat) {
+    return (
+      <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center', backgroundColor: warna.putih }}>
+        <ActivityIndicator size="large" color={warna.cokelat} />
+      </View>
+    );
+  }
+
+  return (
+    <NavigationContainer>
+      <Stack.Navigator screenOptions={tanpaHeader}>
+        {token ? (
+          <Stack.Screen name="Main" component={MainTabs} />
+        ) : (
+          <>
+            <Stack.Screen name="Login" component={LoginScreen} />
+            <Stack.Screen name="Register" component={RegisterScreen} />
+          </>
+        )}
+      </Stack.Navigator>
+    </NavigationContainer>
+  );
+}
