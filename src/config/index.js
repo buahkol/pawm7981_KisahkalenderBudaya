@@ -5,12 +5,12 @@
 
 // true  = semua data diambil dari src/mock/data.json (backend belum online)
 // false = ambil dari backend asli Kisah & Kalender Budaya
-export const USE_MOCK = true;
+export const USE_MOCK = false;
 
 // Backend kita sendiri (FastAPI di STB, lewat Cloudflare Tunnel).
 // Contoh: 'https://kisahbudaya.stei.fun'
 // Saat develop lokal bisa pakai IP laptop: 'http://192.168.1.10:8080'
-export const KKB_BASE_URL = 'https://GANTI-SUBDOMAIN.stei.fun';
+export const KKB_BASE_URL = 'https://ciciclaypot.stei.fun';
 
 // API kelompok lain. Kosongkan ('') kalau belum online,
 // nanti otomatis memakai data contoh supaya layar tetap jalan.
