@@ -50,11 +50,17 @@ export default function AcaraSayaScreen({ navigation }) {
           Pasang Sorotan {SOROTAN.harga}. Acara tampil paling atas di Kalender dengan label Sorotan.
           Hanya untuk acara yang sudah tampil di Kalender, maksimal 3 Sorotan per wilayah.
         </Teks>
-        <Teks ukuran={12} style={{ lineHeight: 18 }}>
-          1. Transfer ke {SOROTAN.rekening}{'\n'}
-          2. Kirim bukti transfer dan nama acara ke {SOROTAN.kontak}{'\n'}
-          3. Kurator mengaktifkan Sorotan setelah dana diterima
-        </Teks>
+        {SOROTAN.rekening && SOROTAN.kontak ? (
+          <Teks ukuran={12} style={{ lineHeight: 18 }}>
+            1. Transfer ke {SOROTAN.rekening}{'\n'}
+            2. Kirim bukti transfer dan nama acara ke {SOROTAN.kontak}{'\n'}
+            3. Kurator mengaktifkan Sorotan setelah dana diterima
+          </Teks>
+        ) : (
+          <Teks ukuran={12} style={{ lineHeight: 18 }}>
+            Pembayaran Sorotan belum dibuka. Hubungi kurator Kisah & Kalender Budaya untuk informasi.
+          </Teks>
+        )}
       </View>
 
       <Tombol label="Ajukan Acara Baru" ikon="plus" onPress={() => navigation.navigate('FormAcara')} />

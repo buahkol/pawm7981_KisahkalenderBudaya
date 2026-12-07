@@ -4,7 +4,7 @@
 //   Tolak          -> tidak diterbitkan, alasan wajib
 // Aturan yang sama dicek lagi oleh backend (CurationPolicy), jadi pesan error dari server tetap ditampilkan.
 import { useEffect, useMemo, useState } from 'react';
-import { View, Pressable, Switch, Linking, StyleSheet } from 'react-native';
+import { View, Pressable, Switch, StyleSheet } from 'react-native';
 import { Feather } from '@expo/vector-icons';
 import Layar from '../components/Layar';
 import Teks from '../components/Teks';
@@ -20,6 +20,7 @@ import { konfirmasi, beriTahu } from '../utils/konfirmasi';
 import { warna } from '../theme';
 import { STATUS_AI } from './AntreanKurasiScreen';
 import { diffKata, jumlahPerubahan } from '../utils/diffKata';
+import { bukaTautan, tautanAman } from '../utils/tautan';
 
 // Mesin yang menghasilkan saran (ai_assist.engine), ditampilkan ke kurator sesuai US-03
 const LABEL_MESIN = {
@@ -172,9 +173,9 @@ export default function TinjauKirimanScreen({ route, navigation }) {
           </View>
         )}
         {(kiriman.sources || []).map((s, i) => {
-          const tautan = /^https?:\/\//.test(s.url_or_ref);
+          const tautan = tautanAman(s.url_or_ref);
           return (
-            <Pressable key={i} disabled={!tautan} onPress={() => Linking.openURL(s.url_or_ref)} style={styles.baris}>
+            <Pressable key={i} disabled={!tautan} onPress={() => bukaTautan(s.url_or_ref)} style={styles.baris}>
               <Feather name={tautan ? 'external-link' : 'book-open'} size={14} color={warna.cokelat} />
               <Teks ukuran={13} warna={tautan ? warna.cokelat : warna.gelap} style={{ flex: 1 }}>
                 {LABEL_SUMBER[s.kind] || s.kind}: {s.url_or_ref}
@@ -223,7 +224,7 @@ export default function TinjauKirimanScreen({ route, navigation }) {
             Hasil perapian AI tidak dipakai karena mengubah isi ({ai.tidy_rejected_reason}). Yang terbit adalah teks asli.
           </Teks>
         ) : null}
-        {(kiriman.ai_status === 'failed' || kiriman.ai_status === 'queued') && !sudahDiputuskan && (
+        {['failed', 'queued', 'running'].includes(kiriman.ai_status) && !sudahDiputuskan && (
           <Tombol label="Proses ulang dengan AI" ikon="refresh-cw" sekunder onPress={ulangiAi} />
         )}
       </Bagian>

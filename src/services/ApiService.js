@@ -26,6 +26,13 @@ export function setAuthToken(token) {
   authToken = token;
 }
 
+// Dipanggil saat backend menolak token (401): token kedaluwarsa atau akun sudah tidak ada.
+// AuthContext mendaftarkan fungsi logout di sini supaya user diarahkan login ulang.
+let onUnauthorized = null;
+export function setOnUnauthorized(fn) {
+  onUnauthorized = fn;
+}
+
 // Error khusus supaya layar bisa membaca pesan dan status HTTP-nya
 export class ApiError extends Error {
   constructor(message, status, details) {
@@ -49,6 +56,13 @@ function bacaPesanError(data, status) {
     return { pesan: rincian[0], rincian };
   }
   return { pesan: `Terjadi kesalahan (HTTP ${status})`, rincian: [] };
+}
+
+// Pesan untuk balasan error yang bukan JSON (halaman HTML dari nginx atau Cloudflare)
+function pesanHttp(status) {
+  if (status === 429) return 'Terlalu banyak permintaan. Tunggu sebentar lalu coba lagi.';
+  if (status === 502 || status === 503 || status === 504) return 'Server sedang tidak bisa dihubungi. Coba lagi nanti.';
+  return `Terjadi kesalahan (HTTP ${status})`;
 }
 
 // 1. Helper request umum
@@ -84,12 +98,23 @@ async function request(baseUrl, path, { method = 'GET', body, params, auth = fal
     clearTimeout(timer);
   }
 
+  // Balasan error dari nginx (429 rate limit) atau Cloudflare (502/504) berupa HTML, bukan JSON.
   const text = await res.text();
-  const data = text ? JSON.parse(text) : null;
+  let data = null;
+  if (text) {
+    try {
+      data = JSON.parse(text);
+    } catch {
+      data = null;
+    }
+  }
   if (!res.ok) {
+    if (res.status === 401 && auth && authToken && onUnauthorized) onUnauthorized();
+    if (!data) throw new ApiError(pesanHttp(res.status), res.status);
     const { pesan, rincian } = bacaPesanError(data, res.status);
     throw new ApiError(pesan, res.status, rincian);
   }
+  if (text && data === null) throw new ApiError('Balasan server tidak bisa dibaca.', res.status);
   return data;
 }
 
@@ -255,6 +280,12 @@ const ApiService = {
     return kkb('/api/me/saved', { auth: true });
   },
 
+  // Kurator: turunkan kisah yang sudah terbit (mis. ternyata memuat data pribadi)
+  async takedownStory(id, reason) {
+    if (USE_MOCK) { await jeda(300); return { story_id: id, unpublished: true }; }
+    return kkb(`/api/stories/${id}/takedown`, { method: 'POST', body: { reason }, auth: true });
+  },
+
   // ---------- Kiriman (kontributor) ----------
   // data: { region_code, type, title, body, sources: [{kind, url_or_ref}], oral_knowledge }
   async submitStory(data) {
@@ -269,6 +300,19 @@ const ApiService = {
     }
     // submit=true artinya langsung dikirim ke kurator (bukan disimpan sebagai draf)
     return kkb('/api/submissions', { method: 'POST', body: data, params: { submit: true }, auth: true });
+  },
+
+  // Ubah kiriman draft/perlu revisi lalu kirim lagi ke kurator (PATCH lalu /submit)
+  async resubmitStory(id, data) {
+    if (USE_MOCK) {
+      await jeda(700);
+      const s = mockState.submissions.find((x) => x.id === id);
+      if (!s) throw new ApiError('Kiriman tidak ditemukan', 404);
+      Object.assign(s, data, { status: 'in_review', ai_status: 'queued', review: null });
+      return s;
+    }
+    await kkb(`/api/submissions/${id}`, { method: 'PATCH', body: data, auth: true });
+    return kkb(`/api/submissions/${id}/submit`, { method: 'POST', auth: true });
   },
 
   async getMySubmissions() {
@@ -315,7 +359,7 @@ const ApiService = {
     return kkb(`/api/events/${id}`, { auth: true });
   },
 
-  // ---------- Kelola acara (khusus kurator) ----------
+  // ---------- Kelola acara (kurator; updateEvent juga untuk penyelenggara atas acaranya sendiri) ----------
   // data: { region_code, name, description, start_date, end_date, lat, lon,
   //         location_text, setting, expected_attendance, recurrence, source_url }
   async createEvent(data) {
@@ -331,7 +375,9 @@ const ApiService = {
   async updateEvent(id, data) {
     if (USE_MOCK) {
       await jeda(500);
-      mockState.acaraDiubah[id] = acaraDariForm(data);
+      // Perubahan dari penyelenggara (bukan kurator) dicek ulang kurator
+      const tinjauUlang = mockState.user?.role !== 'curator' ? { status: 'in_review', review_note: null } : {};
+      mockState.acaraDiubah[id] = { ...(mockState.acaraDiubah[id] || {}), ...acaraDariForm(data), ...tinjauUlang };
       return eventsMock().find((x) => x.id === id);
     }
     return kkb(`/api/events/${id}`, { method: 'PATCH', body: data, auth: true });

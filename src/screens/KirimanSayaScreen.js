@@ -1,5 +1,6 @@
 import { useCallback, useState } from 'react';
-import { View, StyleSheet } from 'react-native';
+import { View, Pressable, StyleSheet } from 'react-native';
+import { Feather } from '@expo/vector-icons';
 import { useFocusEffect } from '@react-navigation/native';
 import Layar from '../components/Layar';
 import Teks from '../components/Teks';
@@ -17,7 +18,10 @@ const STATUS = {
   needs_revision: ['Perlu revisi', warna.cokelat],
 };
 
-export default function KirimanSayaScreen() {
+// Kiriman berstatus ini bisa diubah lalu dikirim ulang ke kurator
+const BISA_DIREVISI = new Set(['draft', 'needs_revision']);
+
+export default function KirimanSayaScreen({ navigation }) {
   const [items, setItems] = useState(null);
   const [error, setError] = useState(null);
 
@@ -41,8 +45,11 @@ export default function KirimanSayaScreen() {
           : items.length === 0 ? <Kosong ikon="file-text" pesan="Belum ada kiriman. Yuk kirim kisah pertamamu!" />
             : items.map((s) => {
               const [label, w] = STATUS[s.status] || [s.status, warna.redup];
+              const bisaRevisi = BISA_DIREVISI.has(s.status);
               return (
-                <View key={s.id} style={styles.kartu}>
+                <Pressable key={s.id} disabled={!bisaRevisi}
+                  onPress={() => navigation.navigate('RevisiKiriman', { kiriman: s })}
+                  style={({ pressed }) => [styles.kartu, pressed && { opacity: 0.8 }]}>
                   <Teks tebal="bold" ukuran={14}>{s.title}</Teks>
                   <View style={styles.baris}>
                     <View style={[styles.status, { backgroundColor: w }]}>
@@ -51,7 +58,13 @@ export default function KirimanSayaScreen() {
                     <Teks ukuran={11} warna={warna.redup}>{ApiService.regionName(s.region_code)}</Teks>
                   </View>
                   {s.review?.reason ? <Teks ukuran={12} warna={warna.redup}>Catatan kurator: {s.review.reason}</Teks> : null}
-                </View>
+                  {bisaRevisi && (
+                    <View style={styles.aksi}>
+                      <Teks tebal="semibold" ukuran={12} warna={warna.cokelat}>Revisi dan kirim ulang</Teks>
+                      <Feather name="chevron-right" size={16} color={warna.cokelat} />
+                    </View>
+                  )}
+                </Pressable>
               );
             })}
     </Layar>
@@ -62,4 +75,5 @@ const styles = StyleSheet.create({
   kartu: { backgroundColor: warna.krem, borderRadius: 14, padding: 14, gap: 6 },
   baris: { flexDirection: 'row', alignItems: 'center', gap: 8 },
   status: { borderRadius: 6, paddingHorizontal: 8, paddingVertical: 3 },
+  aksi: { flexDirection: 'row', alignItems: 'center', alignSelf: 'flex-end', gap: 2 },
 });

@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { View, FlatList, ScrollView, RefreshControl, StyleSheet } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Teks from '../components/Teks';
@@ -23,16 +23,21 @@ export default function BerandaScreen({ navigation }) {
   const [error, setError] = useState(null);
   const [katalogTempat, setKatalogTempat] = useState([]);
 
+  // Nomor permintaan terakhir: jawaban dari pencarian lama yang datang terlambat diabaikan,
+  // supaya tidak menimpa hasil pencarian yang lebih baru.
+  const permintaanTerakhir = useRef(0);
+
   // useCallback supaya fungsi ini hanya berubah kalau cari/jenis berubah
   const ambilData = useCallback(async () => {
+    const nomor = ++permintaanTerakhir.current;
     setError(null);
     try {
       const hasil = await ApiService.getStories({ q: cari.trim(), type: jenis, sort: 'popular', limit: 30 });
-      setKisah(hasil.items);
+      if (nomor === permintaanTerakhir.current) setKisah(hasil.items);
     } catch (err) {
-      setError(err.message);
+      if (nomor === permintaanTerakhir.current) setError(err.message);
     } finally {
-      setMemuat(false);
+      if (nomor === permintaanTerakhir.current) setMemuat(false);
     }
   }, [cari, jenis]);
 

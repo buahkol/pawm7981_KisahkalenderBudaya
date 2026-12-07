@@ -28,7 +28,7 @@ function Menu({ ikon, label, onPress, angka }) {
 }
 
 export default function ProfilScreen({ navigation }) {
-  const { user, logout } = useAuth();
+  const { user, logout, refreshUser } = useAuth();
   const [jumlah, setJumlah] = useState({ disimpan: '-', dikirim: '-' });
   const [antrean, setAntrean] = useState(0);
   const [antreanAcara, setAntreanAcara] = useState(0);
@@ -37,6 +37,7 @@ export default function ProfilScreen({ navigation }) {
   // useFocusEffect: dijalankan setiap kali tab Profil dibuka, jadi angkanya selalu baru
   useFocusEffect(useCallback(() => {
     let aktif = true;
+    refreshUser(); // jumlah "Terbit" dan peran bisa berubah sejak login
     Promise.allSettled([ApiService.getSavedStories(), ApiService.getMySubmissions()]).then(([s, k]) => {
       if (!aktif) return;
       // Catat penyebab kalau gagal (lihat di terminal Expo), dan jangan timpa angka
@@ -58,7 +59,7 @@ export default function ProfilScreen({ navigation }) {
         .catch((err) => console.warn('Profil: gagal memuat antrean acara:', err?.status, err?.message));
     }
     return () => { aktif = false; };
-  }, [kurator]));
+  }, [kurator, refreshUser]));
 
   return (
     <Layar scroll style={{ alignItems: 'center', paddingTop: 40 }}>

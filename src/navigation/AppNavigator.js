@@ -6,7 +6,7 @@
 //   BerandaTab  : Beranda -> DetailKisah
 //   KalenderTab : Kalender -> DetailAcara, FormAcara (kurator: tambah, lainnya: ajukan)
 //   KirimTab    : KirimKisah
-//   ProfilTab   : Profil -> Tersimpan, KirimanSaya, AcaraSaya -> DetailAcara, FormAcara,
+//   ProfilTab   : Profil -> Tersimpan, KirimanSaya -> RevisiKiriman, AcaraSaya -> DetailAcara, FormAcara,
 //                 AntreanKurasi -> TinjauKiriman, AntreanAcara (kurator)
 // ============================================================
 import { View, ActivityIndicator } from 'react-native';
@@ -62,6 +62,7 @@ function ProfilStack() {
       <Stack.Screen name="Profil" component={ProfilScreen} />
       <Stack.Screen name="Tersimpan" component={TersimpanScreen} />
       <Stack.Screen name="KirimanSaya" component={KirimanSayaScreen} />
+      <Stack.Screen name="RevisiKiriman" component={KirimKisahScreen} />
       <Stack.Screen name="AntreanKurasi" component={AntreanKurasiScreen} />
       <Stack.Screen name="TinjauKiriman" component={TinjauKirimanScreen} />
       <Stack.Screen name="FormAcara" component={FormAcaraScreen} />
