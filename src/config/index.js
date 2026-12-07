@@ -24,9 +24,10 @@ export const SIGAP_BASE_URL = '';
 export const REQUEST_TIMEOUT = 10000;
 
 // Sorotan: listing acara berbayar (MVP: transfer manual, kurator menandai setelah dana masuk).
-// Ganti dengan rekening dan kontak tim sebelum dipakai sungguhan.
+// Isi rekening dan kontak tim sebelum dipakai sungguhan. Selama masih null, layar Acara Saya
+// tidak menampilkan langkah pembayaran (hanya "hubungi kurator"), supaya tidak ada teks contoh yang bocor.
 export const SOROTAN = {
   harga: 'Rp99.000 per minggu',
-  rekening: 'GANTI: Bank ... a.n. ... (no. rekening)',
-  kontak: 'GANTI: WhatsApp kurator 08xx-xxxx-xxxx',
+  rekening: null, // contoh: 'Bank ABC 1234567890 a.n. Tim KKB'
+  kontak: null, // contoh: 'WhatsApp kurator 0812-xxxx-xxxx'
 };

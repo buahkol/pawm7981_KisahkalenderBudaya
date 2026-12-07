@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { View, Linking } from 'react-native';
+import { View } from 'react-native';
 import { Feather } from '@expo/vector-icons';
 import Layar from '../components/Layar';
 import Teks from '../components/Teks';
@@ -7,15 +7,23 @@ import Gambar from '../components/Gambar';
 import LabelJenis from '../components/LabelJenis';
 import Tombol from '../components/Tombol';
 import TombolKembali from '../components/TombolKembali';
+import Input from '../components/Input';
 import { Memuat, PesanError } from '../components/Status';
 import ApiService from '../services/ApiService';
+import { useAuth } from '../context/AuthContext';
+import { konfirmasi, beriTahu } from '../utils/konfirmasi';
+import { bukaTautan, tautanAman } from '../utils/tautan';
 import { warna } from '../theme';
 
-export default function DetailKisahScreen({ route }) {
+export default function DetailKisahScreen({ route, navigation }) {
   const { id } = route.params; // id dikirim dari Beranda lewat navigation.navigate
   const [kisah, setKisah] = useState(null);
   const [error, setError] = useState(null);
   const [menyimpan, setMenyimpan] = useState(false);
+  const { user } = useAuth();
+  const kurator = user?.role === 'curator';
+  const [alasanTurun, setAlasanTurun] = useState('');
+  const [menurunkan, setMenurunkan] = useState(false);
 
   const [percobaan, setPercobaan] = useState(0); // naik 1 setiap tombol "Coba lagi" ditekan
 
@@ -53,6 +61,22 @@ export default function DetailKisahScreen({ route }) {
     }
   }
 
+  // Kurator: turunkan kisah yang ternyata bermasalah (data pribadi, SARA). Penulis melihat alasannya.
+  function turunkan() {
+    if (alasanTurun.trim().length < 3) { setError('Tulis alasan penurunan untuk penulis.'); return; }
+    konfirmasi('Turunkan kisah ini?', `${kisah.title}\nKisah hilang dari Beranda dan simpanan pembaca.`, 'Turunkan', async () => {
+      setMenurunkan(true);
+      try {
+        await ApiService.takedownStory(id, alasanTurun.trim());
+        beriTahu('Kisah diturunkan', 'Penulis bisa melihat alasannya di Kiriman Saya.');
+        navigation.goBack();
+      } catch (err) {
+        setError(err.message);
+        setMenurunkan(false);
+      }
+    });
+  }
+
   if (error && !kisah) return <Layar><TombolKembali /><PesanError pesan={error} onCobaLagi={cobaLagi} /></Layar>;
   if (!kisah) return <Layar><TombolKembali /><Memuat /></Layar>;
 
@@ -77,7 +101,8 @@ export default function DetailKisahScreen({ route }) {
         <View style={{ gap: 4 }}>
           <Teks tebal="semibold" ukuran={12} warna={warna.redup}>Sumber</Teks>
           {kisah.sources.map((s, i) => (
-            <Teks key={i} ukuran={12} warna={warna.cokelat} onPress={() => s.url_or_ref?.startsWith('http') && Linking.openURL(s.url_or_ref)}>
+            <Teks key={i} ukuran={12} warna={tautanAman(s.url_or_ref) ? warna.cokelat : warna.gelap}
+              onPress={tautanAman(s.url_or_ref) ? () => bukaTautan(s.url_or_ref) : undefined}>
               {s.url_or_ref}
             </Teks>
           ))}
@@ -92,6 +117,14 @@ export default function DetailKisahScreen({ route }) {
         loading={menyimpan}
         onPress={toggleSimpan}
       />
+      {kurator && (
+        <View style={{ gap: 8, marginTop: 8 }}>
+          <Teks tebal="bold" ukuran={13} warna={warna.redup}>MENU KURATOR</Teks>
+          <Input label="Alasan menurunkan kisah" placeholder="Contoh: memuat alamat rumah warga"
+            value={alasanTurun} onChangeText={setAlasanTurun} maxLength={1000} />
+          <Tombol label="Turunkan kisah" ikon="eye-off" sekunder loading={menurunkan} onPress={turunkan} />
+        </View>
+      )}
     </Layar>
   );
 }

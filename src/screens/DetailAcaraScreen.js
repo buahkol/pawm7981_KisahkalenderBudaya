@@ -3,7 +3,7 @@
 //   - SIGAP: fasilitas kesehatan terdekat dari lokasi acara
 // Kurator juga bisa mengubah, menghapus, atau menjadikan acara Sorotan dari layar ini.
 import { useCallback, useState } from 'react';
-import { View, Linking, StyleSheet } from 'react-native';
+import { View, StyleSheet } from 'react-native';
 import { Feather } from '@expo/vector-icons';
 import { useFocusEffect } from '@react-navigation/native';
 import Layar from '../components/Layar';
@@ -16,6 +16,7 @@ import { useAuth } from '../context/AuthContext';
 import { konfirmasi, beriTahu } from '../utils/konfirmasi';
 import { warna } from '../theme';
 import { formatPanjang, formatRentang, keISO, tambahHari } from '../utils/tanggal';
+import { bukaTautan, tautanAman } from '../utils/tautan';
 
 // Prakiraan cuaca (Open-Meteo lewat Jelajah Rute) hanya ada untuk hari ini s.d. ~15 hari ke depan.
 // Mengembalikan tanggal yang bisa ditanyakan, atau null kalau belum/tidak bisa.
@@ -186,8 +187,8 @@ export default function DetailAcaraScreen({ route, navigation }) {
             ))}
       </Panel>
 
-      {acara.source_url ? (
-        <Tombol label="Sumber informasi" ikon="external-link" sekunder onPress={() => Linking.openURL(acara.source_url)} />
+      {tautanAman(acara.source_url) ? (
+        <Tombol label="Sumber informasi" ikon="external-link" sekunder onPress={() => bukaTautan(acara.source_url)} />
       ) : null}
 
       {kurator && (

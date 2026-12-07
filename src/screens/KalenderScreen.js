@@ -33,7 +33,7 @@ export default function KalenderScreen({ navigation }) {
     (async () => {
       try {
         const hasil = await ApiService.getEvents({ from, to });
-        if (!batal) setAcara(hasil.items);
+        if (!batal) { setAcara(hasil.items); setError(null); }
       } catch (err) {
         if (!batal) setError(err.message);
       } finally {

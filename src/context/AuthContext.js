@@ -3,10 +3,12 @@
 // Layar mana pun bisa memanggil useAuth() untuk tahu siapa user-nya,
 // lalu memanggil login(), register(), atau logout().
 // Token disimpan di AsyncStorage supaya tetap login setelah app ditutup.
+// Data user (peran, jumlah terbit) diperbarui dari GET /api/me saat app dibuka dan lewat refreshUser().
+// Kalau backend menolak token (401, misal sudah kedaluwarsa), user otomatis keluar.
 // ============================================================
-import { createContext, useContext, useEffect, useState } from 'react';
+import { createContext, useCallback, useContext, useEffect, useState } from 'react';
 import AsyncStorage from '@react-native-async-storage/async-storage';
-import ApiService, { setAuthToken } from '../services/ApiService';
+import ApiService, { setAuthToken, setOnUnauthorized } from '../services/ApiService';
 
 const KUNCI = 'kkb.auth';
 const AuthContext = createContext(null);
@@ -16,7 +18,33 @@ export function AuthProvider({ children }) {
   const [user, setUser] = useState(null);
   const [memuat, setMemuat] = useState(true); // true saat membaca token tersimpan
 
-  // Saat app dibuka: baca token yang pernah disimpan
+  const logout = useCallback(async () => {
+    setAuthToken(null);
+    setToken(null);
+    setUser(null);
+    await AsyncStorage.removeItem(KUNCI);
+  }, []);
+
+  // Ambil data user terbaru dari backend (peran bisa berubah, jumlah kisah terbit bertambah).
+  // Kalau gagal karena jaringan, data lama tetap dipakai; kalau 401, ApiService memanggil logout.
+  const refreshUser = useCallback(async () => {
+    try {
+      const terbaru = await ApiService.getMe();
+      if (!terbaru) return;
+      setUser(terbaru);
+      const raw = await AsyncStorage.getItem(KUNCI);
+      if (raw) await AsyncStorage.setItem(KUNCI, JSON.stringify({ ...JSON.parse(raw), user: terbaru }));
+    } catch {
+      // abaikan: offline atau server sibuk
+    }
+  }, []);
+
+  useEffect(() => {
+    setOnUnauthorized(() => { logout(); });
+    return () => setOnUnauthorized(null);
+  }, [logout]);
+
+  // Saat app dibuka: baca token yang pernah disimpan, lalu cek ke backend apakah masih berlaku
   useEffect(() => {
     (async () => {
       try {
@@ -26,6 +54,7 @@ export function AuthProvider({ children }) {
           setAuthToken(tersimpan.token);
           setToken(tersimpan.token);
           setUser(tersimpan.user);
+          refreshUser();
         }
       } catch {
         // abaikan, user tinggal login ulang
@@ -33,7 +62,7 @@ export function AuthProvider({ children }) {
         setMemuat(false);
       }
     })();
-  }, []);
+  }, [refreshUser]);
 
   async function simpanSesi(hasil) {
     setAuthToken(hasil.access_token);
@@ -52,15 +81,8 @@ export function AuthProvider({ children }) {
     await simpanSesi(hasil);
   }
 
-  async function logout() {
-    setAuthToken(null);
-    setToken(null);
-    setUser(null);
-    await AsyncStorage.removeItem(KUNCI);
-  }
-
   return (
-    <AuthContext.Provider value={{ token, user, memuat, login, register, logout }}>
+    <AuthContext.Provider value={{ token, user, memuat, login, register, logout, refreshUser }}>
       {children}
     </AuthContext.Provider>
   );
