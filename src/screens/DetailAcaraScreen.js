@@ -2,7 +2,7 @@
 //   - Open-Meteo: prakiraan cuaca di lokasi & tanggal acara
 //   - Jelajah Rute: tempat menarik di sekitar lokasi acara (Katalog Tempat)
 //   - SIGAP: fasilitas kesehatan terdekat dari lokasi acara
-// Kurator juga bisa mengubah atau menghapus acara dari layar ini.
+// Kurator juga bisa mengubah, menghapus, atau menjadikan acara Sorotan dari layar ini.
 import { useCallback, useState } from 'react';
 import { View, Linking, StyleSheet } from 'react-native';
 import { Feather } from '@expo/vector-icons';
@@ -16,9 +16,9 @@ import KartuTempat from '../components/KartuTempat';
 import { Memuat, PesanError } from '../components/Status';
 import ApiService from '../services/ApiService';
 import { useAuth } from '../context/AuthContext';
-import { konfirmasi } from '../utils/konfirmasi';
+import { konfirmasi, beriTahu } from '../utils/konfirmasi';
 import { warna } from '../theme';
-import { formatRentang, keISO, tambahHari } from '../utils/tanggal';
+import { formatPanjang, formatRentang, keISO, tambahHari } from '../utils/tanggal';
 
 // Prakiraan cuaca Open-Meteo hanya ada untuk hari ini s.d. ~15 hari ke depan.
 // Mengembalikan tanggal yang bisa ditanyakan, atau null kalau belum/tidak bisa.
@@ -57,6 +57,7 @@ export default function DetailAcaraScreen({ route, navigation }) {
   const { user } = useAuth();
   const kurator = user?.role === 'curator';
   const [menghapus, setMenghapus] = useState(false);
+  const [menyorot, setMenyorot] = useState(false);
   const [acara, setAcara] = useState(null);
   const [cuaca, setCuaca] = useState(null);
   const [faskes, setFaskes] = useState(null);
@@ -115,15 +116,43 @@ export default function DetailAcaraScreen({ route, navigation }) {
     });
   }
 
-  if (error) return <Layar><TombolKembali label="Kalender" /><PesanError pesan={error} onCobaLagi={cobaLagi} /></Layar>;
-  if (!acara) return <Layar><TombolKembali label="Kalender" /><Memuat /></Layar>;
+  // Dipanggil kurator setelah transfer penyelenggara diterima. Tiap tekan = tambah 1 minggu.
+  function jadikanSorotan() {
+    const pesan = acara?.featured
+      ? `Sorotan aktif sampai ${formatPanjang(acara.featured_until)}. Perpanjang 1 minggu?`
+      : 'Pastikan pembayaran penyelenggara sudah diterima. Sorotan berlaku 7 hari mulai hari ini.';
+    konfirmasi('Jadikan Sorotan?', pesan, 'Ya, aktifkan', async () => {
+      setMenyorot(true);
+      try {
+        setAcara(await ApiService.featureEvent(id, 1));
+      } catch (err) {
+        beriTahu('Gagal', err.message);
+      } finally {
+        setMenyorot(false);
+      }
+    });
+  }
+
+  if (error) return <Layar><TombolKembali label="Kembali" /><PesanError pesan={error} onCobaLagi={cobaLagi} /></Layar>;
+  if (!acara) return <Layar><TombolKembali label="Kembali" /><Memuat /></Layar>;
 
   const ramai = acara.expected_attendance >= 5000;
   const kunjungan = tanggalKunjungan(mulaiKalender || acara.start_date, selesaiKalender || acara.end_date);
 
   return (
     <Layar scroll>
-      <TombolKembali label="Kalender" />
+      <TombolKembali label="Kembali" />
+      {acara.featured && (
+        <View style={styles.sorotan}>
+          <Feather name="star" size={12} color={warna.putih} />
+          <Teks tebal="bold" ukuran={11} warna={warna.putih}>SOROTAN · BERBAYAR</Teks>
+        </View>
+      )}
+      {acara.status && acara.status !== 'published' && (
+        <Teks tebal="semibold" ukuran={12} warna={warna.merah}>
+          {acara.status === 'in_review' ? 'Menunggu tinjauan kurator, belum tampil di Kalender.' : 'Acara ditolak kurator.'}
+        </Teks>
+      )}
       <Teks tebal="extrabold" ukuran={20}>{acara.name}</Teks>
       <Baris ikon="calendar">{formatRentang(mulaiKalender || acara.start_date, selesaiKalender || acara.end_date)}</Baris>
       <Baris ikon="map-pin">{acara.location_text}</Baris>
@@ -189,6 +218,10 @@ export default function DetailAcaraScreen({ route, navigation }) {
               <Tombol label="Hapus" ikon="trash-2" sekunder loading={menghapus} onPress={hapus} />
             </View>
           </View>
+          {(acara.status || 'published') === 'published' && (
+            <Tombol label={acara.featured ? 'Perpanjang Sorotan 1 minggu' : 'Jadikan Sorotan 1 minggu'} ikon="star"
+              sekunder loading={menyorot} onPress={jadikanSorotan} />
+          )}
         </View>
       )}
     </Layar>
@@ -199,5 +232,9 @@ const styles = StyleSheet.create({
   baris: { flexDirection: 'row', alignItems: 'center', gap: 8 },
   faskes: { flexDirection: 'row', alignItems: 'center', gap: 10 },
   kurator: { gap: 8, marginTop: 8 },
+  sorotan: {
+    flexDirection: 'row', alignItems: 'center', gap: 4, alignSelf: 'flex-start',
+    backgroundColor: warna.tan, borderRadius: 6, paddingHorizontal: 8, paddingVertical: 3,
+  },
   duaTombol: { flexDirection: 'row', gap: 10 },
 });

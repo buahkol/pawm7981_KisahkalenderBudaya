@@ -4,10 +4,10 @@
 // Belum login  -> Stack: Login, Register
 // Sudah login  -> Tab bawah (4 tab), dan beberapa tab punya Stack sendiri:
 //   BerandaTab  : Beranda -> DetailKisah
-//   KalenderTab : Kalender -> DetailAcara, FormAcara (kurator)
+//   KalenderTab : Kalender -> DetailAcara, FormAcara (kurator: tambah, lainnya: ajukan)
 //   KirimTab    : KirimKisah
-//   ProfilTab   : Profil -> Tersimpan, KirimanSaya,
-//                 AntreanKurasi -> TinjauKiriman, FormAcara (kurator)
+//   ProfilTab   : Profil -> Tersimpan, KirimanSaya, AcaraSaya -> DetailAcara, FormAcara,
+//                 AntreanKurasi -> TinjauKiriman, AntreanAcara (kurator)
 // ============================================================
 import { View, ActivityIndicator } from 'react-native';
 import { NavigationContainer } from '@react-navigation/native';
@@ -30,6 +30,8 @@ import KirimanSayaScreen from '../screens/KirimanSayaScreen';
 import AntreanKurasiScreen from '../screens/AntreanKurasiScreen';
 import TinjauKirimanScreen from '../screens/TinjauKirimanScreen';
 import FormAcaraScreen from '../screens/FormAcaraScreen';
+import AcaraSayaScreen from '../screens/AcaraSayaScreen';
+import AntreanAcaraScreen from '../screens/AntreanAcaraScreen';
 
 const Stack = createNativeStackNavigator();
 const Tab = createBottomTabNavigator();
@@ -63,6 +65,9 @@ function ProfilStack() {
       <Stack.Screen name="AntreanKurasi" component={AntreanKurasiScreen} />
       <Stack.Screen name="TinjauKiriman" component={TinjauKirimanScreen} />
       <Stack.Screen name="FormAcara" component={FormAcaraScreen} />
+      <Stack.Screen name="AcaraSaya" component={AcaraSayaScreen} />
+      <Stack.Screen name="AntreanAcara" component={AntreanAcaraScreen} />
+      <Stack.Screen name="DetailAcara" component={DetailAcaraScreen} />
     </Stack.Navigator>
   );
 }

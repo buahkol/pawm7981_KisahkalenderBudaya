@@ -1,4 +1,5 @@
-// Kartu satu acara: kotak tanggal, nama, lokasi, indoor/outdoor + perkiraan pengunjung
+// Kartu satu acara: kotak tanggal, nama, lokasi, indoor/outdoor + perkiraan pengunjung.
+// Acara Sorotan (listing berbayar) selalu diberi label supaya pembaca tahu itu promosi.
 import { Pressable, View, StyleSheet } from 'react-native';
 import { Feather } from '@expo/vector-icons';
 import Teks from './Teks';
@@ -14,6 +15,12 @@ export default function KartuAcara({ acara, onPress }) {
         <Teks tebal="semibold" ukuran={10} warna={warna.krem}>{BULAN_PENDEK[d.getMonth()]}</Teks>
       </View>
       <View style={styles.info}>
+        {acara.featured && (
+          <View style={styles.sorotan}>
+            <Feather name="star" size={10} color={warna.putih} />
+            <Teks tebal="bold" ukuran={10} warna={warna.putih}>SOROTAN · BERBAYAR</Teks>
+          </View>
+        )}
         <Teks tebal="bold" ukuran={15} numberOfLines={2}>{acara.name}</Teks>
         <View style={styles.baris}>
           <Feather name="map-pin" size={12} color={warna.redup} />
@@ -29,6 +36,10 @@ export default function KartuAcara({ acara, onPress }) {
 
 const styles = StyleSheet.create({
   kartu: { flexDirection: 'row', gap: 12, padding: 12, borderRadius: 14, backgroundColor: warna.krem },
+  sorotan: {
+    flexDirection: 'row', alignItems: 'center', gap: 4, alignSelf: 'flex-start',
+    backgroundColor: warna.tan, borderRadius: 6, paddingHorizontal: 6, paddingVertical: 2,
+  },
   tanggal: {
     width: 56, height: 60, borderRadius: 10, backgroundColor: warna.cokelat,
     alignItems: 'center', justifyContent: 'center',

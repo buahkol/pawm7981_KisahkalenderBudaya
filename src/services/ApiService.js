@@ -16,7 +16,7 @@ import {
   USE_MOCK, KKB_BASE_URL, JELAJAH_RUTE_BASE_URL, OPEN_METEO_BASE_URL, SIGAP_BASE_URL, REQUEST_TIMEOUT,
 } from '../config';
 import mock from '../mock/data.json';
-import { keISO, tambahHari } from '../utils/tanggal';
+import { dariISO, keISO, tambahHari } from '../utils/tanggal';
 import { tempatTerdekat, tempatUntukKisah } from '../utils/lokasi';
 
 // Token disimpan di sini oleh AuthContext setelah login,
@@ -110,14 +110,18 @@ const mockState = {
     {
       id: 'sub_mock01', author_id: 'usr_warga', author_name: 'Dewi Warga', region_code: '32.73.19',
       type: 'tradisi', title: 'Tradisi Ngabuburit di Alun-Alun Bandung',
-      body: 'Setiap bulan puasa, warga Bandung berkumpul di sekitar Alun-Alun dan Masjid Raya menjelang magrib. '
-        + 'Kegiatan ini disebut ngabuburit, berasal dari kata burit yang artinya sore dalam bahasa Sunda. '
-        + 'Anak-anak bermain, pedagang takjil berjajar, dan keluarga duduk bersama menunggu azan.',
+      // Isi sengaja memuat salah ketik supaya tampilan perapian AI bisa dicoba dalam mode mock
+      body: 'setiap bulan puasa ,warga bandung berkumpul di sekitar Alun-Alun dan Masjid Raya menjelang magrib. '
+        + 'Kegiatan ini di sebut ngabuburit, berasal dari kata burit yg artinya sore dlm bahasa Sunda.'
+        + 'anak anak bermain, pedagang takjil berjajar, dan keluarga duduk bersama menunggu azan.',
       sources: [{ kind: 'wawancara_warga', url_or_ref: 'Wawancara pedagang Alun-Alun, 2026' }],
       oral_knowledge: false, status: 'in_review', ai_status: 'done',
       ai_assist: {
         summary: 'Ngabuburit adalah tradisi warga Bandung menunggu magrib di Alun-Alun saat bulan puasa.',
-        tidied_body: null, flags: [], duplicate_candidates: [], engine: 'contoh',
+        tidied_body: 'Setiap bulan puasa, warga Bandung berkumpul di sekitar Alun-Alun dan Masjid Raya menjelang magrib. '
+          + 'Kegiatan ini disebut ngabuburit, berasal dari kata burit yang artinya sore dalam bahasa Sunda. '
+          + 'Anak-anak bermain, pedagang takjil berjajar, dan keluarga duduk bersama menunggu azan.',
+        tidy_rejected_reason: null, flags: [], duplicate_candidates: [], engine: 'local',
       },
       submitted_at: new Date().toISOString(),
     },
@@ -137,7 +141,7 @@ const mockState = {
       submitted_at: new Date().toISOString(),
     },
   ],
-  acaraBaru: [],
+  acaraBaru: [],     // acara buatan kurator atau ajuan pengguna (mode mock); punya field status
   acaraDiubah: {},
   acaraDihapus: new Set(),
 };
@@ -155,7 +159,8 @@ function eventsMock() {
   });
   return [...bawaan, ...mockState.acaraBaru]
     .filter((e) => !mockState.acaraDihapus.has(e.id))
-    .map((e) => ({ ...e, ...(mockState.acaraDiubah[e.id] || {}) }));
+    .map((e) => ({ status: 'published', ...e, ...(mockState.acaraDiubah[e.id] || {}) }))
+    .map((e) => ({ ...e, featured: !!e.featured_until && e.featured_until >= keISO(new Date()) }));
 }
 
 // Bentuk data form acara -> bentuk acara yang dikembalikan backend (untuk mode mock)
@@ -288,7 +293,7 @@ const ApiService = {
     if (USE_MOCK) {
       await jeda();
       const items = eventsMock()
-        .filter((e) => e.end_date >= from && e.start_date <= to)
+        .filter((e) => e.status === 'published' && e.end_date >= from && e.start_date <= to)
         .sort((a, b) => a.start_date.localeCompare(b.start_date));
       return { from, to, items };
     }
@@ -306,7 +311,8 @@ const ApiService = {
       if (!e) throw new ApiError('Acara tidak ditemukan', 404);
       return e;
     }
-    return kkb(`/api/events/${id}`);
+    // auth: penyelenggara dan kurator bisa melihat acara yang belum terbit
+    return kkb(`/api/events/${id}`, { auth: true });
   },
 
   // ---------- Kelola acara (khusus kurator) ----------
@@ -334,6 +340,62 @@ const ApiService = {
   async deleteEvent(id) {
     if (USE_MOCK) { await jeda(300); mockState.acaraDihapus.add(id); return null; }
     return kkb(`/api/events/${id}`, { method: 'DELETE', auth: true });
+  },
+
+  // ---------- Listing acara oleh penyelenggara ----------
+  // Pengguna biasa mengajukan acara; acara baru tampil di Kalender setelah disetujui kurator.
+  async submitEvent(data) {
+    if (USE_MOCK) {
+      await jeda(500);
+      const e = { id: `evt_${Date.now()}`, ...acaraDariForm(data), status: 'in_review', created_by: mockState.user?.id };
+      mockState.acaraBaru.push(e);
+      return e;
+    }
+    return kkb('/api/events/submit', { method: 'POST', body: data, auth: true });
+  },
+
+  // Acara yang saya ajukan beserta status, catatan kurator, dan masa Sorotan
+  async getMyEvents() {
+    if (USE_MOCK) {
+      await jeda();
+      return { items: eventsMock().filter((e) => e.created_by && e.created_by === mockState.user?.id).reverse() };
+    }
+    return kkb('/api/events/mine', { auth: true });
+  },
+
+  // Kurator: acara ajuan pengguna yang menunggu keputusan
+  async getEventQueue() {
+    if (USE_MOCK) { await jeda(); return { items: eventsMock().filter((e) => e.status === 'in_review') }; }
+    return kkb('/api/event-queue', { auth: true });
+  },
+
+  // keputusan: { decision: 'published' | 'rejected', reason, expected_attendance }
+  async decideEvent(id, keputusan) {
+    if (USE_MOCK) {
+      await jeda(400);
+      if (keputusan.decision === 'rejected' && !keputusan.reason?.trim()) {
+        throw new ApiError('Alasan wajib diisi saat menolak', 422);
+      }
+      const perubahan = { status: keputusan.decision, review_note: keputusan.reason || null };
+      if (keputusan.expected_attendance != null) perubahan.expected_attendance = keputusan.expected_attendance;
+      mockState.acaraDiubah[id] = { ...(mockState.acaraDiubah[id] || {}), ...perubahan };
+      return eventsMock().find((x) => x.id === id);
+    }
+    return kkb(`/api/event-queue/${id}/decision`, { method: 'POST', body: keputusan, auth: true });
+  },
+
+  // Kurator: jadikan Sorotan setelah pembayaran penyelenggara diterima
+  async featureEvent(id, weeks = 1) {
+    if (USE_MOCK) {
+      await jeda(400);
+      const e = eventsMock().find((x) => x.id === id);
+      const mulai = e.featured ? tambahHari(dariISO(e.featured_until), 1) : new Date();
+      mockState.acaraDiubah[id] = {
+        ...(mockState.acaraDiubah[id] || {}), featured_until: keISO(tambahHari(mulai, 7 * weeks - 1)),
+      };
+      return eventsMock().find((x) => x.id === id);
+    }
+    return kkb(`/api/events/${id}/feature`, { method: 'POST', body: { weeks }, auth: true });
   },
 
   // ---------- Kurasi (khusus kurator) ----------
