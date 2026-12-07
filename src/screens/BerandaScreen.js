@@ -9,6 +9,7 @@ import { Memuat, PesanError, Kosong } from '../components/Status';
 import ApiService from '../services/ApiService';
 import { useAuth } from '../context/AuthContext';
 import { warna, JENIS_KISAH } from '../theme';
+import { tempatUntukKisah } from '../utils/lokasi';
 
 const FILTER = [{ value: '', label: 'Semua' }, ...JENIS_KISAH];
 
@@ -20,6 +21,7 @@ export default function BerandaScreen({ navigation }) {
   const [kisah, setKisah] = useState([]);
   const [memuat, setMemuat] = useState(true);
   const [error, setError] = useState(null);
+  const [katalogTempat, setKatalogTempat] = useState([]);
 
   // Nomor permintaan terakhir: jawaban dari pencarian lama yang datang terlambat diabaikan,
   // supaya tidak menimpa hasil pencarian yang lebih baru.
@@ -38,6 +40,24 @@ export default function BerandaScreen({ navigation }) {
       if (nomor === permintaanTerakhir.current) setMemuat(false);
     }
   }, [cari, jenis]);
+
+  // Katalog Tempat Jelajah Rute diambil sekali. Kalau gagal, penandanya tidak muncul
+  // dan daftar kisah tetap tampil seperti biasa.
+  useEffect(() => {
+    let batal = false;
+    ApiService.getKatalogTempat()
+      .then((items) => { if (!batal) setKatalogTempat(items); })
+      .catch(() => {});
+    return () => { batal = true; };
+  }, []);
+
+  // Penanda "Ada wisata terdekat": aturannya sama dengan Detail Kisah (tempatUntukKisah),
+  // tapi cadangan "kecamatan yang sama" tidak dihitung karena belum tentu dekat.
+  const bisaDikunjungi = (k) => {
+    if (katalogTempat.length === 0) return false;
+    const t = tempatUntukKisah(katalogTempat, k);
+    return t.lokasi.length > 0 || (!t.dariKecamatan && t.lain.length > 0);
+  };
 
   const ubahCari = (teks) => { setCari(teks); setMemuat(true); };
   const ubahJenis = (nilai) => { setJenis(nilai); setMemuat(true); };
@@ -73,7 +93,7 @@ export default function BerandaScreen({ navigation }) {
       ListHeaderComponent={header}
       ItemSeparatorComponent={() => <View style={{ height: 12 }} />}
       renderItem={({ item }) => (
-        <KartuKisah kisah={item} onPress={() => navigation.navigate('DetailKisah', { id: item.id })} />
+        <KartuKisah kisah={item} bisaDikunjungi={bisaDikunjungi(item)} onPress={() => navigation.navigate('DetailKisah', { id: item.id })} />
       )}
       ListEmptyComponent={
         memuat ? <Memuat />

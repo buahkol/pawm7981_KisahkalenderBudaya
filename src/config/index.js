@@ -14,11 +14,17 @@ export const KKB_BASE_URL = 'https://ciciclaypot.stei.fun';
 
 // API kelompok lain. Kosongkan ('') kalau belum online,
 // nanti otomatis memakai data contoh supaya layar tetap jalan.
-// Jelajah Rute: GET {URL}/weather?lat&lon&date (publik).
-// Alamat asli mereka: https://bertigasamatitut.stei.fun/api/weather, jadi URL di sini diakhiri /api
+// Jelajah Rute: Katalog Tempat, GET {URL}/places (publik).
+// Alamat asli mereka: https://bertigasamatitut.stei.fun/api/places, jadi URL di sini diakhiri /api
 export const JELAJAH_RUTE_BASE_URL = 'https://bertigasamatitut.stei.fun/api';
-// SIGAP: GET /api/faskes?lat&lon&radius_m (publik)
-export const SIGAP_BASE_URL = '';
+
+// Open-Meteo: prakiraan cuaca harian, publik tanpa API key.
+// Diambil langsung (bukan lewat Jelajah Rute) karena Open-Meteo pemilik data cuacanya.
+export const OPEN_METEO_BASE_URL = 'https://api.open-meteo.com/v1';
+
+// SIGAP: Direktori Faskes GET {URL}/faskes dan Rute Aman POST {URL}/rute-aman/hitung (publik).
+// Alamat asli mereka: https://coffee.stei.fun/api/faskes, jadi URL di sini diakhiri /api
+export const SIGAP_BASE_URL = 'https://coffee.stei.fun/api';
 
 // Batas waktu request (ms) sebelum dianggap gagal
 export const REQUEST_TIMEOUT = 10000;

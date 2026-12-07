@@ -7,15 +7,17 @@
 //   1. Helper request (fetch + token + timeout + pesan error)
 //   2. API Kisah & Kalender Budaya (backend kita),
 //      termasuk fitur kurator: antrean kurasi dan kelola acara
-//   3. API Jelajah Rute  (cuaca di lokasi acara)
-//   4. API SIGAP         (fasilitas kesehatan terdekat dari acara)
+//   3. API Jelajah Rute  (Katalog Tempat: tempat di sekitar acara/kisah)
+//      dan Open-Meteo    (prakiraan cuaca di lokasi acara)
+//   4. API SIGAP         (faskes terdekat dari acara + rute aman ke faskes)
 //   5. Data mock untuk mode USE_MOCK
 // ============================================================
 import {
-  USE_MOCK, KKB_BASE_URL, JELAJAH_RUTE_BASE_URL, SIGAP_BASE_URL, REQUEST_TIMEOUT,
+  USE_MOCK, KKB_BASE_URL, JELAJAH_RUTE_BASE_URL, OPEN_METEO_BASE_URL, SIGAP_BASE_URL, REQUEST_TIMEOUT,
 } from '../config';
 import mock from '../mock/data.json';
 import { dariISO, keISO, tambahHari } from '../utils/tanggal';
+import { jarakKm, tempatTerdekat, tempatUntukKisah } from '../utils/lokasi';
 
 // Token disimpan di sini oleh AuthContext setelah login,
 // supaya setiap request ke backend otomatis membawa header Authorization.
@@ -40,10 +42,13 @@ export class ApiError extends Error {
   }
 }
 
-// Ubah isi error FastAPI menjadi kalimat yang bisa ditampilkan
+// Ubah isi error menjadi kalimat yang bisa ditampilkan
 function bacaPesanError(data, status) {
   const d = data && data.detail;
   if (typeof d === 'string') return { pesan: d, rincian: [] };
+  // Jelajah Rute: { error, message }. Open-Meteo: { error: true, reason }
+  if (data && typeof data.message === 'string') return { pesan: data.message, rincian: [] };
+  if (data && typeof data.reason === 'string') return { pesan: data.reason, rincian: [] };
   if (d && Array.isArray(d.errors)) return { pesan: d.errors[0], rincian: d.errors };
   if (Array.isArray(d)) {
     // Error validasi Pydantic: [{loc: [...], msg: '...'}]
@@ -484,38 +489,148 @@ const ApiService = {
   },
 
   // ============================================================
-  // 3. Jelajah Rute: prakiraan cuaca di lokasi dan tanggal acara
-  //    GET {JELAJAH_RUTE_BASE_URL}/weather?lat&lon&date
+  // 3a. Open-Meteo: prakiraan cuaca di lokasi dan tanggal acara
+  //     GET {OPEN_METEO_BASE_URL}/forecast?latitude&longitude&daily&start_date&end_date
+  //     Hanya tersedia untuk hari ini s.d. 15 hari ke depan.
   // ============================================================
   async getCuacaAcara({ lat, lon, date }) {
-    if (USE_MOCK || !JELAJAH_RUTE_BASE_URL) {
+    if (USE_MOCK || !OPEN_METEO_BASE_URL) {
       await jeda(300);
       return { ...mock.cuaca, sumber: 'contoh' };
     }
-    const data = await request(JELAJAH_RUTE_BASE_URL, '/weather', { params: { lat, lon, date } });
+    const data = await request(OPEN_METEO_BASE_URL, '/forecast', {
+      params: {
+        latitude: lat,
+        longitude: lon,
+        daily: 'weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max',
+        timezone: 'Asia/Jakarta',
+        start_date: date,
+        end_date: date,
+      },
+    });
     return keCuaca(data);
   },
 
   // ============================================================
-  // 4. SIGAP: fasilitas kesehatan di sekitar lokasi acara
-  //    GET {SIGAP_BASE_URL}/api/faskes?lat&lon&radius_m
+  // 3b. Jelajah Rute: Katalog Tempat
+  //     GET {JELAJAH_RUTE_BASE_URL}/places
   // ============================================================
-  async getFaskesSekitar({ lat, lon, radius_m = 2000 }) {
+  // Seluruh katalog (sudah diterjemahkan ke bentuk kita). Disimpan 10 menit di memori.
+  getKatalogTempat() {
+    return katalogTempat();
+  },
+
+  // Tempat dalam radius_km dari sebuah titik, urut dari yang terdekat.
+  // Kalau titik tidak ada (misalnya kisah tanpa lokasi), pakai tempat di kecamatan yang sama.
+  async getTempatSekitar({ lat, lon, region_code, radius_km = 5, limit = 3 }) {
+    const semua = await katalogTempat();
+    const items = lat != null && lon != null
+      ? tempatTerdekat(semua, lat, lon, radius_km)
+      : semua.filter((t) => region_code && t.region_code === region_code);
+    return { items: items.slice(0, limit), sumber: sumberTempat() };
+  },
+
+  // Tempat yang berkaitan dengan sebuah kisah: { lokasi, lain, judulLain, dariKecamatan, sumber }.
+  // Aturannya ada di tempatUntukKisah (utils/lokasi.js).
+  async getTempatKisah(kisah) {
+    const semua = await katalogTempat();
+    return { ...tempatUntukKisah(semua, kisah), sumber: sumberTempat() };
+  },
+
+  // ============================================================
+  // 4a. SIGAP Direktori Faskes: faskes terdekat dari lokasi acara
+  //     GET {SIGAP_BASE_URL}/faskes
+  //     SIGAP tidak punya filter lokasi, jadi jarak dihitung di sini.
+  //     Faskes ditampilkan berapa pun jaraknya (datanya masih sedikit).
+  // ============================================================
+  async getFaskesSekitar({ lat, lon, limit = 3 }) {
+    let mentah;
     if (USE_MOCK || !SIGAP_BASE_URL) {
       await jeda(300);
-      return { items: mock.faskes, sumber: 'contoh' };
+      mentah = mock.faskes;
+    } else {
+      const data = await request(SIGAP_BASE_URL, '/faskes');
+      mentah = (data && data.data) || [];
     }
-    const data = await request(SIGAP_BASE_URL, '/api/faskes', { params: { lat, lon, radius_m } });
-    return { items: keFaskes(data), sumber: 'SIGAP' };
+    const items = mentah
+      .map(keFaskes)
+      .filter((f) => f.lat != null && f.lon != null)
+      .map((f) => ({ ...f, jarak_km: jarakKm(lat, lon, f.lat, f.lon) }))
+      .sort((a, b) => a.jarak_km - b.jarak_km)
+      .slice(0, limit);
+    return { items, sumber: sumberSigap() };
+  },
+
+  // ============================================================
+  // 4b. SIGAP Rute Aman (core domain SIGAP): rute dari lokasi acara ke faskes
+  //     POST {SIGAP_BASE_URL}/rute-aman/hitung  body { faskesId, userLat, userLng }
+  //     Hasil: rute tercepat vs teraman dengan skor aman 0-100.
+  // ============================================================
+  async getRuteAman({ faskesId, lat, lon }) {
+    if (USE_MOCK || !SIGAP_BASE_URL) {
+      await jeda(400);
+      // Contoh rute yang sama untuk semua faskes, tujuannya disesuaikan dengan faskes yang dipilih
+      const f = mock.faskes.find((x) => x.id === faskesId) || {};
+      return {
+        ...keRuteAman(mock.rute_aman),
+        tujuan: { id: faskesId, nama: f.nama || '', telepon: f.telepon || '' },
+        sumber: 'contoh',
+      };
+    }
+    const data = await request(SIGAP_BASE_URL, '/rute-aman/hitung', {
+      method: 'POST',
+      body: { faskesId, userLat: lat, userLng: lon },
+    });
+    const hasil = keRuteAman(data && data.data);
+    // SIGAP diam-diam memakai faskes pertama kalau id tidak dikenal; jangan tampilkan rute ke faskes yang salah
+    if (hasil.tujuan.id !== faskesId) throw new ApiError('Faskes tidak dikenal SIGAP', 404);
+    return { ...hasil, sumber: 'SIGAP' };
   },
 };
+
+const sumberSigap = () => (USE_MOCK || !SIGAP_BASE_URL ? 'contoh' : 'SIGAP');
+
+// ------------------------------------------------------------
+// Katalog Tempat Jelajah Rute. Datanya jarang berubah, jadi hasilnya
+// disimpan sebentar supaya Beranda dan layar detail tidak meminta ulang.
+// ------------------------------------------------------------
+const UMUR_KATALOG_MS = 10 * 60 * 1000;
+const sumberTempat = () => (USE_MOCK || !JELAJAH_RUTE_BASE_URL ? 'contoh' : 'Jelajah Rute');
+let katalog = { janji: null, waktu: 0 };
+
+async function ambilKatalogTempat() {
+  if (USE_MOCK || !JELAJAH_RUTE_BASE_URL) {
+    await jeda(300);
+    return mock.tempat.map(keTempat);
+  }
+  // Maksimal 100 tempat per halaman, jadi ambil halaman berikutnya kalau masih ada
+  const semua = [];
+  for (let page = 1; page <= 5; page += 1) {
+    const data = await request(JELAJAH_RUTE_BASE_URL, '/places', { params: { limit: 100, page } });
+    const isi = (data && data.data) || [];
+    semua.push(...isi);
+    if (isi.length === 0 || semua.length >= (data.total ?? 0)) break;
+  }
+  return semua.map(keTempat);
+}
+
+function katalogTempat() {
+  if (!katalog.janji || Date.now() - katalog.waktu > UMUR_KATALOG_MS) {
+    const janji = ambilKatalogTempat().catch((err) => {
+      if (katalog.janji === janji) katalog = { janji: null, waktu: 0 }; // gagal: coba lagi lain kali
+      throw err;
+    });
+    katalog = { janji, waktu: Date.now() };
+  }
+  return katalog.janji;
+}
 
 // ------------------------------------------------------------
 // Penerjemah (Anti-Corruption Layer kecil):
 // bentuk JSON kelompok lain diubah ke bentuk yang dipakai layar kita.
 // Kalau kontrak mereka berubah, cukup ubah fungsi di bawah ini.
 // ------------------------------------------------------------
-// Kode cuaca WMO (dipakai Open-Meteo, sumber data Jelajah Rute) -> teks
+// Kode cuaca WMO (dipakai Open-Meteo) -> teks
 function teksCuaca(kode) {
   if (kode == null) return null;
   if (kode === 0) return 'Cerah';
@@ -528,29 +643,88 @@ function teksCuaca(kode) {
   return 'Badai petir';
 }
 
-// Contoh respons Jelajah Rute:
-// { date, precipitation_probability, precipitation_mm, temp_min, temp_max, weather_code, source }
+// Contoh respons Open-Meteo (satu hari):
+// { daily: { time: ['2026-12-08'], weather_code: [80], temperature_2m_max: [30.3],
+//            temperature_2m_min: [19.8], precipitation_probability_max: [93] } }
 function keCuaca(d) {
-  const x = (d && (d.forecast || d.data || d)) || {};
+  const harian = (d && d.daily) || {};
+  const ambil = (kunci) => (Array.isArray(harian[kunci]) ? harian[kunci][0] ?? null : null);
+  const bulat = (x) => (x == null ? null : Math.round(x));
   return {
-    kondisi: x.summary || x.condition || teksCuaca(x.weather_code) || '-',
-    suhu_min: x.temp_min ?? x.temperature_min ?? null,
-    suhu_max: x.temp_max ?? x.temperature_max ?? null,
-    peluang_hujan: x.precipitation_probability ?? x.rain_probability ?? null,
-    sumber: 'Jelajah Rute',
+    kondisi: teksCuaca(ambil('weather_code')) || '-',
+    suhu_min: bulat(ambil('temperature_2m_min')),
+    suhu_max: bulat(ambil('temperature_2m_max')),
+    peluang_hujan: ambil('precipitation_probability_max'),
+    sumber: 'Open-Meteo',
   };
 }
 
-function keFaskes(d) {
-  const list = Array.isArray(d) ? d : (d && (d.items || d.data)) || [];
-  return list.map((f, i) => ({
-    id: f.id || String(i),
-    nama: f.nama || f.name || 'Faskes',
-    jenis: f.jenis || f.type || '',
-    jarak_m: f.jarak_m ?? f.distance_m ?? null,
-    buka_24_jam: Boolean(f.buka_24_jam ?? f.open_24h),
-    jam_buka: f.jam_buka || f.opening_hours || '',
-  }));
+// Contoh satu tempat dari Jelajah Rute:
+// { id, name, lat, lon, region_code, category: 'air-terjun', outdoor,
+//   opening_hours: { mon: ['08:00', '17:00'], ..., sun: null }, photo: { url, credit, license, source } }
+const HARI_JELAJAH_RUTE = ['sun', 'mon', 'tue', 'wed', 'thu', 'fri', 'sat']; // urutan Date.getDay()
+function keTempat(p) {
+  const jam = p.opening_hours;
+  const foto = p.photo && p.photo.url ? p.photo : null;
+  return {
+    id: p.id,
+    nama: p.name,
+    kategori: (p.category || '').replace(/-/g, ' '),
+    lat: p.lat,
+    lon: p.lon,
+    region_code: p.region_code,
+    outdoor: Boolean(p.outdoor),
+    // indeks 0 = Minggu; tiap hari ['08:00', '17:00'] atau null (tutup)
+    jam_buka: jam ? HARI_JELAJAH_RUTE.map((h) => (Array.isArray(jam[h]) ? jam[h] : null)) : null,
+    foto: foto ? { url: foto.url, kredit: [foto.credit, foto.license].filter(Boolean).join(' · ') } : null,
+  };
+}
+
+// Contoh satu faskes dari SIGAP:
+// { id: 'faskes_3', nama, jenis: 'Rumah Sakit', alamat, lat, lng, telepon, jamBuka: '24 Jam (IGD Siaga)' }
+function keFaskes(f) {
+  const jam = f.jamBuka || '';
+  return {
+    id: f.id,
+    nama: f.nama || 'Faskes',
+    jenis: f.jenis || '',
+    alamat: f.alamat || '',
+    telepon: f.telepon || '',
+    lat: f.lat,
+    lon: f.lng, // SIGAP memakai lng
+    jam_buka: jam,
+    buka_24_jam: /24\s*jam/i.test(jam),
+  };
+}
+
+// Contoh respons Rute Aman SIGAP (data):
+// { tujuanFaskes: { id, nama, telepon }, opsiRute: { tercepat: {...}, teraman: {...} },
+//   isSemuaOpsiBerisiko, rekomendasiTindakan }
+// Tiap opsi: { label, skorAman, jarakKm, estimasiMenit, bahayaDiJalur: [{ jenis, lokasi }], adaPeringatan, catatan }
+function keOpsiRute(o) {
+  if (!o) return null;
+  return {
+    label: o.label || '',
+    skor: o.skorAman ?? null,
+    jarak_km: o.jarakKm ?? null,
+    menit: o.estimasiMenit ?? null,
+    peringatan: Boolean(o.adaPeringatan),
+    catatan: o.catatan || '',
+    bahaya: (o.bahayaDiJalur || []).map((b) => ({ jenis: b.jenis, lokasi: b.lokasi })),
+  };
+}
+
+function keRuteAman(d) {
+  const x = d || {};
+  const tujuan = x.tujuanFaskes || {};
+  const opsi = x.opsiRute || {};
+  return {
+    tujuan: { id: tujuan.id, nama: tujuan.nama || '', telepon: tujuan.telepon || '' },
+    tercepat: keOpsiRute(opsi.tercepat),
+    teraman: keOpsiRute(opsi.teraman),
+    semua_berisiko: Boolean(x.isSemuaOpsiBerisiko),
+    rekomendasi: x.rekomendasiTindakan || '',
+  };
 }
 
 export default ApiService;

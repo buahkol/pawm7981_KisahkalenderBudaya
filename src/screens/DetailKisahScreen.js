@@ -7,6 +7,8 @@ import Gambar from '../components/Gambar';
 import LabelJenis from '../components/LabelJenis';
 import Tombol from '../components/Tombol';
 import TombolKembali from '../components/TombolKembali';
+import Panel from '../components/Panel';
+import KartuTempat from '../components/KartuTempat';
 import Input from '../components/Input';
 import { Memuat, PesanError } from '../components/Status';
 import ApiService from '../services/ApiService';
@@ -14,12 +16,15 @@ import { useAuth } from '../context/AuthContext';
 import { konfirmasi, beriTahu } from '../utils/konfirmasi';
 import { bukaTautan, tautanAman } from '../utils/tautan';
 import { warna } from '../theme';
+import { keISO } from '../utils/tanggal';
 
 export default function DetailKisahScreen({ route, navigation }) {
   const { id } = route.params; // id dikirim dari Beranda lewat navigation.navigate
   const [kisah, setKisah] = useState(null);
   const [error, setError] = useState(null);
   const [menyimpan, setMenyimpan] = useState(false);
+  // Tempat dari Katalog Tempat Jelajah Rute: { lokasi, lain, judulLain, sumber } atau { gagal: true }
+  const [tempat, setTempat] = useState(null);
   const { user } = useAuth();
   const kurator = user?.role === 'curator';
   const [alasanTurun, setAlasanTurun] = useState('');
@@ -35,6 +40,13 @@ export default function DetailKisahScreen({ route, navigation }) {
         if (batal) return;
         setKisah(hasil);
         setError(null);
+        // Tempat yang berkaitan dengan kisah ini. Kalau Jelajah Rute gagal, kisah tetap tampil.
+        try {
+          const t = await ApiService.getTempatKisah(hasil);
+          if (!batal) setTempat(t);
+        } catch {
+          if (!batal) setTempat({ gagal: true });
+        }
       } catch (err) {
         if (!batal) setError(err.message);
       }
@@ -61,6 +73,10 @@ export default function DetailKisahScreen({ route, navigation }) {
     }
   }
 
+  const hariIni = keISO(new Date());
+  // Kosong kalau tidak ada tempat terkait atau Jelajah Rute gagal: bagiannya disembunyikan
+  const lokasi = tempat?.lokasi || [];
+  const lain = tempat?.lain || [];
   // Kurator: turunkan kisah yang ternyata bermasalah (data pribadi, SARA). Penulis melihat alasannya.
   function turunkan() {
     if (alasanTurun.trim().length < 3) { setError('Tulis alasan penurunan untuk penulis.'); return; }
@@ -109,6 +125,20 @@ export default function DetailKisahScreen({ route, navigation }) {
         </View>
       ) : null}
       <Teks ukuran={11} warna={warna.redup}>Ditulis oleh {kisah.author_display}</Teks>
+      {lokasi.length > 0 && (
+        <Panel judul="Lokasi kisah ini" sumber={tempat.sumber}>
+          {lokasi.map((x) => (
+            <KartuTempat key={x.id} tempat={x} tanggal={hariIni} keteranganHari="hari ini" />
+          ))}
+        </Panel>
+      )}
+      {lain.length > 0 && (
+        <Panel judul={tempat.judulLain} sumber={tempat.sumber}>
+          {lain.map((x) => (
+            <KartuTempat key={x.id} tempat={x} tanggal={hariIni} keteranganHari="hari ini" />
+          ))}
+        </Panel>
+      )}
       {error ? <Teks ukuran={12} warna={warna.merah}>{error}</Teks> : null}
       <Tombol
         label={kisah.saved_by_me ? 'Hapus dari Tersimpan' : 'Simpan Kisah'}

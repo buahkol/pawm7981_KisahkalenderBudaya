@@ -61,7 +61,7 @@ export default function KirimKisahScreen({ navigation, route }) {
     if (!form.title.trim()) e.title = 'Judul wajib diisi';
     else if (form.title.length > 150) e.title = 'Judul maksimal 150 karakter';
     if (!form.type) e.type = 'Pilih salah satu jenis';
-    if (!form.region) e.region = 'Kecamatan wajib dipilih dari daftar';
+    if (!form.region) e.region = 'Kecamatan tempat kisah wajib dipilih dari daftar';
     const n = form.body.trim().length;
     if (n < ISI_MIN || n > ISI_MAKS) e.body = `Isi kisah ${ISI_MIN} sampai ${ISI_MAKS} karakter (sekarang ${n})`;
     if (!form.sumber.trim() && !form.oral) e.sumber = 'Isi sumber, atau tandai sebagai pengetahuan lisan warga';
@@ -138,9 +138,14 @@ export default function KirimKisahScreen({ navigation, route }) {
         {error.type ? <Teks tebal="medium" ukuran={11} warna={warna.merah}>{error.type}</Teks> : null}
       </View>
 
-      {form.region ? (
-        <View style={{ gap: 6 }}>
-          <Teks tebal="semibold" ukuran={12}>Kecamatan</Teks>
+      {/* region_code milik kisah: tempat kisah terjadi/berasal, bukan alamat penulis
+          (alamat penulis disimpan terpisah di profil sebagai home_region_code) */}
+      <View style={{ gap: 6 }}>
+        <View style={{ gap: 2 }}>
+          <Teks tebal="semibold" ukuran={12}>Kecamatan tempat kisah</Teks>
+          <Teks ukuran={11} warna={warna.redup}>Di mana kisah ini terjadi atau berasal, bukan alamatmu.</Teks>
+        </View>
+        {form.region ? (
           <View style={styles.wilayahTerpilih}>
             <Feather name="map-pin" size={16} color={warna.cokelat} />
             <Teks tebal="semibold" style={{ flex: 1 }}>
@@ -150,19 +155,19 @@ export default function KirimKisahScreen({ navigation, route }) {
               <Feather name="x" size={18} color={warna.redup} />
             </Pressable>
           </View>
-        </View>
-      ) : (
-        <View style={{ gap: 6 }}>
-          <Input label="Kecamatan" ikon="map-pin" placeholder="Ketik nama kecamatan..." value={cariWilayah}
-            onChangeText={setCariWilayah} error={error.region} />
-          {tampilSaran.map((r) => (
-            <Pressable key={r.code} style={styles.saran} onPress={() => { ubah('region', r); setCariWilayah(''); }}>
-              <Teks tebal="semibold" ukuran={13}>{r.name}</Teks>
-              <Teks ukuran={11} warna={warna.redup}>{r.kabkota}</Teks>
-            </Pressable>
-          ))}
-        </View>
-      )}
+        ) : (
+          <>
+            <Input ikon="map-pin" placeholder="Ketik nama kecamatan..." value={cariWilayah}
+              onChangeText={setCariWilayah} error={error.region} />
+            {tampilSaran.map((r) => (
+              <Pressable key={r.code} style={styles.saran} onPress={() => { ubah('region', r); setCariWilayah(''); }}>
+                <Teks tebal="semibold" ukuran={13}>{r.name}</Teks>
+                <Teks ukuran={11} warna={warna.redup}>{r.kabkota}</Teks>
+              </Pressable>
+            ))}
+          </>
+        )}
+      </View>
 
       <Input label={`Isi kisah (${form.body.trim().length}/${ISI_MAKS})`} placeholder={`Ceritakan kisahnya minimal ${ISI_MIN} karakter...`}
         value={form.body} onChangeText={(v) => ubah('body', v)} multiline error={error.body} maxLength={ISI_MAKS} />

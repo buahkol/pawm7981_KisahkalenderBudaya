@@ -1,6 +1,6 @@
 # Kisah & Kalender Budaya (Aplikasi Mobile)
 
-Aplikasi React Native (Expo) untuk Tugas Besar II3140 PAWM. Aplikasi ini memakai API **Kisah & Kalender Budaya** (layanan kelompok kami) dan API dua kelompok lain, yaitu **Jelajah Rute** dan **SIGAP**.
+Aplikasi React Native (Expo) untuk Tugas Besar II3140 PAWM. Aplikasi ini memakai API **Kisah & Kalender Budaya** (layanan kelompok kami), API dua kelompok lain, yaitu **Jelajah Rute** dan **SIGAP**, serta **Open-Meteo** untuk prakiraan cuaca.
 
 ## Fitur dan layar
 
@@ -8,10 +8,10 @@ Aplikasi React Native (Expo) untuk Tugas Besar II3140 PAWM. Aplikasi ini memakai
 |---|---|---|
 | Login | Stack (sebelum login) | Validasi email dan kata sandi, simpan token JWT |
 | Daftar Akun | Stack (sebelum login) | Form dengan validasi, akun baru jadi kontributor |
-| Beranda | Tab | Kisah populer, pencarian, filter jenis |
-| Detail Kisah | Stack di tab Beranda | Isi kisah, sumber, simpan atau hapus simpanan |
+| Beranda | Tab | Kisah populer, pencarian, filter jenis, penanda **"Ada wisata terdekat"** (Jelajah Rute) |
+| Detail Kisah | Stack di tab Beranda | Isi kisah, sumber, simpan atau hapus simpanan, **"Lokasi kisah ini"** dan **"Wisata lain di sekitar"** (Jelajah Rute) |
 | Kalender | Tab | Acara budaya per minggu, pilih hari |
-| Detail Acara | Stack di tab Kalender | Info acara + **cuaca dari Jelajah Rute** + **faskes terdekat dari SIGAP** |
+| Detail Acara | Stack di tab Kalender | Info acara + **cuaca dari Open-Meteo** + **tempat menarik di sekitar dari Jelajah Rute** + **faskes terdekat dan rute aman ke faskes dari SIGAP** |
 | Kirim Kisah | Tab | Form dengan validasi (judul, jenis, kecamatan, isi 150 sampai 3000 karakter, sumber) |
 | Profil | Tab | Data akun, statistik, keluar |
 | Kisah Tersimpan | Stack di tab Profil | Daftar kisah yang disimpan |
@@ -37,10 +37,11 @@ Akun untuk mode mock: email apa saja dengan kata sandi minimal 8 karakter.
 Semua alamat ada di `src/config/index.js`.
 
 ```js
-export const USE_MOCK = true;                       // true = pakai data contoh
-export const KKB_BASE_URL = 'https://GANTI-SUBDOMAIN.stei.fun';
-export const JELAJAH_RUTE_BASE_URL = '';            // kosong = data contoh
-export const SIGAP_BASE_URL = '';                   // kosong = data contoh
+export const USE_MOCK = false;                      // true = pakai data contoh
+export const KKB_BASE_URL = 'https://ciciclaypot.stei.fun';
+export const JELAJAH_RUTE_BASE_URL = 'https://bertigasamatitut.stei.fun/api'; // kosong = data contoh
+export const OPEN_METEO_BASE_URL = 'https://api.open-meteo.com/v1';           // publik, tanpa API key
+export const SIGAP_BASE_URL = 'https://coffee.stei.fun/api';                 // kosong = data contoh
 ```
 
 Harga, rekening, dan kontak untuk Sorotan (listing acara berbayar) ada di `SOROTAN` pada file yang sama.
@@ -60,10 +61,59 @@ Kalau backend sudah online, ubah `USE_MOCK` menjadi `false` dan isi URL-nya.
 | Kisah & Kalender Budaya | `GET /api/events?from&to`, `GET /api/events/{id}` | Kalender, Detail Acara |
 | Kisah & Kalender Budaya | `POST /api/events/submit`, `GET /api/events/mine` | Ajukan Acara, Acara Saya |
 | Kisah & Kalender Budaya | `GET /api/event-queue`, `POST /api/event-queue/{id}/decision`, `POST /api/events/{id}/feature` | Antrean Acara, Detail Acara (kurator) |
-| Jelajah Rute | `GET /weather?lat&lon&date` | Detail Acara (cuaca) |
-| SIGAP | `GET /api/faskes?lat&lon&radius_m` | Detail Acara (faskes terdekat) |
+| Jelajah Rute | `GET /api/places?limit=100` | Beranda, Detail Kisah, Detail Acara (tempat wisata terdekat) |
+| Open-Meteo | `GET /v1/forecast?latitude&longitude&daily&start_date&end_date` | Detail Acara (cuaca) |
+| SIGAP | `GET /api/faskes` | Detail Acara (3 faskes terdekat, berapa pun jaraknya) |
+| SIGAP | `POST /api/rute-aman/hitung` | Detail Acara (rute aman dari lokasi acara ke faskes) |
 
-Respons Jelajah Rute dan SIGAP diterjemahkan oleh fungsi `keCuaca()` dan `keFaskes()` di `ApiService.js`. Kalau bentuk JSON mereka berbeda, cukup ubah dua fungsi itu.
+Respons layanan lain diterjemahkan oleh fungsi `keTempat()`, `keCuaca()`, `keFaskes()`, dan `keRuteAman()` di `ApiService.js`. Kalau bentuk JSON mereka berubah, cukup ubah fungsi-fungsi itu.
+
+## Lingkup bisnis dan integrasi
+
+### Subdomain Kisah & Kalender Budaya
+
+| Subdomain | Isi | Jenis |
+|---|---|---|
+| Kontribusi + Kurasi | Warga mengirim kisah, AI memberi saran, kurator memutuskan terbit, minta revisi, atau tolak | **Core**: pembeda utama layanan kami |
+| Arsip Kisah | Kisah yang sudah terbit, pencarian, skor populer (dibaca 7 hari + 3 × disimpan), simpan kisah | Hasil dari core |
+| Kalender Budaya | Acara budaya Bandung Raya yang diinput kurator, termasuk acara tahunan | Supporting |
+| Wilayah | Kode kecamatan Kemendagri dan wilayah budaya | Supporting |
+| Akun, mesin AI | Login, peran, model bahasa untuk saran kurasi | Generic |
+
+### Hubungan dengan layanan lain
+
+| Layanan | Yang kami pakai | Untuk apa | Peran |
+|---|---|---|---|
+| Jelajah Rute | Katalog Tempat (`/api/places`) | Menampilkan tempat wisata di sekitar kisah dan acara | Mereka upstream (pemilik data tempat), kami downstream |
+| Open-Meteo | Prakiraan cuaca harian | Cuaca di lokasi dan tanggal acara | Penyedia data cuaca (generic subdomain) |
+| SIGAP | Direktori Faskes (supporting) dan Rute Aman (**core** SIGAP) | Faskes terdekat dari acara dan rute teraman ke sana (skor aman 0–100, menghindari laporan banjir/longsor) | Mereka upstream, kami downstream |
+
+Sebaliknya, layanan lain juga memakai data kami, misalnya Jelajah Rute membaca ringkasan kisah dan acara budaya untuk melengkapi itinerary mereka.
+
+### Aturan integrasi yang kami pegang
+
+1. **Ambil data dari pemiliknya.** Cuaca diambil langsung dari Open-Meteo, bukan lewat `/weather` Jelajah Rute, karena Jelajah Rute hanya meneruskan data Open-Meteo. Data tempat diambil dari Jelajah Rute karena merekalah pemilik Katalog Tempat. Begitu juga `/kondisi-jalan/cuaca` SIGAP tidak dipakai karena hanya meneruskan Open-Meteo.
+2. **Data layanan lain hanya pelengkap tampilan.** Data tempat dari Jelajah Rute tidak disimpan di backend kami dan tidak mengubah aturan domain kami. Urutan Kisah Populer tetap ditentukan skor populer kami. Kisah yang tidak punya wisata terdekat tetap tampil seperti biasa.
+3. **Ada lapisan penerjemah (anti-corruption layer).** Layar tidak tahu bentuk JSON layanan lain. `ApiService.js` mengubahnya ke bentuk yang kami pakai, jadi perubahan di pihak mereka cukup ditangani di satu tempat.
+4. **Layanan lain mati, aplikasi tetap jalan.** Kalau Jelajah Rute, Open-Meteo, atau SIGAP gagal, bagian terkait disembunyikan atau diberi keterangan, sedangkan kisah dan acara tetap tampil.
+5. **Kode kecamatan sebagai bahasa bersama.** Kami dan Jelajah Rute sama-sama memakai kode kecamatan Kemendagri (`region_code`), sehingga data kedua layanan bisa dicocokkan tanpa saling bergantung.
+
+### Arti penanda dan bagian tempat
+
+Aturan tempat untuk kisah ada di satu fungsi, `tempatUntukKisah()` di `src/utils/lokasi.js`, dan dipakai bersama oleh Beranda dan Detail Kisah.
+
+- **"Lokasi kisah ini"** (Detail Kisah): maksimal 2 tempat yang **namanya disebut di judul atau isi kisah**, dicari di **seluruh** katalog tanpa batas jarak. Contoh: kisah Gua Jepang dan Gua Belanda menyebut "Taman Hutan Raya Ir. H. Djuanda", jadi tempat itu menjadi lokasi kisah, sedangkan Selasar Sunaryo yang hanya berdekatan masuk "Wisata lain di sekitar". Jarak tidak dipakai karena di pusat kota banyak tempat berdekatan, titik kisah di luar kota bisa beberapa kilometer dari tempatnya (misalnya Sangkuriang → Gunung Tangkuban Parahu, 2,9 km), dan kisah kiriman warga belum punya titik lokasi (form Kirim Kisah hanya meminta kecamatan).
+- **"Wisata lain di sekitar"** (Detail Kisah): maksimal 3 tempat terdekat dalam radius 5 km dari **titik kisah**. Kalau kisah tidak punya titik, yang dipakai adalah titik lokasi kisah yang ditemukan dari nama. Kalau tidak ada lokasi kisah, judulnya menjadi "Wisata di sekitar". Kalau kisah tidak punya titik dan tidak menyebut tempat mana pun, yang dipakai adalah tempat di kecamatan yang sama dengan judul "Wisata di kecamatan yang sama". Semua kartu menampilkan status buka hari ini.
+- **"Ada wisata terdekat"** (Beranda): muncul kalau kisah punya lokasi kisah atau wisata dalam radius 5 km menurut aturan di atas. Karena daftar kisah hanya berisi ringkasan, yang dicocokkan adalah judul dan ringkasan. Cadangan "kecamatan yang sama" tidak memunculkan penanda karena tempatnya belum tentu dekat.
+- Pencocokan nama tidak membedakan huruf besar-kecil dan tanda baca, dan keterangan dalam kurung diabaikan. Kalau kisah menyebut tempat dengan nama lain (misalnya hanya "Tahura"), tempat itu tidak dikenali sebagai lokasi kisah. Menyebut nama juga belum tentu berarti kisahnya terjadi di sana.
+- **"Tempat menarik di sekitar"** (Detail Acara): maksimal 3 tempat terdekat dalam radius 5 km, dengan status buka di hari acara (atau hari ini kalau acara sedang berlangsung atau sudah lewat).
+- Menekan kartu tempat membuka lokasinya di Google Maps. Kredit foto ditampilkan sesuai lisensi Wikimedia Commons.
+
+### Faskes dan rute aman (SIGAP)
+
+- **"Faskes terdekat"** (Detail Acara): 3 faskes dari Direktori Faskes SIGAP yang paling dekat dengan lokasi acara, **berapa pun jaraknya**, karena data SIGAP masih sedikit (saat ini 6 faskes di sekitar Dago–Pasteur). SIGAP tidak punya filter lokasi, jadi jarak garis lurus dihitung di aplikasi. Setiap faskes punya tombol **Telepon** dan **Rute aman**.
+- **"Rute aman"**: aplikasi mengirim lokasi acara dan id faskes ke Rute Aman SIGAP, lalu menampilkan rute teraman (disarankan) dan rute tercepat, masing-masing dengan skor aman 0–100, jarak, perkiraan waktu, dan titik bahaya (banjir, longsor, jalan rusak) yang dilewati. Kalau semua rute berisiko, rekomendasi SIGAP ditampilkan dengan warna merah. Perhitungan rute sepenuhnya milik SIGAP; tombol "Petunjuk arah di Google Maps" hanya untuk navigasi dan rutenya bisa berbeda dari rute SIGAP.
+- Kami memakai endpoint publik `/api/faskes`, bukan `/api/public/faskes` yang membutuhkan X-API-Key, karena kunci yang disimpan di aplikasi mobile tidak bisa dirahasiakan dan isinya sama.
 
 ## Struktur folder
 
@@ -79,6 +129,7 @@ src/
   components/              komponen UI yang dipakai ulang
   mock/data.json           data contoh (disalin dari seed backend)
   utils/tanggal.js         fungsi bantu tanggal
+  utils/lokasi.js          jarak, tempat terdekat, status buka tempat
 ```
 
 Desain UI: Figma "Kisah & Kalender Budaya – UI App".

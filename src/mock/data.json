@@ -1,5 +1,5 @@
 {
- "_catatan": "Data contoh untuk mode USE_MOCK. Kisah dan acara disalin dari seed backend Kisah & Kalender Budaya. Tanggal acara dihitung dari hari ini (offset_days).",
+ "_catatan": "Data contoh untuk mode USE_MOCK. Kisah dan acara disalin dari seed backend Kisah & Kalender Budaya. Tanggal acara dihitung dari hari ini (offset_days). Tempat disalin dari seed Katalog Tempat Jelajah Rute (bentuk respons GET /api/places). Faskes dan rute_aman disalin dari SIGAP (bentuk respons GET /api/faskes dan POST /api/rute-aman/hitung).",
  "stories": [
   {
    "id": "sty_seed01",
@@ -1243,30 +1243,133 @@
  ],
  "faskes": [
   {
-   "id": "fk1",
-   "nama": "Puskesmas Terdekat (contoh)",
-   "jenis": "puskesmas",
-   "jarak_m": 650,
-   "buka_24_jam": false,
-   "jam_buka": "07.00-14.00"
+   "id": "faskes_1",
+   "nama": "Apotek Kimia Farma Dago",
+   "jenis": "Apotek",
+   "alamat": "Jl. Ir. H. Juanda No. 69, Dago, Kecamatan Coblong, Bandung",
+   "lat": -6.8924,
+   "lng": 107.6105,
+   "telepon": "022-2500123",
+   "jamBuka": "24 Jam"
   },
   {
-   "id": "fk2",
-   "nama": "RS Umum (contoh)",
-   "jenis": "rumah_sakit",
-   "jarak_m": 1400,
-   "buka_24_jam": true,
-   "jam_buka": "24 jam"
+   "id": "faskes_2",
+   "nama": "Puskesmas Dago Girang",
+   "jenis": "Puskesmas",
+   "alamat": "Jl. Dago Barat No. 12, Dago, Bandung",
+   "lat": -6.8791,
+   "lng": 107.6152,
+   "telepon": "022-2501444",
+   "jamBuka": "07:30 - 15:00 WIB"
   },
   {
-   "id": "fk3",
-   "nama": "Apotek (contoh)",
-   "jenis": "apotek",
-   "jarak_m": 300,
-   "buka_24_jam": false,
-   "jam_buka": "08.00-22.00"
+   "id": "faskes_3",
+   "nama": "RS Santo Borromeus (IGD)",
+   "jenis": "Rumah Sakit",
+   "alamat": "Jl. Ir. H. Juanda No. 100, Dago, Bandung",
+   "lat": -6.8942,
+   "lng": 107.6139,
+   "telepon": "022-2552000",
+   "jamBuka": "24 Jam (IGD Siaga)"
+  },
+  {
+   "id": "faskes_4",
+   "nama": "Apotek K-24 Dipati Ukur",
+   "jenis": "Apotek",
+   "alamat": "Jl. Dipati Ukur No. 45, Lebakgede, Bandung",
+   "lat": -6.8911,
+   "lng": 107.6184,
+   "telepon": "022-2510242",
+   "jamBuka": "24 Jam"
+  },
+  {
+   "id": "faskes_5",
+   "nama": "Klinik Bio Farma Medika",
+   "jenis": "Klinik",
+   "alamat": "Jl. Pasteur No. 28, Sukajadi, Bandung",
+   "lat": -6.8988,
+   "lng": 107.6012,
+   "telepon": "022-2033755",
+   "jamBuka": "08:00 - 20:00 WIB"
+  },
+  {
+   "id": "faskes_6",
+   "nama": "RSUP Dr. Hasan Sadikin (RSHS)",
+   "jenis": "Rumah Sakit",
+   "alamat": "Jl. Pasteur No. 38, Sukajadi, Bandung",
+   "lat": -6.8966,
+   "lng": 107.5979,
+   "telepon": "022-2034953",
+   "jamBuka": "24 Jam"
   }
  ],
+ "rute_aman": {
+  "tujuanFaskes": {
+   "id": "faskes_6",
+   "nama": "RSUP Dr. Hasan Sadikin (RSHS)",
+   "alamat": "Jl. Pasteur No. 38, Sukajadi, Bandung",
+   "telepon": "022-2034953"
+  },
+  "cuacaSaatIni": {
+   "kondisi": "Cerah Berawan",
+   "suhu": 27.3,
+   "curahHujanMm": 0.03
+  },
+  "opsiRute": {
+   "tercepat": {
+    "label": "Rute Tercepat (Jalur Arteri)",
+    "skorAman": 50,
+    "jarakKm": 4.6,
+    "estimasiMenit": 20,
+    "bahayaDiJalur": [
+     {
+      "id": "hzd_1",
+      "jenis": "Banjir",
+      "lokasi": "Jl. Pasteur simpang Surya Sumantri",
+      "lat": -6.8992,
+      "lng": 107.5901,
+      "deskripsi": "Genangan banjir setinggi 30 cm setelah hujan deras. Motor & sedan kesulitan melintas.",
+      "jumlahKonfirmasi": 4,
+      "konfirmasiOleh": [
+       "usr_warga_1",
+       "usr_warga_2",
+       "usr_mitra_1"
+      ],
+      "isAktif": true,
+      "waktuLapor": "2026-12-07T07:23:24.489Z"
+     },
+     {
+      "id": "hzd_2",
+      "jenis": "Jalan Rusak",
+      "lokasi": "Jl. Sukajadi depan Mall PVJ",
+      "lat": -6.8874,
+      "lng": 107.5985,
+      "deskripsi": "Lubang jalan sedalam 15 cm tertutup genangan air, rawan untuk kendaraan roda dua.",
+      "jumlahKonfirmasi": 2,
+      "konfirmasiOleh": [
+       "usr_warga_1",
+       "usr_warga_3"
+      ],
+      "isAktif": true,
+      "waktuLapor": "2026-12-07T06:33:24.489Z"
+     }
+    ],
+    "adaPeringatan": true,
+    "catatan": "⚠️ Rute tercepat melewati 2 titik bahaya aktif (Banjir, Jalan Rusak). Tidak disarankan saat hujan lebat."
+   },
+   "teraman": {
+    "label": "Rute Teraman (Rekomendasi SIGAP)",
+    "skorAman": 96,
+    "jarakKm": 5.7,
+    "estimasiMenit": 28,
+    "bahayaDiJalur": [],
+    "adaPeringatan": false,
+    "catatan": "🛡️ Mengalihkan perjalanan melalui jalur dataran tinggi dan ruas jalan terverifikasi aman bebas banjir."
+   }
+  },
+  "isSemuaOpsiBerisiko": false,
+  "rekomendasiTindakan": "Silakan pilih Opsi Teraman untuk menghindari genangan air di jalan."
+ },
  "cuaca": {
   "kondisi": "Berawan, peluang hujan sore",
   "suhu_min": 19,
