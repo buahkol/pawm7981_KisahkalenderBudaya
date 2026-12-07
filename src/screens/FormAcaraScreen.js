@@ -1,6 +1,7 @@
-// Form tambah atau ubah acara budaya (khusus kurator).
+// Form tambah atau ubah acara budaya.
 //   Tambah: navigation.navigate('FormAcara')
-//   Ubah  : navigation.navigate('FormAcara', { acara })
+//           kurator -> acara langsung terbit; pengguna lain -> diajukan dan menunggu kurator
+//   Ubah  : navigation.navigate('FormAcara', { acara })  (khusus kurator)
 // Validasi di sini sama dengan aturan backend: kecamatan harus dikenal,
 // tanggal selesai tidak boleh sebelum tanggal mulai, dan koordinat wajib diisi.
 import { useEffect, useState } from 'react';
@@ -13,6 +14,7 @@ import Chip from '../components/Chip';
 import Tombol from '../components/Tombol';
 import TombolKembali from '../components/TombolKembali';
 import ApiService from '../services/ApiService';
+import { useAuth } from '../context/AuthContext';
 import { beriTahu } from '../utils/konfirmasi';
 import { warna } from '../theme';
 
@@ -59,6 +61,8 @@ function formDariAcara(a) {
 export default function FormAcaraScreen({ route, navigation }) {
   const acaraLama = route.params?.acara;
   const modeUbah = !!acaraLama;
+  const { user } = useAuth();
+  const modeAjukan = !modeUbah && user?.role !== 'curator';
   const [form, setForm] = useState(() => formDariAcara(acaraLama));
   const [error, setError] = useState({});
   const [loading, setLoading] = useState(false);
@@ -124,6 +128,9 @@ export default function FormAcaraScreen({ route, navigation }) {
       if (modeUbah) {
         await ApiService.updateEvent(acaraLama.id, data);
         beriTahu('Tersimpan', 'Perubahan acara sudah disimpan.');
+      } else if (modeAjukan) {
+        await ApiService.submitEvent(data);
+        beriTahu('Acara diajukan', 'Kurator akan meninjau acaramu. Pantau statusnya di Profil > Acara Saya.');
       } else {
         await ApiService.createEvent(data);
         beriTahu('Acara ditambahkan', 'Acara sudah tampil di Kalender.');
@@ -139,8 +146,12 @@ export default function FormAcaraScreen({ route, navigation }) {
   return (
     <Layar scroll>
       <TombolKembali />
-      <Teks tebal="extrabold" ukuran={22}>{modeUbah ? 'Ubah Acara' : 'Tambah Acara'}</Teks>
-      <Teks ukuran={13} warna={warna.redup}>Acara langsung tampil di Kalender setelah disimpan</Teks>
+      <Teks tebal="extrabold" ukuran={22}>{modeUbah ? 'Ubah Acara' : modeAjukan ? 'Ajukan Acara' : 'Tambah Acara'}</Teks>
+      <Teks ukuran={13} warna={warna.redup}>
+        {modeAjukan
+          ? 'Gratis. Acara tampil di Kalender setelah disetujui kurator.'
+          : 'Acara langsung tampil di Kalender setelah disimpan'}
+      </Teks>
 
       <Input label="Nama acara" placeholder="Contoh: Festival Kampung Seni Jelekong" value={form.name}
         onChangeText={(v) => ubah('name', v)} error={error.name} maxLength={150} />
@@ -213,7 +224,8 @@ export default function FormAcaraScreen({ route, navigation }) {
         onChangeText={(v) => ubah('source_url', v)} error={error.source_url} autoCapitalize="none" keyboardType="url" />
 
       {error.umum ? <Teks tebal="medium" ukuran={12} warna={warna.merah}>{error.umum}</Teks> : null}
-      <Tombol label={modeUbah ? 'Simpan Perubahan' : 'Tambah Acara'} ikon="check" onPress={simpan} loading={loading} />
+      <Tombol label={modeUbah ? 'Simpan Perubahan' : modeAjukan ? 'Ajukan ke Kurator' : 'Tambah Acara'}
+        ikon={modeAjukan ? 'send' : 'check'} onPress={simpan} loading={loading} />
     </Layar>
   );
 }

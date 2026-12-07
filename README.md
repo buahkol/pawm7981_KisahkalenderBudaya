@@ -16,6 +16,9 @@ Aplikasi React Native (Expo) untuk Tugas Besar II3140 PAWM. Aplikasi ini memakai
 | Profil | Tab | Data akun, statistik, keluar |
 | Kisah Tersimpan | Stack di tab Profil | Daftar kisah yang disimpan |
 | Kiriman Saya | Stack di tab Profil | Status kiriman (dicek kurator, terbit, ditolak, perlu revisi) |
+| Ajukan Acara | Tombol + di Kalender, atau Acara Saya | Penyelenggara mengajukan acara (gratis), tampil setelah disetujui kurator |
+| Acara Saya | Stack di tab Profil | Status acara yang diajukan, catatan kurator, cara memasang Sorotan |
+| Antrean Acara | Stack di tab Profil (kurator) | Setujui/tolak acara ajuan, tetapkan perkiraan pengunjung |
 
 ## Cara menjalankan
 
@@ -40,6 +43,9 @@ export const JELAJAH_RUTE_BASE_URL = '';            // kosong = data contoh
 export const SIGAP_BASE_URL = '';                   // kosong = data contoh
 ```
 
+Harga, rekening, dan kontak untuk Sorotan (listing acara berbayar) ada di `SOROTAN` pada file yang sama.
+Ganti nilai `GANTI: ...` sebelum dipakai.
+
 Kalau backend sudah online, ubah `USE_MOCK` menjadi `false` dan isi URL-nya.
 
 ## API yang dipakai
@@ -52,6 +58,8 @@ Kalau backend sudah online, ubah `USE_MOCK` menjadi `false` dan isi URL-nya.
 | Kisah & Kalender Budaya | `POST /api/submissions?submit=true`, `GET /api/submissions` | Kirim Kisah, Kiriman Saya |
 | Kisah & Kalender Budaya | `GET /api/regions/codes?q=` | Pilih kecamatan |
 | Kisah & Kalender Budaya | `GET /api/events?from&to`, `GET /api/events/{id}` | Kalender, Detail Acara |
+| Kisah & Kalender Budaya | `POST /api/events/submit`, `GET /api/events/mine` | Ajukan Acara, Acara Saya |
+| Kisah & Kalender Budaya | `GET /api/event-queue`, `POST /api/event-queue/{id}/decision`, `POST /api/events/{id}/feature` | Antrean Acara, Detail Acara (kurator) |
 | Jelajah Rute | `GET /weather?lat&lon&date` | Detail Acara (cuaca) |
 | SIGAP | `GET /api/faskes?lat&lon&radius_m` | Detail Acara (faskes terdekat) |
 

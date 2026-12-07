@@ -22,3 +22,11 @@ export const SIGAP_BASE_URL = '';
 
 // Batas waktu request (ms) sebelum dianggap gagal
 export const REQUEST_TIMEOUT = 10000;
+
+// Sorotan: listing acara berbayar (MVP: transfer manual, kurator menandai setelah dana masuk).
+// Ganti dengan rekening dan kontak tim sebelum dipakai sungguhan.
+export const SOROTAN = {
+  harga: 'Rp99.000 per minggu',
+  rekening: 'GANTI: Bank ... a.n. ... (no. rekening)',
+  kontak: 'GANTI: WhatsApp kurator 08xx-xxxx-xxxx',
+};

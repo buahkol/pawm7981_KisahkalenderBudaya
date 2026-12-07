@@ -51,7 +51,9 @@ export default function KalenderScreen({ navigation }) {
   };
   const cobaLagi = () => { setError(null); setMemuat(true); setPercobaan((n) => n + 1); };
 
-  const tampil = dipilih ? acara.filter((a) => a.start_date <= dipilih && a.end_date >= dipilih) : acara;
+  const diHari = dipilih ? acara.filter((a) => a.start_date <= dipilih && a.end_date >= dipilih) : acara;
+  // Sorotan ditaruh paling atas (sort stabil, jadi urutan tanggal di dalam tiap kelompok tetap)
+  const tampil = [...diHari].sort((a, b) => Number(!!b.featured) - Number(!!a.featured));
   const hariIni = keISO(new Date());
   const tengah = hari[3]; // judul bulan diambil dari hari Kamis
 
@@ -62,12 +64,11 @@ export default function KalenderScreen({ navigation }) {
           <Teks tebal="extrabold" ukuran={22}>Kalender Budaya</Teks>
           <Teks ukuran={13} warna={warna.redup}>Acara budaya di sekitar Bandung Raya</Teks>
         </View>
-        {user?.role === 'curator' && (
-          <Pressable onPress={() => navigation.navigate('FormAcara')} hitSlop={10} style={styles.tambah}
-            accessibilityLabel="Tambah acara">
-            <Feather name="plus" size={20} color={warna.putih} />
-          </Pressable>
-        )}
+        {/* Kurator menambah acara langsung; pengguna lain mengajukan acara untuk ditinjau kurator */}
+        <Pressable onPress={() => navigation.navigate('FormAcara')} hitSlop={10} style={styles.tambah}
+          accessibilityLabel={user?.role === 'curator' ? 'Tambah acara' : 'Ajukan acara'}>
+          <Feather name="plus" size={20} color={warna.putih} />
+        </Pressable>
       </View>
 
       <View style={styles.bulan}>
