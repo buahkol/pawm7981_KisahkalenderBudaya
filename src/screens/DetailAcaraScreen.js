@@ -1,5 +1,6 @@
-// Detail acara + data dari 2 kelompok lain:
-//   - Jelajah Rute: prakiraan cuaca di lokasi & tanggal acara
+// Detail acara + data dari layanan lain:
+//   - Open-Meteo: prakiraan cuaca di lokasi & tanggal acara
+//   - Jelajah Rute: tempat menarik di sekitar lokasi acara (Katalog Tempat)
 //   - SIGAP: fasilitas kesehatan terdekat dari lokasi acara
 // Kurator juga bisa mengubah atau menghapus acara dari layar ini.
 import { useCallback, useState } from 'react';
@@ -10,6 +11,8 @@ import Layar from '../components/Layar';
 import Teks from '../components/Teks';
 import Tombol from '../components/Tombol';
 import TombolKembali from '../components/TombolKembali';
+import Panel from '../components/Panel';
+import KartuTempat from '../components/KartuTempat';
 import { Memuat, PesanError } from '../components/Status';
 import ApiService from '../services/ApiService';
 import { useAuth } from '../context/AuthContext';
@@ -17,7 +20,7 @@ import { konfirmasi } from '../utils/konfirmasi';
 import { warna } from '../theme';
 import { formatRentang, keISO, tambahHari } from '../utils/tanggal';
 
-// Prakiraan cuaca (Open-Meteo lewat Jelajah Rute) hanya ada untuk hari ini s.d. ~15 hari ke depan.
+// Prakiraan cuaca Open-Meteo hanya ada untuk hari ini s.d. ~15 hari ke depan.
 // Mengembalikan tanggal yang bisa ditanyakan, atau null kalau belum/tidak bisa.
 function tanggalPrakiraan(mulai, selesai) {
   const hariIni = keISO(new Date());
@@ -26,6 +29,8 @@ function tanggalPrakiraan(mulai, selesai) {
   const t = mulai < hariIni ? hariIni : mulai; // acara sedang berlangsung -> pakai hari ini
   return t <= batas ? t : null; // masih terlalu jauh
 }
+
+const RADIUS_TEMPAT_KM = 5;
 
 function Baris({ ikon, children }) {
   return (
@@ -36,16 +41,14 @@ function Baris({ ikon, children }) {
   );
 }
 
-function Panel({ judul, sumber, children }) {
-  return (
-    <View style={styles.panel}>
-      <View style={styles.judulPanel}>
-        <Teks tebal="bold" ukuran={14}>{judul}</Teks>
-        <Teks tebal="medium" ukuran={10} warna={warna.redup}>dari {sumber}</Teks>
-      </View>
-      {children}
-    </View>
-  );
+// Tanggal untuk status buka tempat: hari acara (atau hari ini kalau acara sedang berlangsung).
+// Kalau acara sudah lewat, pakai hari ini.
+function tanggalKunjungan(mulai, selesai) {
+  const hariIni = keISO(new Date());
+  if ((selesai || mulai) < hariIni) return { tanggal: hariIni, keterangan: 'hari ini' };
+  return mulai > hariIni
+    ? { tanggal: mulai, keterangan: 'di hari acara' }
+    : { tanggal: hariIni, keterangan: 'hari ini' };
 }
 
 export default function DetailAcaraScreen({ route, navigation }) {
@@ -57,6 +60,7 @@ export default function DetailAcaraScreen({ route, navigation }) {
   const [acara, setAcara] = useState(null);
   const [cuaca, setCuaca] = useState(null);
   const [faskes, setFaskes] = useState(null);
+  const [tempat, setTempat] = useState(null);
   const [error, setError] = useState(null);
 
   const [percobaan, setPercobaan] = useState(0); // naik 1 setiap tombol "Coba lagi" ditekan
@@ -73,17 +77,19 @@ export default function DetailAcaraScreen({ route, navigation }) {
         setAcara(a);
         const titik = { lat: a.location.lat, lon: a.location.lon };
         const tanggal = tanggalPrakiraan(mulaiKalender || a.start_date, selesaiKalender || a.end_date);
-        // Dua API kelompok lain dipanggil bersamaan. Kalau salah satu gagal,
+        // API layanan lain dipanggil bersamaan. Kalau salah satu gagal,
         // layar tetap tampil (allSettled tidak membatalkan yang lain).
-        const [c, f] = await Promise.allSettled([
+        const [c, f, t] = await Promise.allSettled([
           tanggal
             ? ApiService.getCuacaAcara({ ...titik, date: tanggal })
             : Promise.resolve({ gagal: true, pesan: 'Prakiraan cuaca tersedia sekitar 2 minggu sebelum acara.' }),
           ApiService.getFaskesSekitar({ ...titik, radius_m: 2000 }),
+          ApiService.getTempatSekitar({ ...titik, radius_km: RADIUS_TEMPAT_KM, limit: 3 }),
         ]);
         if (batal) return;
         setCuaca(c.status === 'fulfilled' ? c.value : { gagal: true });
         setFaskes(f.status === 'fulfilled' ? f.value : { gagal: true });
+        setTempat(t.status === 'fulfilled' ? t.value : { gagal: true });
       } catch (err) {
         if (!batal) setError(err.message);
       }
@@ -113,6 +119,7 @@ export default function DetailAcaraScreen({ route, navigation }) {
   if (!acara) return <Layar><TombolKembali label="Kalender" /><Memuat /></Layar>;
 
   const ramai = acara.expected_attendance >= 5000;
+  const kunjungan = tanggalKunjungan(mulaiKalender || acara.start_date, selesaiKalender || acara.end_date);
 
   return (
     <Layar scroll>
@@ -125,7 +132,7 @@ export default function DetailAcaraScreen({ route, navigation }) {
       </Baris>
       {acara.description ? <Teks ukuran={14} style={{ lineHeight: 22 }}>{acara.description}</Teks> : null}
 
-      <Panel judul="Prakiraan cuaca" sumber={cuaca?.sumber || 'Jelajah Rute'}>
+      <Panel judul="Prakiraan cuaca" sumber={cuaca?.sumber || 'Open-Meteo'}>
         {!cuaca ? <Memuat />
           : cuaca.gagal ? <Teks ukuran={12} warna={warna.redup}>{cuaca.pesan || 'Data cuaca belum tersedia.'}</Teks>
             : (
@@ -138,6 +145,16 @@ export default function DetailAcaraScreen({ route, navigation }) {
                 )}
               </>
             )}
+      </Panel>
+
+      <Panel judul="Tempat menarik di sekitar" sumber={tempat?.sumber || 'Jelajah Rute'}>
+        {!tempat ? <Memuat />
+          : tempat.gagal ? <Teks ukuran={12} warna={warna.redup}>Data tempat belum tersedia.</Teks>
+            : tempat.items.length === 0
+              ? <Teks ukuran={12} warna={warna.redup}>Belum ada tempat di katalog dalam radius {RADIUS_TEMPAT_KM} km.</Teks>
+              : tempat.items.map((x) => (
+                <KartuTempat key={x.id} tempat={x} tanggal={kunjungan.tanggal} keteranganHari={kunjungan.keterangan} />
+              ))}
       </Panel>
 
       <Panel judul="Faskes terdekat" sumber={faskes?.sumber || 'SIGAP'}>
@@ -180,8 +197,6 @@ export default function DetailAcaraScreen({ route, navigation }) {
 
 const styles = StyleSheet.create({
   baris: { flexDirection: 'row', alignItems: 'center', gap: 8 },
-  panel: { backgroundColor: warna.abuMenu, borderRadius: 14, padding: 14, gap: 8 },
-  judulPanel: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
   faskes: { flexDirection: 'row', alignItems: 'center', gap: 10 },
   kurator: { gap: 8, marginTop: 8 },
   duaTombol: { flexDirection: 'row', gap: 10 },

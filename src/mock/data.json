@@ -1,5 +1,5 @@
 {
- "_catatan": "Data contoh untuk mode USE_MOCK. Kisah dan acara disalin dari seed backend Kisah & Kalender Budaya. Tanggal acara dihitung dari hari ini (offset_days).",
+ "_catatan": "Data contoh untuk mode USE_MOCK. Kisah dan acara disalin dari seed backend Kisah & Kalender Budaya. Tanggal acara dihitung dari hari ini (offset_days). Tempat disalin dari seed Katalog Tempat Jelajah Rute (bentuk respons GET /api/places).",
  "stories": [
   {
    "id": "sty_seed01",
@@ -1265,6 +1265,359 @@
    "jarak_m": 300,
    "buka_24_jam": false,
    "jam_buka": "08.00-22.00"
+  }
+ ],
+ "tempat": [
+  {
+   "id": "tangkuban-parahu",
+   "name": "Gunung Tangkuban Parahu",
+   "lat": -6.7737501,
+   "lon": 107.6322007,
+   "region_code": "32.13.29",
+   "category": "gunung",
+   "opening_hours": {
+    "mon": [
+     "08:00",
+     "17:00"
+    ],
+    "tue": [
+     "08:00",
+     "17:00"
+    ],
+    "wed": [
+     "08:00",
+     "17:00"
+    ],
+    "thu": [
+     "08:00",
+     "17:00"
+    ],
+    "fri": [
+     "08:00",
+     "17:00"
+    ],
+    "sat": [
+     "08:00",
+     "17:00"
+    ],
+    "sun": [
+     "08:00",
+     "17:00"
+    ]
+   },
+   "outdoor": true,
+   "photo": {
+    "url": "https://upload.wikimedia.org/wikipedia/commons/thumb/d/d0/Pesona_Kawah_Gunung_Tangkuban_Parahu.jpg/1280px-Pesona_Kawah_Gunung_Tangkuban_Parahu.jpg",
+    "credit": "Galeri ega / Wikimedia Commons",
+    "license": "CC BY-SA 4.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Pesona_Kawah_Gunung_Tangkuban_Parahu.jpg"
+   }
+  },
+  {
+   "id": "curug-dago",
+   "name": "Curug Dago",
+   "lat": -6.8655593,
+   "lon": 107.6156121,
+   "region_code": "32.73.02",
+   "category": "air-terjun",
+   "opening_hours": {
+    "mon": [
+     "08:00",
+     "17:00"
+    ],
+    "tue": [
+     "08:00",
+     "17:00"
+    ],
+    "wed": [
+     "08:00",
+     "17:00"
+    ],
+    "thu": [
+     "08:00",
+     "17:00"
+    ],
+    "fri": [
+     "08:00",
+     "17:00"
+    ],
+    "sat": [
+     "08:00",
+     "17:00"
+    ],
+    "sun": [
+     "08:00",
+     "17:00"
+    ]
+   },
+   "outdoor": true,
+   "photo": {
+    "url": "https://upload.wikimedia.org/wikipedia/commons/thumb/c/c9/Curug_Dago_3.jpg/1280px-Curug_Dago_3.jpg",
+    "credit": "Pijri Paijar / Wikimedia Commons",
+    "license": "CC BY-SA 4.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Curug_Dago_3.jpg"
+   }
+  },
+  {
+   "id": "museum-geologi",
+   "name": "Museum Geologi",
+   "lat": -6.9007162,
+   "lon": 107.6214553,
+   "region_code": "32.73.18",
+   "category": "museum",
+   "opening_hours": {
+    "mon": [
+     "09:00",
+     "15:00"
+    ],
+    "tue": [
+     "09:00",
+     "15:00"
+    ],
+    "wed": [
+     "09:00",
+     "15:00"
+    ],
+    "thu": [
+     "09:00",
+     "15:00"
+    ],
+    "fri": null,
+    "sat": [
+     "09:00",
+     "14:00"
+    ],
+    "sun": [
+     "09:00",
+     "14:00"
+    ]
+   },
+   "outdoor": false,
+   "photo": {
+    "url": "https://upload.wikimedia.org/wikipedia/commons/thumb/b/b3/Bandung%2C_Museum_Geologi.jpg/1280px-Bandung%2C_Museum_Geologi.jpg",
+    "credit": "KemejaAmir8876 / Wikimedia Commons",
+    "license": "CC BY-SA 4.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Bandung,_Museum_Geologi.jpg"
+   }
+  },
+  {
+   "id": "gedung-sate",
+   "name": "Gedung Sate",
+   "lat": -6.902477,
+   "lon": 107.618782,
+   "region_code": "32.73.09",
+   "category": "sejarah",
+   "opening_hours": {
+    "mon": [
+     "09:30",
+     "16:00"
+    ],
+    "tue": [
+     "09:30",
+     "16:00"
+    ],
+    "wed": [
+     "09:30",
+     "16:00"
+    ],
+    "thu": [
+     "09:30",
+     "16:00"
+    ],
+    "fri": [
+     "09:30",
+     "16:00"
+    ],
+    "sat": [
+     "09:30",
+     "16:00"
+    ],
+    "sun": null
+   },
+   "outdoor": false,
+   "photo": {
+    "url": "https://upload.wikimedia.org/wikipedia/commons/thumb/0/01/Gedung_Sate_Bandung.jpg/1280px-Gedung_Sate_Bandung.jpg",
+    "credit": "Gunawan Kartapranata / Wikimedia Commons",
+    "license": "CC BY-SA 3.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Gedung_Sate_Bandung.jpg"
+   }
+  },
+  {
+   "id": "museum-sri-baduga",
+   "name": "Museum Sri Baduga",
+   "lat": -6.9375,
+   "lon": 107.6034,
+   "region_code": "32.73.10",
+   "category": "museum",
+   "opening_hours": {
+    "mon": null,
+    "tue": [
+     "08:00",
+     "15:00"
+    ],
+    "wed": [
+     "08:00",
+     "15:00"
+    ],
+    "thu": [
+     "08:00",
+     "15:00"
+    ],
+    "fri": [
+     "08:00",
+     "15:00"
+    ],
+    "sat": [
+     "08:00",
+     "14:00"
+    ],
+    "sun": [
+     "08:00",
+     "14:00"
+    ]
+   },
+   "outdoor": false,
+   "photo": {
+    "url": "https://upload.wikimedia.org/wikipedia/commons/thumb/d/d2/Sri_Baduga_Museum.JPG/1280px-Sri_Baduga_Museum.JPG",
+    "credit": "Rochelimit / Wikimedia Commons",
+    "license": "CC BY-SA 4.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Sri_Baduga_Museum.JPG"
+   }
+  },
+  {
+   "id": "saung-angklung-udjo",
+   "name": "Saung Angklung Udjo",
+   "lat": -6.8977,
+   "lon": 107.6545,
+   "region_code": "32.73.14",
+   "category": "budaya",
+   "opening_hours": {
+    "mon": [
+     "09:00",
+     "18:00"
+    ],
+    "tue": [
+     "09:00",
+     "18:00"
+    ],
+    "wed": [
+     "09:00",
+     "18:00"
+    ],
+    "thu": [
+     "09:00",
+     "18:00"
+    ],
+    "fri": [
+     "09:00",
+     "18:00"
+    ],
+    "sat": [
+     "09:00",
+     "18:00"
+    ],
+    "sun": [
+     "09:00",
+     "18:00"
+    ]
+   },
+   "outdoor": false,
+   "photo": {
+    "url": "https://upload.wikimedia.org/wikipedia/commons/thumb/9/94/Pertunjukan_Angklung_di_Saung_Angklung_Udjo.jpg/1280px-Pertunjukan_Angklung_di_Saung_Angklung_Udjo.jpg",
+    "credit": "Irhanz / Wikimedia Commons",
+    "license": "CC BY-SA 4.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Pertunjukan_Angklung_di_Saung_Angklung_Udjo.jpg"
+   }
+  },
+  {
+   "id": "tahura-djuanda",
+   "name": "Taman Hutan Raya Ir. H. Djuanda",
+   "lat": -6.8564,
+   "lon": 107.631,
+   "region_code": "32.04.06",
+   "category": "hutan",
+   "opening_hours": {
+    "mon": [
+     "07:00",
+     "17:00"
+    ],
+    "tue": [
+     "07:00",
+     "17:00"
+    ],
+    "wed": [
+     "07:00",
+     "17:00"
+    ],
+    "thu": [
+     "07:00",
+     "17:00"
+    ],
+    "fri": [
+     "07:00",
+     "17:00"
+    ],
+    "sat": [
+     "07:00",
+     "17:00"
+    ],
+    "sun": [
+     "07:00",
+     "17:00"
+    ]
+   },
+   "outdoor": true,
+   "photo": {
+    "url": "https://upload.wikimedia.org/wikipedia/commons/thumb/f/fe/RUSA_di_TAHURA_JUANDA_BANDUNG.jpg/1280px-RUSA_di_TAHURA_JUANDA_BANDUNG.jpg",
+    "credit": "Nuryahya64 / Wikimedia Commons",
+    "license": "CC BY-SA 4.0",
+    "source": "https://commons.wikimedia.org/wiki/File:RUSA_di_TAHURA_JUANDA_BANDUNG.jpg"
+   }
+  },
+  {
+   "id": "kawah-putih",
+   "name": "Kawah Putih",
+   "lat": -7.1662,
+   "lon": 107.4021,
+   "region_code": "32.04.40",
+   "category": "kawah",
+   "opening_hours": {
+    "mon": [
+     "07:00",
+     "17:00"
+    ],
+    "tue": [
+     "07:00",
+     "17:00"
+    ],
+    "wed": [
+     "07:00",
+     "17:00"
+    ],
+    "thu": [
+     "07:00",
+     "17:00"
+    ],
+    "fri": [
+     "07:00",
+     "17:00"
+    ],
+    "sat": [
+     "07:00",
+     "17:00"
+    ],
+    "sun": [
+     "07:00",
+     "17:00"
+    ]
+   },
+   "outdoor": true,
+   "photo": {
+    "url": "https://upload.wikimedia.org/wikipedia/commons/thumb/f/f1/Kawah_Putih_in_Bandung.jpg/1280px-Kawah_Putih_in_Bandung.jpg",
+    "credit": "Gilangsmntr / Wikimedia Commons",
+    "license": "CC BY-SA 4.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Kawah_Putih_in_Bandung.jpg"
+   }
   }
  ],
  "cuaca": {

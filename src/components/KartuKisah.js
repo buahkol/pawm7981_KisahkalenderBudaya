@@ -1,4 +1,5 @@
-// Kartu satu kisah: thumbnail, label jenis, judul, ringkasan, jumlah baca & simpan
+// Kartu satu kisah: thumbnail, label jenis, judul, ringkasan, jumlah baca & simpan.
+// bisaDikunjungi: ada tempat dari Katalog Tempat Jelajah Rute di dekat lokasi kisah
 import { Pressable, View, StyleSheet } from 'react-native';
 import { Feather } from '@expo/vector-icons';
 import Teks from './Teks';
@@ -6,7 +7,7 @@ import Gambar from './Gambar';
 import LabelJenis from './LabelJenis';
 import { warna } from '../theme';
 
-export default function KartuKisah({ kisah, onPress }) {
+export default function KartuKisah({ kisah, bisaDikunjungi = false, onPress }) {
   return (
     <Pressable onPress={onPress} style={({ pressed }) => [styles.kartu, pressed && { opacity: 0.8 }]}>
       <Gambar />
@@ -20,6 +21,13 @@ export default function KartuKisah({ kisah, onPress }) {
           <View style={{ width: 8 }} />
           <Feather name="bookmark" size={13} color={warna.redup} />
           <Teks tebal="medium" ukuran={11} warna={warna.redup}>{kisah.save_count ?? 0}</Teks>
+          {bisaDikunjungi && (
+            <>
+              <View style={{ width: 8 }} />
+              <Feather name="map-pin" size={13} color={warna.hijau} />
+              <Teks tebal="medium" ukuran={11} warna={warna.hijau}>Ada wisata terdekat</Teks>
+            </>
+          )}
         </View>
       </View>
     </Pressable>
