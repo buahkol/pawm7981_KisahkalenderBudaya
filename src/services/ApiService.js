@@ -354,7 +354,7 @@ const ApiService = {
     return kkb(`/api/events/${id}`, { auth: true });
   },
 
-  // ---------- Kelola acara (khusus kurator) ----------
+  // ---------- Kelola acara (kurator; updateEvent juga untuk penyelenggara atas acaranya sendiri) ----------
   // data: { region_code, name, description, start_date, end_date, lat, lon,
   //         location_text, setting, expected_attendance, recurrence, source_url }
   async createEvent(data) {
@@ -370,7 +370,9 @@ const ApiService = {
   async updateEvent(id, data) {
     if (USE_MOCK) {
       await jeda(500);
-      mockState.acaraDiubah[id] = acaraDariForm(data);
+      // Perubahan dari penyelenggara (bukan kurator) dicek ulang kurator
+      const tinjauUlang = mockState.user?.role !== 'curator' ? { status: 'in_review', review_note: null } : {};
+      mockState.acaraDiubah[id] = { ...(mockState.acaraDiubah[id] || {}), ...acaraDariForm(data), ...tinjauUlang };
       return eventsMock().find((x) => x.id === id);
     }
     return kkb(`/api/events/${id}`, { method: 'PATCH', body: data, auth: true });

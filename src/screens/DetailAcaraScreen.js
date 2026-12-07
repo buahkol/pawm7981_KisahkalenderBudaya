@@ -2,6 +2,7 @@
 //   - Jelajah Rute: prakiraan cuaca di lokasi & tanggal acara
 //   - SIGAP: fasilitas kesehatan terdekat dari lokasi acara
 // Kurator juga bisa mengubah, menghapus, atau menjadikan acara Sorotan dari layar ini.
+// Penyelenggara bisa mengubah acaranya sendiri; kalau sudah terbit, acara dicek ulang kurator.
 import { useCallback, useState } from 'react';
 import { View, StyleSheet } from 'react-native';
 import { Feather } from '@expo/vector-icons';
@@ -95,6 +96,16 @@ export default function DetailAcaraScreen({ route, navigation }) {
 
   const cobaLagi = () => { setError(null); setPercobaan((n) => n + 1); };
 
+  // Penyelenggara (bukan kurator) mengubah acaranya sendiri
+  function ubahSebagaiPenyelenggara() {
+    if (acara.status === 'published') {
+      konfirmasi('Ubah acara?', 'Acara akan disembunyikan dari Kalender sampai kurator menyetujui perubahannya.',
+        'Lanjut', () => navigation.navigate('FormAcara', { acara }));
+    } else {
+      navigation.navigate('FormAcara', { acara });
+    }
+  }
+
   function hapus() {
     const pesan = acara?.recurrence === 'annual'
       ? 'Acara tahunan ini akan hilang dari semua tahun di Kalender.'
@@ -132,6 +143,7 @@ export default function DetailAcaraScreen({ route, navigation }) {
   if (!acara) return <Layar><TombolKembali label="Kembali" /><Memuat /></Layar>;
 
   const ramai = acara.expected_attendance >= 5000;
+  const milikSaya = !kurator && !!user && acara.created_by === user.id;
 
   return (
     <Layar scroll>
@@ -190,6 +202,13 @@ export default function DetailAcaraScreen({ route, navigation }) {
       {tautanAman(acara.source_url) ? (
         <Tombol label="Sumber informasi" ikon="external-link" sekunder onPress={() => bukaTautan(acara.source_url)} />
       ) : null}
+
+      {milikSaya && (
+        <View style={styles.kurator}>
+          <Teks tebal="bold" ukuran={13} warna={warna.redup}>ACARA SAYA</Teks>
+          <Tombol label="Ubah acara" ikon="edit-2" sekunder onPress={ubahSebagaiPenyelenggara} />
+        </View>
+      )}
 
       {kurator && (
         <View style={styles.kurator}>
