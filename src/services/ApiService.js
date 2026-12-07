@@ -9,7 +9,7 @@
 //      termasuk fitur kurator: antrean kurasi dan kelola acara
 //   3. API Jelajah Rute  (Katalog Tempat: tempat di sekitar acara/kisah)
 //      dan Open-Meteo    (prakiraan cuaca di lokasi acara)
-//   4. API SIGAP         (fasilitas kesehatan terdekat dari acara)
+//   4. API SIGAP         (faskes terdekat dari acara + rute aman ke faskes)
 //   5. Data mock untuk mode USE_MOCK
 // ============================================================
 import {
@@ -17,7 +17,7 @@ import {
 } from '../config';
 import mock from '../mock/data.json';
 import { dariISO, keISO, tambahHari } from '../utils/tanggal';
-import { tempatTerdekat, tempatUntukKisah } from '../utils/lokasi';
+import { jarakKm, tempatTerdekat, tempatUntukKisah } from '../utils/lokasi';
 
 // Token disimpan di sini oleh AuthContext setelah login,
 // supaya setiap request ke backend otomatis membawa header Authorization.
@@ -492,18 +492,57 @@ const ApiService = {
   },
 
   // ============================================================
-  // 4. SIGAP: fasilitas kesehatan di sekitar lokasi acara
-  //    GET {SIGAP_BASE_URL}/api/faskes?lat&lon&radius_m
+  // 4a. SIGAP Direktori Faskes: faskes terdekat dari lokasi acara
+  //     GET {SIGAP_BASE_URL}/faskes
+  //     SIGAP tidak punya filter lokasi, jadi jarak dihitung di sini.
+  //     Faskes ditampilkan berapa pun jaraknya (datanya masih sedikit).
   // ============================================================
-  async getFaskesSekitar({ lat, lon, radius_m = 2000 }) {
+  async getFaskesSekitar({ lat, lon, limit = 3 }) {
+    let mentah;
     if (USE_MOCK || !SIGAP_BASE_URL) {
       await jeda(300);
-      return { items: mock.faskes, sumber: 'contoh' };
+      mentah = mock.faskes;
+    } else {
+      const data = await request(SIGAP_BASE_URL, '/faskes');
+      mentah = (data && data.data) || [];
     }
-    const data = await request(SIGAP_BASE_URL, '/api/faskes', { params: { lat, lon, radius_m } });
-    return { items: keFaskes(data), sumber: 'SIGAP' };
+    const items = mentah
+      .map(keFaskes)
+      .filter((f) => f.lat != null && f.lon != null)
+      .map((f) => ({ ...f, jarak_km: jarakKm(lat, lon, f.lat, f.lon) }))
+      .sort((a, b) => a.jarak_km - b.jarak_km)
+      .slice(0, limit);
+    return { items, sumber: sumberSigap() };
+  },
+
+  // ============================================================
+  // 4b. SIGAP Rute Aman (core domain SIGAP): rute dari lokasi acara ke faskes
+  //     POST {SIGAP_BASE_URL}/rute-aman/hitung  body { faskesId, userLat, userLng }
+  //     Hasil: rute tercepat vs teraman dengan skor aman 0-100.
+  // ============================================================
+  async getRuteAman({ faskesId, lat, lon }) {
+    if (USE_MOCK || !SIGAP_BASE_URL) {
+      await jeda(400);
+      // Contoh rute yang sama untuk semua faskes, tujuannya disesuaikan dengan faskes yang dipilih
+      const f = mock.faskes.find((x) => x.id === faskesId) || {};
+      return {
+        ...keRuteAman(mock.rute_aman),
+        tujuan: { id: faskesId, nama: f.nama || '', telepon: f.telepon || '' },
+        sumber: 'contoh',
+      };
+    }
+    const data = await request(SIGAP_BASE_URL, '/rute-aman/hitung', {
+      method: 'POST',
+      body: { faskesId, userLat: lat, userLng: lon },
+    });
+    const hasil = keRuteAman(data && data.data);
+    // SIGAP diam-diam memakai faskes pertama kalau id tidak dikenal; jangan tampilkan rute ke faskes yang salah
+    if (hasil.tujuan.id !== faskesId) throw new ApiError('Faskes tidak dikenal SIGAP', 404);
+    return { ...hasil, sumber: 'SIGAP' };
   },
 };
+
+const sumberSigap = () => (USE_MOCK || !SIGAP_BASE_URL ? 'contoh' : 'SIGAP');
 
 // ------------------------------------------------------------
 // Katalog Tempat Jelajah Rute. Datanya jarang berubah, jadi hasilnya
@@ -595,16 +634,51 @@ function keTempat(p) {
   };
 }
 
-function keFaskes(d) {
-  const list = Array.isArray(d) ? d : (d && (d.items || d.data)) || [];
-  return list.map((f, i) => ({
-    id: f.id || String(i),
-    nama: f.nama || f.name || 'Faskes',
-    jenis: f.jenis || f.type || '',
-    jarak_m: f.jarak_m ?? f.distance_m ?? null,
-    buka_24_jam: Boolean(f.buka_24_jam ?? f.open_24h),
-    jam_buka: f.jam_buka || f.opening_hours || '',
-  }));
+// Contoh satu faskes dari SIGAP:
+// { id: 'faskes_3', nama, jenis: 'Rumah Sakit', alamat, lat, lng, telepon, jamBuka: '24 Jam (IGD Siaga)' }
+function keFaskes(f) {
+  const jam = f.jamBuka || '';
+  return {
+    id: f.id,
+    nama: f.nama || 'Faskes',
+    jenis: f.jenis || '',
+    alamat: f.alamat || '',
+    telepon: f.telepon || '',
+    lat: f.lat,
+    lon: f.lng, // SIGAP memakai lng
+    jam_buka: jam,
+    buka_24_jam: /24\s*jam/i.test(jam),
+  };
+}
+
+// Contoh respons Rute Aman SIGAP (data):
+// { tujuanFaskes: { id, nama, telepon }, opsiRute: { tercepat: {...}, teraman: {...} },
+//   isSemuaOpsiBerisiko, rekomendasiTindakan }
+// Tiap opsi: { label, skorAman, jarakKm, estimasiMenit, bahayaDiJalur: [{ jenis, lokasi }], adaPeringatan, catatan }
+function keOpsiRute(o) {
+  if (!o) return null;
+  return {
+    label: o.label || '',
+    skor: o.skorAman ?? null,
+    jarak_km: o.jarakKm ?? null,
+    menit: o.estimasiMenit ?? null,
+    peringatan: Boolean(o.adaPeringatan),
+    catatan: o.catatan || '',
+    bahaya: (o.bahayaDiJalur || []).map((b) => ({ jenis: b.jenis, lokasi: b.lokasi })),
+  };
+}
+
+function keRuteAman(d) {
+  const x = d || {};
+  const tujuan = x.tujuanFaskes || {};
+  const opsi = x.opsiRute || {};
+  return {
+    tujuan: { id: tujuan.id, nama: tujuan.nama || '', telepon: tujuan.telepon || '' },
+    tercepat: keOpsiRute(opsi.tercepat),
+    teraman: keOpsiRute(opsi.teraman),
+    semua_berisiko: Boolean(x.isSemuaOpsiBerisiko),
+    rekomendasi: x.rekomendasiTindakan || '',
+  };
 }
 
 export default ApiService;

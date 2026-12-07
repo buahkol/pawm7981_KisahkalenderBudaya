@@ -11,7 +11,7 @@ Aplikasi React Native (Expo) untuk Tugas Besar II3140 PAWM. Aplikasi ini memakai
 | Beranda | Tab | Kisah populer, pencarian, filter jenis, penanda **"Ada wisata terdekat"** (Jelajah Rute) |
 | Detail Kisah | Stack di tab Beranda | Isi kisah, sumber, simpan atau hapus simpanan, **"Lokasi kisah ini"** dan **"Wisata lain di sekitar"** (Jelajah Rute) |
 | Kalender | Tab | Acara budaya per minggu, pilih hari |
-| Detail Acara | Stack di tab Kalender | Info acara + **cuaca dari Open-Meteo** + **tempat menarik di sekitar dari Jelajah Rute** + **faskes terdekat dari SIGAP** |
+| Detail Acara | Stack di tab Kalender | Info acara + **cuaca dari Open-Meteo** + **tempat menarik di sekitar dari Jelajah Rute** + **faskes terdekat dan rute aman ke faskes dari SIGAP** |
 | Kirim Kisah | Tab | Form dengan validasi (judul, jenis, kecamatan, isi 150 sampai 3000 karakter, sumber) |
 | Profil | Tab | Data akun, statistik, keluar |
 | Kisah Tersimpan | Stack di tab Profil | Daftar kisah yang disimpan |
@@ -41,7 +41,7 @@ export const USE_MOCK = false;                      // true = pakai data contoh
 export const KKB_BASE_URL = 'https://ciciclaypot.stei.fun';
 export const JELAJAH_RUTE_BASE_URL = 'https://bertigasamatitut.stei.fun/api'; // kosong = data contoh
 export const OPEN_METEO_BASE_URL = 'https://api.open-meteo.com/v1';           // publik, tanpa API key
-export const SIGAP_BASE_URL = '';                   // kosong = data contoh
+export const SIGAP_BASE_URL = 'https://coffee.stei.fun/api';                 // kosong = data contoh
 ```
 
 Harga, rekening, dan kontak untuk Sorotan (listing acara berbayar) ada di `SOROTAN` pada file yang sama.
@@ -63,9 +63,10 @@ Kalau backend sudah online, ubah `USE_MOCK` menjadi `false` dan isi URL-nya.
 | Kisah & Kalender Budaya | `GET /api/event-queue`, `POST /api/event-queue/{id}/decision`, `POST /api/events/{id}/feature` | Antrean Acara, Detail Acara (kurator) |
 | Jelajah Rute | `GET /api/places?limit=100` | Beranda, Detail Kisah, Detail Acara (tempat wisata terdekat) |
 | Open-Meteo | `GET /v1/forecast?latitude&longitude&daily&start_date&end_date` | Detail Acara (cuaca) |
-| SIGAP | `GET /api/faskes?lat&lon&radius_m` | Detail Acara (faskes terdekat) |
+| SIGAP | `GET /api/faskes` | Detail Acara (3 faskes terdekat, berapa pun jaraknya) |
+| SIGAP | `POST /api/rute-aman/hitung` | Detail Acara (rute aman dari lokasi acara ke faskes) |
 
-Respons layanan lain diterjemahkan oleh fungsi `keTempat()`, `keCuaca()`, dan `keFaskes()` di `ApiService.js`. Kalau bentuk JSON mereka berubah, cukup ubah fungsi-fungsi itu.
+Respons layanan lain diterjemahkan oleh fungsi `keTempat()`, `keCuaca()`, `keFaskes()`, dan `keRuteAman()` di `ApiService.js`. Kalau bentuk JSON mereka berubah, cukup ubah fungsi-fungsi itu.
 
 ## Lingkup bisnis dan integrasi
 
@@ -85,13 +86,13 @@ Respons layanan lain diterjemahkan oleh fungsi `keTempat()`, `keCuaca()`, dan `k
 |---|---|---|---|
 | Jelajah Rute | Katalog Tempat (`/api/places`) | Menampilkan tempat wisata di sekitar kisah dan acara | Mereka upstream (pemilik data tempat), kami downstream |
 | Open-Meteo | Prakiraan cuaca harian | Cuaca di lokasi dan tanggal acara | Penyedia data cuaca (generic subdomain) |
-| SIGAP | Fasilitas kesehatan | Faskes terdekat dari acara | Mereka upstream, kami downstream |
+| SIGAP | Direktori Faskes (supporting) dan Rute Aman (**core** SIGAP) | Faskes terdekat dari acara dan rute teraman ke sana (skor aman 0–100, menghindari laporan banjir/longsor) | Mereka upstream, kami downstream |
 
 Sebaliknya, layanan lain juga memakai data kami, misalnya Jelajah Rute membaca ringkasan kisah dan acara budaya untuk melengkapi itinerary mereka.
 
 ### Aturan integrasi yang kami pegang
 
-1. **Ambil data dari pemiliknya.** Cuaca diambil langsung dari Open-Meteo, bukan lewat `/weather` Jelajah Rute, karena Jelajah Rute hanya meneruskan data Open-Meteo. Data tempat diambil dari Jelajah Rute karena merekalah pemilik Katalog Tempat.
+1. **Ambil data dari pemiliknya.** Cuaca diambil langsung dari Open-Meteo, bukan lewat `/weather` Jelajah Rute, karena Jelajah Rute hanya meneruskan data Open-Meteo. Data tempat diambil dari Jelajah Rute karena merekalah pemilik Katalog Tempat. Begitu juga `/kondisi-jalan/cuaca` SIGAP tidak dipakai karena hanya meneruskan Open-Meteo.
 2. **Data layanan lain hanya pelengkap tampilan.** Data tempat dari Jelajah Rute tidak disimpan di backend kami dan tidak mengubah aturan domain kami. Urutan Kisah Populer tetap ditentukan skor populer kami. Kisah yang tidak punya wisata terdekat tetap tampil seperti biasa.
 3. **Ada lapisan penerjemah (anti-corruption layer).** Layar tidak tahu bentuk JSON layanan lain. `ApiService.js` mengubahnya ke bentuk yang kami pakai, jadi perubahan di pihak mereka cukup ditangani di satu tempat.
 4. **Layanan lain mati, aplikasi tetap jalan.** Kalau Jelajah Rute, Open-Meteo, atau SIGAP gagal, bagian terkait disembunyikan atau diberi keterangan, sedangkan kisah dan acara tetap tampil.
@@ -107,6 +108,12 @@ Aturan tempat untuk kisah ada di satu fungsi, `tempatUntukKisah()` di `src/utils
 - Pencocokan nama tidak membedakan huruf besar-kecil dan tanda baca, dan keterangan dalam kurung diabaikan. Kalau kisah menyebut tempat dengan nama lain (misalnya hanya "Tahura"), tempat itu tidak dikenali sebagai lokasi kisah. Menyebut nama juga belum tentu berarti kisahnya terjadi di sana.
 - **"Tempat menarik di sekitar"** (Detail Acara): maksimal 3 tempat terdekat dalam radius 5 km, dengan status buka di hari acara (atau hari ini kalau acara sedang berlangsung atau sudah lewat).
 - Menekan kartu tempat membuka lokasinya di Google Maps. Kredit foto ditampilkan sesuai lisensi Wikimedia Commons.
+
+### Faskes dan rute aman (SIGAP)
+
+- **"Faskes terdekat"** (Detail Acara): 3 faskes dari Direktori Faskes SIGAP yang paling dekat dengan lokasi acara, **berapa pun jaraknya**, karena data SIGAP masih sedikit (saat ini 6 faskes di sekitar Dago–Pasteur). SIGAP tidak punya filter lokasi, jadi jarak garis lurus dihitung di aplikasi. Setiap faskes punya tombol **Telepon** dan **Rute aman**.
+- **"Rute aman"**: aplikasi mengirim lokasi acara dan id faskes ke Rute Aman SIGAP, lalu menampilkan rute teraman (disarankan) dan rute tercepat, masing-masing dengan skor aman 0–100, jarak, perkiraan waktu, dan titik bahaya (banjir, longsor, jalan rusak) yang dilewati. Kalau semua rute berisiko, rekomendasi SIGAP ditampilkan dengan warna merah. Perhitungan rute sepenuhnya milik SIGAP; tombol "Petunjuk arah di Google Maps" hanya untuk navigasi dan rutenya bisa berbeda dari rute SIGAP.
+- Kami memakai endpoint publik `/api/faskes`, bukan `/api/public/faskes` yang membutuhkan X-API-Key, karena kunci yang disimpan di aplikasi mobile tidak bisa dirahasiakan dan isinya sama.
 
 ## Struktur folder
 

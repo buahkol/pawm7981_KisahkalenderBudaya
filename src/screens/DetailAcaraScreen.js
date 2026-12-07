@@ -1,7 +1,7 @@
 // Detail acara + data dari layanan lain:
 //   - Open-Meteo: prakiraan cuaca di lokasi & tanggal acara
 //   - Jelajah Rute: tempat menarik di sekitar lokasi acara (Katalog Tempat)
-//   - SIGAP: fasilitas kesehatan terdekat dari lokasi acara
+//   - SIGAP: faskes terdekat dari lokasi acara (Direktori Faskes) dan rute aman ke faskes (Rute Aman)
 // Kurator juga bisa mengubah, menghapus, atau menjadikan acara Sorotan dari layar ini.
 import { useCallback, useState } from 'react';
 import { View, Linking, StyleSheet } from 'react-native';
@@ -13,6 +13,7 @@ import Tombol from '../components/Tombol';
 import TombolKembali from '../components/TombolKembali';
 import Panel from '../components/Panel';
 import KartuTempat from '../components/KartuTempat';
+import KartuFaskes from '../components/KartuFaskes';
 import { Memuat, PesanError } from '../components/Status';
 import ApiService from '../services/ApiService';
 import { useAuth } from '../context/AuthContext';
@@ -84,7 +85,7 @@ export default function DetailAcaraScreen({ route, navigation }) {
           tanggal
             ? ApiService.getCuacaAcara({ ...titik, date: tanggal })
             : Promise.resolve({ gagal: true, pesan: 'Prakiraan cuaca tersedia sekitar 2 minggu sebelum acara.' }),
-          ApiService.getFaskesSekitar({ ...titik, radius_m: 2000 }),
+          ApiService.getFaskesSekitar({ ...titik, limit: 3 }), // terdekat berapa pun jaraknya
           ApiService.getTempatSekitar({ ...titik, radius_km: RADIUS_TEMPAT_KM, limit: 3 }),
         ]);
         if (batal) return;
@@ -190,16 +191,8 @@ export default function DetailAcaraScreen({ route, navigation }) {
         {ramai && <Teks tebal="semibold" ukuran={12} warna={warna.cokelat}>Acara ramai. Kenali faskes terdekat sebelum berangkat.</Teks>}
         {!faskes ? <Memuat />
           : faskes.gagal || faskes.items.length === 0 ? <Teks ukuran={12} warna={warna.redup}>Data faskes belum tersedia.</Teks>
-            : faskes.items.slice(0, 3).map((f) => (
-              <View key={f.id} style={styles.faskes}>
-                <Feather name="plus-square" size={18} color={warna.cokelat} />
-                <View style={{ flex: 1 }}>
-                  <Teks tebal="semibold" ukuran={13}>{f.nama}</Teks>
-                  <Teks ukuran={11} warna={warna.redup}>
-                    {f.jarak_m != null ? `${(f.jarak_m / 1000).toFixed(1)} km · ` : ''}{f.buka_24_jam ? 'Buka 24 jam' : f.jam_buka}
-                  </Teks>
-                </View>
-              </View>
+            : faskes.items.map((f) => (
+              <KartuFaskes key={f.id} faskes={f} titik={acara.location} />
             ))}
       </Panel>
 
@@ -230,7 +223,6 @@ export default function DetailAcaraScreen({ route, navigation }) {
 
 const styles = StyleSheet.create({
   baris: { flexDirection: 'row', alignItems: 'center', gap: 8 },
-  faskes: { flexDirection: 'row', alignItems: 'center', gap: 10 },
   kurator: { gap: 8, marginTop: 8 },
   sorotan: {
     flexDirection: 'row', alignItems: 'center', gap: 4, alignSelf: 'flex-start',
