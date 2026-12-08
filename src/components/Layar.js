@@ -1,6 +1,7 @@
 // Pembungkus setiap layar: latar putih + jarak aman dari notch/status bar.
 // scroll=true kalau isinya panjang.
 import { ScrollView, View, StyleSheet } from 'react-native';
+import { halaman } from '../theme';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 export default function Layar({ children, scroll = false, style }) {
@@ -26,5 +27,5 @@ export default function Layar({ children, scroll = false, style }) {
 
 const styles = StyleSheet.create({
   latar: { flex: 1, backgroundColor: 'transparent' },
-  isi: { paddingHorizontal: 16, paddingBottom: 110, gap: 12, width: '100%', maxWidth: 600, alignSelf: 'center' },
+  isi: { paddingHorizontal: halaman.pinggir, paddingBottom: 110, gap: 12, width: '100%', maxWidth: halaman.lebarMaks, alignSelf: 'center' },
 });

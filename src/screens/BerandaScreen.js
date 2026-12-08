@@ -1,16 +1,17 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { View, FlatList, ScrollView, RefreshControl, Pressable, StyleSheet } from 'react-native';
+import { View, FlatList, RefreshControl, Pressable, StyleSheet } from 'react-native';
 import { Feather } from '@expo/vector-icons';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Teks from '../components/Teks';
 import Input from '../components/Input';
 import Chip from '../components/Chip';
+import BarisGulir from '../components/BarisGulir';
 import KartuKisah from '../components/KartuKisah';
 import KartuSorotan from '../components/KartuSorotan';
 import { Memuat, PesanError, Kosong } from '../components/Status';
 import ApiService from '../services/ApiService';
 import { useAuth } from '../context/AuthContext';
-import { warna, m3, JENIS_KISAH } from '../theme';
+import { warna, m3, halaman, JENIS_KISAH } from '../theme';
 import { tempatUntukKisah } from '../utils/lokasi';
 
 const FILTER = [{ value: '', label: 'Semua' }, ...JENIS_KISAH];
@@ -99,9 +100,9 @@ export default function BerandaScreen({ navigation }) {
               <Teks gaya="labelLarge" warna={m3.warna.primary}>Pasang acaramu</Teks>
             </Pressable>
           </View>
-          <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 10 }}>
+          <BarisGulir gap={10}>
             {sorotan.map((a) => <KartuSorotan key={a.id} acara={a} onPress={() => bukaAcara(a.id)} />)}
-          </ScrollView>
+          </BarisGulir>
         </View>
       )}
       {sorotan.length === 0 && (
@@ -113,11 +114,11 @@ export default function BerandaScreen({ navigation }) {
           <Feather name="chevron-right" size={16} color={warna.cokelat} />
         </Pressable>
       )}
-      <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 8 }}>
+      <BarisGulir gap={8}>
         {FILTER.map((f) => (
           <Chip key={f.value} label={f.label} aktif={jenis === f.value} onPress={() => ubahJenis(f.value)} />
         ))}
-      </ScrollView>
+      </BarisGulir>
       <Teks gaya="titleMedium" style={{ marginTop: 4 }}>Kisah Populer</Teks>
     </View>
   );
@@ -125,7 +126,7 @@ export default function BerandaScreen({ navigation }) {
   return (
     <FlatList
       style={styles.latar}
-      contentContainerStyle={{ paddingHorizontal: 16, paddingTop: insets.top + 8, paddingBottom: 110, width: '100%', maxWidth: 600, alignSelf: 'center' }}
+      contentContainerStyle={{ paddingHorizontal: halaman.pinggir, paddingTop: insets.top + 8, paddingBottom: 110, width: '100%', maxWidth: halaman.lebarMaks, alignSelf: 'center' }}
       data={memuat || error ? [] : kisah}
       keyExtractor={(item) => item.id}
       ListHeaderComponent={header}

@@ -88,3 +88,6 @@ export const JENIS_KISAH = [
   { value: 'tradisi', label: 'Tradisi' },
   { value: 'kuliner', label: 'Kuliner' },
 ];
+
+// Tata letak halaman: konten dibatasi lebarnya di layar lebar, dengan jarak ke tepi
+export const halaman = { lebarMaks: 600, pinggir: 16 };
