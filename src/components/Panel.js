@@ -1,14 +1,16 @@
-// Kotak abu berjudul untuk data dari layanan lain, dengan nama sumbernya di kanan
+// Kartu terisi (surface container) berjudul untuk data dari layanan lain, dengan nama sumbernya di kanan
 import { View, StyleSheet } from 'react-native';
 import Teks from './Teks';
-import { warna } from '../theme';
+import { m3 } from '../theme';
+
+const c = m3.warna;
 
 export default function Panel({ judul, sumber, children }) {
   return (
     <View style={styles.panel}>
       <View style={styles.judul}>
-        <Teks tebal="bold" ukuran={14}>{judul}</Teks>
-        {sumber ? <Teks tebal="medium" ukuran={10} warna={warna.redup}>dari {sumber}</Teks> : null}
+        <Teks gaya="titleSmall">{judul}</Teks>
+        {sumber ? <Teks gaya="labelSmall" warna={c.onSurfaceVariant}>dari {sumber}</Teks> : null}
       </View>
       {children}
     </View>
@@ -16,6 +18,7 @@ export default function Panel({ judul, sumber, children }) {
 }
 
 const styles = StyleSheet.create({
-  panel: { backgroundColor: warna.abuMenu, borderRadius: 14, padding: 14, gap: 8 },
+  panel: { backgroundColor: c.surfaceContainerLow, borderRadius: m3.bentuk.lg, padding: 16, gap: 10,
+    borderWidth: 1, borderColor: c.outlineVariant },
   judul: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
 });

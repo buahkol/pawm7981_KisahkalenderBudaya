@@ -5,15 +5,15 @@ import { Feather } from '@expo/vector-icons';
 import Teks from './Teks';
 import Gambar from './Gambar';
 import LabelJenis from './LabelJenis';
-import { warna } from '../theme';
+import { warna, m3 } from '../theme';
 
 export default function KartuKisah({ kisah, bisaDikunjungi = false, onPress }) {
   return (
-    <Pressable onPress={onPress} style={({ pressed }) => [styles.kartu, pressed && { opacity: 0.8 }]}>
+    <Pressable onPress={onPress} style={({ pressed }) => [styles.kartu, pressed && { backgroundColor: m3.warna.surfaceContainerHigh }]}>
       <Gambar />
       <View style={styles.isi}>
         <LabelJenis jenis={kisah.type} />
-        <Teks tebal="bold" ukuran={14} numberOfLines={2}>{kisah.title}</Teks>
+        <Teks gaya="titleSmall" numberOfLines={2}>{kisah.title}</Teks>
         <Teks ukuran={12} warna={warna.redup} numberOfLines={2}>{kisah.summary}</Teks>
         <View style={styles.meta}>
           <Feather name="eye" size={13} color={warna.redup} />
@@ -36,8 +36,8 @@ export default function KartuKisah({ kisah, bisaDikunjungi = false, onPress }) {
 
 const styles = StyleSheet.create({
   kartu: {
-    flexDirection: 'row', alignItems: 'center', gap: 12, padding: 10, borderRadius: 14,
-    backgroundColor: warna.krem,
+    flexDirection: 'row', alignItems: 'center', gap: 14, padding: 12, borderRadius: m3.bentuk.lg,
+    backgroundColor: m3.warna.surfaceContainerLow, borderWidth: 1, borderColor: m3.warna.outlineVariant,
   },
   isi: { flex: 1, gap: 4 },
   meta: { flexDirection: 'row', alignItems: 'center', gap: 4 },

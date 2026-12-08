@@ -10,7 +10,7 @@ import KartuSorotan from '../components/KartuSorotan';
 import { Memuat, PesanError, Kosong } from '../components/Status';
 import ApiService from '../services/ApiService';
 import { useAuth } from '../context/AuthContext';
-import { warna, JENIS_KISAH } from '../theme';
+import { warna, m3, JENIS_KISAH } from '../theme';
 import { tempatUntukKisah } from '../utils/lokasi';
 
 const FILTER = [{ value: '', label: 'Semua' }, ...JENIS_KISAH];
@@ -87,16 +87,16 @@ export default function BerandaScreen({ navigation }) {
   const header = (
     <View style={{ gap: 12, paddingBottom: 12 }}>
       <View>
-        <Teks tebal="extrabold" ukuran={22}>Halo, {user?.display_name || 'Penjelajah'}</Teks>
-        <Teks ukuran={13} warna={warna.redup}>Jelajahi kisah budaya Bandung Raya</Teks>
+        <Teks gaya="headlineMedium">Halo, {user?.display_name || 'Penjelajah'}</Teks>
+        <Teks gaya="bodyMedium" warna={m3.warna.onSurfaceVariant}>Jelajahi kisah budaya Bandung Raya</Teks>
       </View>
       <Input ikon="search" placeholder="Cari kisah, tempat, tradisi..." value={cari} onChangeText={ubahCari} />
       {sorotan.length > 0 && (
         <View style={{ gap: 8 }}>
           <View style={styles.judulBagian}>
-            <Teks tebal="bold" ukuran={15}>Sorotan Acara</Teks>
+            <Teks gaya="titleMedium">Sorotan Acara</Teks>
             <Pressable onPress={pasangSorotan} hitSlop={8}>
-              <Teks tebal="semibold" ukuran={12} warna={warna.cokelat}>Pasang acaramu</Teks>
+              <Teks gaya="labelLarge" warna={m3.warna.primary}>Pasang acaramu</Teks>
             </Pressable>
           </View>
           <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 10 }}>
@@ -105,7 +105,7 @@ export default function BerandaScreen({ navigation }) {
         </View>
       )}
       {sorotan.length === 0 && (
-        <Pressable onPress={pasangSorotan} style={({ pressed }) => [styles.ajakan, pressed && { opacity: 0.8 }]}>
+        <Pressable onPress={pasangSorotan} style={({ pressed }) => [styles.ajakan, pressed && { backgroundColor: m3.warna.primaryContainer }]}>
           <Feather name="star" size={16} color={warna.cokelat} />
           <Teks ukuran={12} style={{ flex: 1 }}>
             <Teks tebal="bold" ukuran={12}>Punya acara budaya?</Teks> Pasang Sorotan supaya tampil di sini.
@@ -118,14 +118,14 @@ export default function BerandaScreen({ navigation }) {
           <Chip key={f.value} label={f.label} aktif={jenis === f.value} onPress={() => ubahJenis(f.value)} />
         ))}
       </ScrollView>
-      <Teks tebal="bold" ukuran={15}>Kisah Populer</Teks>
+      <Teks gaya="titleMedium" style={{ marginTop: 4 }}>Kisah Populer</Teks>
     </View>
   );
 
   return (
     <FlatList
       style={styles.latar}
-      contentContainerStyle={{ paddingHorizontal: 16, paddingTop: insets.top + 8, paddingBottom: 24 }}
+      contentContainerStyle={{ paddingHorizontal: 16, paddingTop: insets.top + 8, paddingBottom: 24, width: '100%', maxWidth: 600, alignSelf: 'center' }}
       data={memuat || error ? [] : kisah}
       keyExtractor={(item) => item.id}
       ListHeaderComponent={header}
@@ -144,10 +144,10 @@ export default function BerandaScreen({ navigation }) {
 }
 
 const styles = StyleSheet.create({
-  latar: { flex: 1, backgroundColor: warna.putih },
+  latar: { flex: 1, backgroundColor: m3.warna.surface },
   judulBagian: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
   ajakan: {
-    flexDirection: 'row', alignItems: 'center', gap: 10, backgroundColor: warna.krem, borderRadius: 14,
-    paddingHorizontal: 14, paddingVertical: 12,
+    flexDirection: 'row', alignItems: 'center', gap: 10, backgroundColor: m3.warna.secondaryContainer, borderRadius: m3.bentuk.lg,
+    paddingHorizontal: 16, paddingVertical: 14,
   },
 });

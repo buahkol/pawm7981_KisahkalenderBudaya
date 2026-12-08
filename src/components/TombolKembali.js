@@ -2,14 +2,15 @@ import { Pressable } from 'react-native';
 import { Feather } from '@expo/vector-icons';
 import { useNavigation } from '@react-navigation/native';
 import Teks from './Teks';
-import { warna } from '../theme';
+import { m3 } from '../theme';
 
 export default function TombolKembali({ label = 'Kembali' }) {
   const navigation = useNavigation();
   return (
-    <Pressable onPress={() => navigation.goBack()} hitSlop={10} style={{ flexDirection: 'row', alignItems: 'center', gap: 2, alignSelf: 'flex-start' }}>
-      <Feather name="chevron-left" size={18} color={warna.cokelat} />
-      <Teks tebal="semibold" ukuran={14} warna={warna.cokelat}>{label}</Teks>
+    <Pressable onPress={() => navigation.goBack()} accessibilityRole="button" accessibilityLabel={label}
+      style={({ pressed }) => ({ flexDirection: 'row', alignItems: 'center', gap: 4, alignSelf: 'flex-start', minHeight: 40, paddingRight: 12, paddingLeft: 4, borderRadius: m3.bentuk.penuh, backgroundColor: pressed ? m3.warna.surfaceContainerHigh : 'transparent' })}>
+      <Feather name="arrow-left" size={20} color={m3.warna.onSurface} />
+      <Teks gaya="labelLarge" warna={m3.warna.onSurface}>{label}</Teks>
     </Pressable>
   );
 }

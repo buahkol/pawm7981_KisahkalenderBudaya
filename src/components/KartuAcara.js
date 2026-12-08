@@ -3,7 +3,7 @@
 import { Pressable, View, StyleSheet } from 'react-native';
 import { Feather } from '@expo/vector-icons';
 import Teks from './Teks';
-import { warna } from '../theme';
+import { warna, m3 } from '../theme';
 import { dariISO, BULAN_PENDEK } from '../utils/tanggal';
 
 export default function KartuAcara({ acara, onPress }) {
@@ -13,7 +13,7 @@ export default function KartuAcara({ acara, onPress }) {
   const panjang = (selesai - mulai) / 86400000 >= 28;
   const d = panjang ? selesai : mulai;
   return (
-    <Pressable onPress={onPress} style={({ pressed }) => [styles.kartu, pressed && { opacity: 0.8 }]}>
+    <Pressable onPress={onPress} style={({ pressed }) => [styles.kartu, pressed && { backgroundColor: m3.warna.surfaceContainerHigh }]}>
       <View style={styles.tanggal}>
         {panjang && <Teks tebal="semibold" ukuran={9} warna={warna.krem}>s.d.</Teks>}
         <Teks tebal="bold" ukuran={20} warna={warna.putih}>{String(d.getDate()).padStart(2, '0')}</Teks>
@@ -22,8 +22,8 @@ export default function KartuAcara({ acara, onPress }) {
       <View style={styles.info}>
         {acara.featured && (
           <View style={styles.sorotan}>
-            <Feather name="star" size={10} color={warna.putih} />
-            <Teks tebal="bold" ukuran={10} warna={warna.putih}>SOROTAN · BERBAYAR</Teks>
+            <Feather name="star" size={10} color={m3.warna.onTertiaryContainer} />
+            <Teks tebal="bold" ukuran={10} warna={m3.warna.onTertiaryContainer}>SOROTAN · BERBAYAR</Teks>
           </View>
         )}
         <Teks tebal="bold" ukuran={15} numberOfLines={2}>{acara.name}</Teks>
@@ -40,13 +40,14 @@ export default function KartuAcara({ acara, onPress }) {
 }
 
 const styles = StyleSheet.create({
-  kartu: { flexDirection: 'row', gap: 12, padding: 12, borderRadius: 14, backgroundColor: warna.krem },
+  kartu: { flexDirection: 'row', gap: 14, padding: 12, borderRadius: m3.bentuk.lg,
+    backgroundColor: m3.warna.surfaceContainerLow, borderWidth: 1, borderColor: m3.warna.outlineVariant },
   sorotan: {
     flexDirection: 'row', alignItems: 'center', gap: 4, alignSelf: 'flex-start',
-    backgroundColor: warna.tan, borderRadius: 6, paddingHorizontal: 6, paddingVertical: 2,
+    backgroundColor: m3.warna.tertiaryContainer, borderRadius: m3.bentuk.sm, paddingHorizontal: 8, paddingVertical: 2,
   },
   tanggal: {
-    width: 56, height: 60, borderRadius: 10, backgroundColor: warna.cokelat,
+    width: 56, height: 64, borderRadius: m3.bentuk.md, backgroundColor: m3.warna.primary,
     alignItems: 'center', justifyContent: 'center',
   },
   info: { flex: 1, gap: 4 },

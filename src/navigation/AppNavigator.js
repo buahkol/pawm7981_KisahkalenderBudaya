@@ -16,7 +16,7 @@ import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
 import { Feather } from '@expo/vector-icons';
 import { useAuth } from '../context/AuthContext';
-import { warna, font } from '../theme';
+import { font, m3 } from '../theme';
 
 import LoginScreen from '../screens/LoginScreen';
 import RegisterScreen from '../screens/RegisterScreen';
@@ -86,11 +86,17 @@ function MainTabs() {
     <Tab.Navigator
       screenOptions={({ route }) => ({
         headerShown: false,
-        tabBarActiveTintColor: warna.cokelat,
-        tabBarInactiveTintColor: warna.redup,
-        tabBarLabelStyle: { fontFamily: font.semibold, fontSize: 11 },
-        tabBarStyle: { borderTopColor: '#EDE5DA', height: 64, paddingTop: 6 },
-        tabBarIcon: ({ color }) => <Feather name={IKON_TAB[route.name]} size={22} color={color} />,
+        tabBarActiveTintColor: m3.warna.onSurface,
+        tabBarInactiveTintColor: m3.warna.onSurfaceVariant,
+        tabBarLabelStyle: { fontFamily: font.semibold, fontSize: 12 },
+        tabBarStyle: { backgroundColor: m3.warna.surfaceContainer, borderTopWidth: 0, height: 76, paddingTop: 8, paddingBottom: 10 },
+        tabBarIcon: ({ focused }) => (
+          <View style={{ width: 64, height: 32, borderRadius: 16, alignItems: 'center', justifyContent: 'center',
+            backgroundColor: focused ? m3.warna.secondaryContainer : 'transparent' }}>
+            <Feather name={IKON_TAB[route.name]} size={22}
+              color={focused ? m3.warna.onSecondaryContainer : m3.warna.onSurfaceVariant} />
+          </View>
+        ),
       })}
     >
       <Tab.Screen name="BerandaTab" component={BerandaStack} options={{ title: 'Beranda' }} />
@@ -106,8 +112,8 @@ export default function AppNavigator() {
 
   if (memuat) {
     return (
-      <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center', backgroundColor: warna.putih }}>
-        <ActivityIndicator size="large" color={warna.cokelat} />
+      <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center', backgroundColor: m3.warna.surface }}>
+        <ActivityIndicator size="large" color={m3.warna.primary} />
       </View>
     );
   }

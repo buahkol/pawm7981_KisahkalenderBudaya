@@ -1,11 +1,13 @@
 import { View } from 'react-native';
 import Teks from './Teks';
-import { warna } from '../theme';
+import { m3 } from '../theme';
+
+const c = m3.warna;
 
 export default function LabelJenis({ jenis }) {
   return (
-    <View style={{ alignSelf: 'flex-start', backgroundColor: warna.tan, borderRadius: 6, paddingHorizontal: 8, paddingVertical: 3 }}>
-      <Teks tebal="bold" ukuran={10} warna={warna.putih}>{(jenis || '').toUpperCase()}</Teks>
+    <View style={{ alignSelf: 'flex-start', backgroundColor: c.primaryContainer, borderRadius: m3.bentuk.sm, paddingHorizontal: 8, paddingVertical: 2 }}>
+      <Teks gaya="labelSmall" warna={c.onPrimaryContainer} style={{ letterSpacing: 0.5 }}>{(jenis || '').toUpperCase()}</Teks>
     </View>
   );
 }

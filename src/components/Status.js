@@ -3,12 +3,12 @@ import { View, ActivityIndicator } from 'react-native';
 import { Feather } from '@expo/vector-icons';
 import Teks from './Teks';
 import Tombol from './Tombol';
-import { warna } from '../theme';
+import { warna, m3 } from '../theme';
 
 export function Memuat() {
   return (
     <View style={{ paddingVertical: 40, alignItems: 'center' }}>
-      <ActivityIndicator size="large" color={warna.cokelat} />
+      <ActivityIndicator size="large" color={m3.warna.primary} />
     </View>
   );
 }
