@@ -3,12 +3,12 @@
 //
 // Belum login  -> Stack: Login, Register
 // Sudah login  -> Tab bawah (4 tab), dan beberapa tab punya Stack sendiri:
-//   BerandaTab  : Beranda -> DetailKisah
+//   BerandaTab  : Beranda -> DetailKisah, AcaraSaya -> DetailAcara, FormAcara, PesanSorotan (dari Sorotan)
 //   KalenderTab : Kalender -> DetailAcara -> PesanSorotan, FormAcara (kurator: tambah, lainnya: ajukan)
 //   KirimTab    : KirimKisah
 //   ProfilTab   : Profil -> Tersimpan, KirimanSaya -> RevisiKiriman, AcaraSaya -> DetailAcara, FormAcara,
 //                 PesanSorotan, AntreanKurasi -> TinjauKiriman, AntreanAcara, AntreanSorotan (kurator)
-// Beranda membuka acara Sorotan lewat KalenderTab > DetailAcara.
+// Beranda membuka acara Sorotan dan "Pasang acaramu" di stack-nya sendiri, supaya Kembali ke Beranda.
 // ============================================================
 import { View, ActivityIndicator } from 'react-native';
 import { NavigationContainer } from '@react-navigation/native';
@@ -45,6 +45,11 @@ function BerandaStack() {
     <Stack.Navigator screenOptions={tanpaHeader}>
       <Stack.Screen name="Beranda" component={BerandaScreen} />
       <Stack.Screen name="DetailKisah" component={DetailKisahScreen} />
+      {/* Sorotan membuka layar ini dari Beranda, jadi Kembali kembali ke Beranda */}
+      <Stack.Screen name="AcaraSaya" component={AcaraSayaScreen} />
+      <Stack.Screen name="DetailAcara" component={DetailAcaraScreen} />
+      <Stack.Screen name="FormAcara" component={FormAcaraScreen} />
+      <Stack.Screen name="PesanSorotan" component={PesanSorotanScreen} />
     </Stack.Navigator>
   );
 }
