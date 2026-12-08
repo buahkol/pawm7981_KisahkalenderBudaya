@@ -313,8 +313,8 @@ const styles = StyleSheet.create({
   judulBaris: { flexDirection: 'row', alignItems: 'center', gap: 8 },
   salin: { flexDirection: 'row', alignItems: 'center', gap: 10 },
   tombolSalin: {
-    flexDirection: 'row', alignItems: 'center', gap: 4, borderWidth: 1, borderColor: warna.cokelat,
-    borderRadius: m3.bentuk.lg, paddingHorizontal: 10, paddingVertical: 5,
+    flexDirection: 'row', alignItems: 'center', gap: 4, backgroundColor: m3.warna.primaryContainer,
+    borderRadius: m3.bentuk.penuh, paddingHorizontal: 12, paddingVertical: 6,
   },
   riwayat: { flexDirection: 'row', alignItems: 'center', gap: 10, backgroundColor: warna.abuMenu, borderRadius: m3.bentuk.md, padding: 12 },
 });

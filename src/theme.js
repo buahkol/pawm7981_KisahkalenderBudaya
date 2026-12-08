@@ -89,5 +89,8 @@ export const JENIS_KISAH = [
   { value: 'kuliner', label: 'Kuliner' },
 ];
 
+// Isi kapsul (chip, hari di kalender, tombol kecil): selalu berisi warna, pilihan ditandai outline
+export const isiKapsul = 'rgba(255,252,246,0.9)';
+
 // Tata letak halaman: konten dibatasi lebarnya di layar lebar, dengan jarak ke tepi
 export const halaman = { lebarMaks: 600, pinggir: 16 };

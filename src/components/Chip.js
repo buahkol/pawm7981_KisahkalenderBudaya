@@ -2,7 +2,7 @@
 // Garis tepi 2dp selalu ada (transparan saat tidak dipilih) supaya ukuran chip tidak bergeser.
 import { Pressable } from 'react-native';
 import Teks from './Teks';
-import { m3 } from '../theme';
+import { m3, isiKapsul } from '../theme';
 
 const c = m3.warna;
 
@@ -15,7 +15,7 @@ export default function Chip({ label, aktif, onPress }) {
       style={({ pressed }) => ({
         justifyContent: 'center', height: 36, paddingHorizontal: 14,
         borderRadius: m3.bentuk.sm + 4,
-        backgroundColor: pressed ? c.surfaceContainerHigh : 'rgba(255,252,246,0.9)',
+        backgroundColor: pressed ? c.surfaceContainerHigh : isiKapsul,
         borderWidth: 2, borderColor: aktif ? c.primary : 'transparent',
       })}
     >

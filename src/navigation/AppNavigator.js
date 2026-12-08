@@ -93,9 +93,11 @@ const IKON_TAB = { BerandaTab: 'home', KalenderTab: 'calendar', KirimTab: 'edit-
 function MainTabs() {
   return (
     <Tab.Navigator
-      screenOptions={({ route }) => ({
+      screenOptions={({ route, navigation }) => ({
         headerShown: false,
-        sceneStyle: { backgroundColor: 'transparent' },
+        // Scene tab yang tidak aktif tetap dirender di belakang. Karena latar layar transparan (latar ada di
+        // LatarKaca), scene itu harus disembunyikan, kalau tidak isinya menumpuk di layar aktif.
+        sceneStyle: { backgroundColor: 'transparent', opacity: navigation.isFocused() ? 1 : 0 },
         tabBarActiveTintColor: m3.warna.onSurface,
         tabBarInactiveTintColor: m3.warna.onSurfaceVariant,
         tabBarLabelStyle: { fontFamily: font.semibold, fontSize: 12 },

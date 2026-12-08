@@ -8,7 +8,7 @@ import KartuAcara from '../components/KartuAcara';
 import { Memuat, PesanError, Kosong } from '../components/Status';
 import ApiService from '../services/ApiService';
 import { useAuth } from '../context/AuthContext';
-import { warna, m3 } from '../theme';
+import { warna, m3, isiKapsul } from '../theme';
 import { awalMinggu, tambahHari, keISO, BULAN, HARI_PENDEK } from '../utils/tanggal';
 
 export default function KalenderScreen({ navigation }) {
@@ -88,10 +88,10 @@ export default function KalenderScreen({ navigation }) {
           const adaAcara = acara.some((a) => a.start_date <= iso && a.end_date >= iso);
           return (
             <Pressable key={iso} onPress={() => setDipilih(aktif ? null : iso)}
-              style={[styles.hari, aktif && { backgroundColor: m3.warna.primary }, iso === hariIni && !aktif && styles.hariIni]}>
-              <Teks tebal="medium" ukuran={10} warna={aktif ? warna.putih : warna.redup}>{HARI_PENDEK[d.getDay()]}</Teks>
-              <Teks gaya="titleMedium" warna={aktif ? warna.putih : warna.gelap}>{d.getDate()}</Teks>
-              <View style={[styles.titik, { backgroundColor: adaAcara ? (aktif ? warna.putih : warna.tan) : 'transparent' }]} />
+              style={[styles.hari, iso === hariIni && styles.hariIni, aktif && styles.hariAktif]}>
+              <Teks tebal="medium" ukuran={10} warna={aktif ? m3.warna.primary : warna.redup}>{HARI_PENDEK[d.getDay()]}</Teks>
+              <Teks gaya="titleMedium" warna={aktif ? m3.warna.primary : warna.gelap}>{d.getDate()}</Teks>
+              <View style={[styles.titik, { backgroundColor: adaAcara ? warna.tan : 'transparent' }]} />
             </Pressable>
           );
         })}
@@ -122,9 +122,12 @@ const styles = StyleSheet.create({
   bulan: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
   minggu: { flexDirection: 'row', justifyContent: 'space-between' },
   hari: {
-    width: 44, paddingVertical: 8, borderRadius: m3.bentuk.penuh, alignItems: 'center', gap: 2, backgroundColor: m3.warna.surfaceContainerLow,
+    width: 44, paddingVertical: 8, borderRadius: m3.bentuk.penuh, alignItems: 'center', gap: 2, backgroundColor: isiKapsul,
+    borderWidth: 2, borderColor: 'transparent',
   },
-  hariIni: { borderWidth: 1.5, borderColor: m3.warna.primary },
+  // Hari ini: isi warna lembut. Hari yang dipilih: outline warna utama.
+  hariIni: { backgroundColor: m3.warna.primaryContainer },
+  hariAktif: { borderColor: m3.warna.primary },
   titik: { width: 5, height: 5, borderRadius: 3 },
   judulBagian: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
 });

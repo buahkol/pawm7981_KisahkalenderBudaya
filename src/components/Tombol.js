@@ -1,4 +1,4 @@
-// Tombol M3: terisi (utama), tonal, atau outlined (sekunder). Tinggi 48dp, bentuk pil.
+// Tombol M3: terisi (utama), tonal, atau sekunder (berisi putih krem, tanpa garis tepi). Tinggi 48dp, bentuk pil.
 // Keadaan tekan memakai state layer 10%, bukan perubahan opasitas.
 import { Pressable, ActivityIndicator, StyleSheet } from 'react-native';
 import { Feather } from '@expo/vector-icons';
@@ -9,7 +9,7 @@ const c = m3.warna;
 const VARIAN = {
   terisi: { bg: c.primary, fg: c.onPrimary, layer: c.onPrimary },
   tonal: { bg: c.secondaryContainer, fg: c.onSecondaryContainer, layer: c.onSecondaryContainer },
-  outlined: { bg: 'transparent', fg: c.primary, layer: c.primary, garis: c.outline },
+  outlined: { bg: '#FFFCF6', fg: c.primary, layer: c.primary },
 };
 
 export default function Tombol({ label, onPress, ikon, sekunder = false, tonal = false, loading = false, disabled = false }) {
