@@ -383,7 +383,7 @@ const ApiService = {
 
   // ---------- Kelola acara (kurator; updateEvent juga untuk penyelenggara atas acaranya sendiri) ----------
   // data: { region_code, name, description, start_date, end_date, lat, lon,
-  //         location_text, setting, expected_attendance, recurrence, source_url }
+  //         location_text, setting, expected_attendance, recurrence, source_url, image_url }
   async createEvent(data) {
     if (USE_MOCK) {
       await jeda(500);
