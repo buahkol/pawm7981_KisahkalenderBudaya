@@ -3,6 +3,7 @@
 import { Pressable, View, StyleSheet } from 'react-native';
 import { Feather } from '@expo/vector-icons';
 import Teks from './Teks';
+import FotoAcara, { urlFotoAman } from './FotoAcara';
 import { warna } from '../theme';
 import { dariISO, BULAN_PENDEK, formatRentang } from '../utils/tanggal';
 
@@ -11,6 +12,9 @@ export default function KartuSorotan({ acara, onPress, lebar = 260 }) {
   return (
     <Pressable onPress={onPress} disabled={!onPress}
       style={({ pressed }) => [styles.kartu, { width: lebar }, pressed && { opacity: 0.85 }]}>
+      {/* Foto acara (opsional) sebagai latar, digelapkan supaya teks putih tetap terbaca */}
+      <FotoAcara url={acara.image_url} style={StyleSheet.absoluteFill} label={`Foto ${acara.name}`} />
+      {urlFotoAman(acara.image_url) && <View pointerEvents="none" style={styles.gelap} />}
       <View style={styles.atas}>
         <View style={styles.label}>
           <Feather name="star" size={10} color={warna.cokelat} />
@@ -39,7 +43,8 @@ export default function KartuSorotan({ acara, onPress, lebar = 260 }) {
 }
 
 const styles = StyleSheet.create({
-  kartu: { backgroundColor: warna.cokelat, borderRadius: 16, padding: 14, gap: 10 },
+  kartu: { backgroundColor: warna.cokelat, borderRadius: 16, padding: 14, gap: 10, overflow: 'hidden' },
+  gelap: { ...StyleSheet.absoluteFillObject, backgroundColor: 'rgba(20,12,6,0.55)' },
   atas: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'flex-start' },
   label: {
     flexDirection: 'row', alignItems: 'center', gap: 4,

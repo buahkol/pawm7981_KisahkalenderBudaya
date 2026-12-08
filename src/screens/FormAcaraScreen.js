@@ -13,6 +13,7 @@ import Teks from '../components/Teks';
 import Input from '../components/Input';
 import Chip from '../components/Chip';
 import Tombol from '../components/Tombol';
+import FotoAcara from '../components/FotoAcara';
 import TombolKembali from '../components/TombolKembali';
 import ApiService from '../services/ApiService';
 import { useAuth } from '../context/AuthContext';
@@ -41,7 +42,7 @@ function formDariAcara(a) {
   if (!a) {
     return {
       name: '', description: '', region: null, start_date: '', end_date: '', location_text: '',
-      koordinat: '', setting: 'outdoor', expected_attendance: '', recurrence: 'once', source_url: '',
+      koordinat: '', setting: 'outdoor', expected_attendance: '', recurrence: 'once', source_url: '', image_url: '',
     };
   }
   return {
@@ -56,6 +57,7 @@ function formDariAcara(a) {
     expected_attendance: a.expected_attendance != null ? String(a.expected_attendance) : '',
     recurrence: a.recurrence || 'once',
     source_url: a.source_url || '',
+    image_url: a.image_url || '',
   };
 }
 
@@ -105,6 +107,7 @@ export default function FormAcaraScreen({ route, navigation }) {
       e.expected_attendance = 'Isi dengan angka saja';
     }
     if (form.source_url && !/^https?:\/\//.test(form.source_url.trim())) e.source_url = 'Link harus diawali http:// atau https://';
+    if (form.image_url.trim() && !/^https:\/\/\S+$/i.test(form.image_url.trim())) e.image_url = 'Link foto harus diawali https://';
     setError(e);
     return Object.keys(e).length === 0;
   }
@@ -127,6 +130,7 @@ export default function FormAcaraScreen({ route, navigation }) {
         expected_attendance: Number(form.expected_attendance || 0),
         recurrence: form.recurrence,
         source_url: form.source_url.trim() || null,
+        image_url: form.image_url.trim() || null,
       };
       if (modeUbah) {
         await ApiService.updateEvent(acaraLama.id, data);
@@ -229,6 +233,12 @@ export default function FormAcaraScreen({ route, navigation }) {
 
       <Input label="Link sumber (opsional)" ikon="link" placeholder="https://..." value={form.source_url}
         onChangeText={(v) => ubah('source_url', v)} error={error.source_url} autoCapitalize="none" keyboardType="url" />
+      <Input label="Link foto acara (opsional)" ikon="image" placeholder="https://..." value={form.image_url}
+        onChangeText={(v) => ubah('image_url', v)} error={error.image_url} autoCapitalize="none" keyboardType="url" maxLength={500} />
+      <Teks ukuran={12} warna={warna.redup}>
+        Dipakai sebagai latar kartu Sorotan dan sampul acara. Pakai foto milikmu sendiri atau yang boleh dipakai ulang.
+      </Teks>
+      <FotoAcara url={form.image_url} style={{ width: '100%', aspectRatio: 16 / 9, borderRadius: 16 }} label="Pratinjau foto acara" />
 
       {error.umum ? <Teks tebal="medium" ukuran={12} warna={warna.merah}>{error.umum}</Teks> : null}
       <Tombol label={ubahPerluTinjauan ? 'Kirim Perubahan ke Kurator' : modeUbah ? 'Simpan Perubahan' : modeAjukan ? 'Ajukan ke Kurator' : 'Tambah Acara'}

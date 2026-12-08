@@ -13,6 +13,7 @@ import Teks from '../components/Teks';
 import Tombol from '../components/Tombol';
 import TombolKembali from '../components/TombolKembali';
 import Panel from '../components/Panel';
+import FotoAcara from '../components/FotoAcara';
 import KartuTempat from '../components/KartuTempat';
 import KartuFaskes from '../components/KartuFaskes';
 import { Memuat, PesanError } from '../components/Status';
@@ -156,6 +157,7 @@ export default function DetailAcaraScreen({ route, navigation }) {
   return (
     <Layar scroll>
       <TombolKembali label="Kembali" />
+      <FotoAcara url={acara.image_url} style={styles.foto} label={`Foto ${acara.name}`} />
       {acara.featured && (
         <View style={styles.sorotan}>
           <Feather name="star" size={12} color={warna.putih} />
@@ -246,6 +248,7 @@ export default function DetailAcaraScreen({ route, navigation }) {
 }
 
 const styles = StyleSheet.create({
+  foto: { width: '100%', aspectRatio: 16 / 9, borderRadius: 16, backgroundColor: warna.abuMenu },
   baris: { flexDirection: 'row', alignItems: 'center', gap: 8 },
   kurator: { gap: 8, marginTop: 8 },
   sorotan: {
