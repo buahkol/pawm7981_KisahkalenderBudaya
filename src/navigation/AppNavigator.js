@@ -100,9 +100,9 @@ function MainTabs() {
         tabBarInactiveTintColor: m3.warna.onSurfaceVariant,
         tabBarLabelStyle: { fontFamily: font.semibold, fontSize: 12 },
         tabBarBackground: () => (
-          <View style={{ flex: 1, borderRadius: 32, overflow: 'hidden', borderWidth: 1, borderColor: 'rgba(255,255,255,0.8)' }}>
-            <BlurView intensity={60} tint="light" style={{ flex: 1 }} />
-            <View style={{ ...StyleSheet.absoluteFillObject, backgroundColor: 'rgba(255,255,255,0.5)' }} />
+          <View style={{ flex: 1, borderRadius: 32, overflow: 'hidden', borderWidth: 1, borderColor: 'rgba(255,255,255,0.95)' }}>
+            <BlurView intensity={100} tint="light" style={{ flex: 1 }} />
+            <View style={{ ...StyleSheet.absoluteFillObject, backgroundColor: 'rgba(255,252,246,0.82)' }} />
           </View>
         ),
         tabBarStyle: { position: 'absolute', left: 16, right: 16, bottom: 12, height: 68, borderRadius: 32, borderTopWidth: 0, backgroundColor: 'transparent', elevation: 0, paddingTop: 6, paddingBottom: 6 },
