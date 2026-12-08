@@ -125,7 +125,7 @@ export default function BerandaScreen({ navigation }) {
   return (
     <FlatList
       style={styles.latar}
-      contentContainerStyle={{ paddingHorizontal: 16, paddingTop: insets.top + 8, paddingBottom: 24, width: '100%', maxWidth: 600, alignSelf: 'center' }}
+      contentContainerStyle={{ paddingHorizontal: 16, paddingTop: insets.top + 8, paddingBottom: 110, width: '100%', maxWidth: 600, alignSelf: 'center' }}
       data={memuat || error ? [] : kisah}
       keyExtractor={(item) => item.id}
       ListHeaderComponent={header}
@@ -144,7 +144,7 @@ export default function BerandaScreen({ navigation }) {
 }
 
 const styles = StyleSheet.create({
-  latar: { flex: 1, backgroundColor: m3.warna.surface },
+  latar: { flex: 1, backgroundColor: 'transparent' },
   judulBagian: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
   ajakan: {
     flexDirection: 'row', alignItems: 'center', gap: 10, backgroundColor: m3.warna.secondaryContainer, borderRadius: m3.bentuk.lg,

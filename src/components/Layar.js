@@ -2,7 +2,6 @@
 // scroll=true kalau isinya panjang.
 import { ScrollView, View, StyleSheet } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { m3 } from '../theme';
 
 export default function Layar({ children, scroll = false, style }) {
   const insets = useSafeAreaInsets();
@@ -26,6 +25,6 @@ export default function Layar({ children, scroll = false, style }) {
 }
 
 const styles = StyleSheet.create({
-  latar: { flex: 1, backgroundColor: m3.warna.surface },
-  isi: { paddingHorizontal: 16, paddingBottom: 24, gap: 12, width: '100%', maxWidth: 600, alignSelf: 'center' },
+  latar: { flex: 1, backgroundColor: 'transparent' },
+  isi: { paddingHorizontal: 16, paddingBottom: 110, gap: 12, width: '100%', maxWidth: 600, alignSelf: 'center' },
 });

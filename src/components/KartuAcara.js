@@ -3,6 +3,7 @@
 import { Pressable, View, StyleSheet } from 'react-native';
 import { Feather } from '@expo/vector-icons';
 import Teks from './Teks';
+import { LapisanKaca, KACA_TEPI } from './Kaca';
 import { warna, m3 } from '../theme';
 import { dariISO, BULAN_PENDEK } from '../utils/tanggal';
 
@@ -13,7 +14,8 @@ export default function KartuAcara({ acara, onPress }) {
   const panjang = (selesai - mulai) / 86400000 >= 28;
   const d = panjang ? selesai : mulai;
   return (
-    <Pressable onPress={onPress} style={({ pressed }) => [styles.kartu, pressed && { backgroundColor: m3.warna.surfaceContainerHigh }]}>
+    <Pressable onPress={onPress} style={({ pressed }) => [styles.kartu, pressed && { opacity: 0.85 }]}>
+      <LapisanKaca />
       <View style={styles.tanggal}>
         {panjang && <Teks tebal="semibold" ukuran={9} warna={warna.krem}>s.d.</Teks>}
         <Teks tebal="bold" ukuran={20} warna={warna.putih}>{String(d.getDate()).padStart(2, '0')}</Teks>
@@ -41,7 +43,7 @@ export default function KartuAcara({ acara, onPress }) {
 
 const styles = StyleSheet.create({
   kartu: { flexDirection: 'row', gap: 14, padding: 12, borderRadius: m3.bentuk.lg,
-    backgroundColor: m3.warna.surfaceContainerLow, borderWidth: 1, borderColor: m3.warna.outlineVariant },
+    overflow: 'hidden', borderWidth: 1, borderColor: KACA_TEPI },
   sorotan: {
     flexDirection: 'row', alignItems: 'center', gap: 4, alignSelf: 'flex-start',
     backgroundColor: m3.warna.tertiaryContainer, borderRadius: m3.bentuk.sm, paddingHorizontal: 8, paddingVertical: 2,

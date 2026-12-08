@@ -3,13 +3,15 @@
 import { Pressable, View, StyleSheet } from 'react-native';
 import { Feather } from '@expo/vector-icons';
 import Teks from './Teks';
+import { LapisanKaca, KACA_TEPI } from './Kaca';
 import Gambar from './Gambar';
 import LabelJenis from './LabelJenis';
 import { warna, m3 } from '../theme';
 
 export default function KartuKisah({ kisah, bisaDikunjungi = false, onPress }) {
   return (
-    <Pressable onPress={onPress} style={({ pressed }) => [styles.kartu, pressed && { backgroundColor: m3.warna.surfaceContainerHigh }]}>
+    <Pressable onPress={onPress} style={({ pressed }) => [styles.kartu, pressed && { opacity: 0.85 }]}>
+      <LapisanKaca />
       <Gambar />
       <View style={styles.isi}>
         <LabelJenis jenis={kisah.type} />
@@ -37,7 +39,7 @@ export default function KartuKisah({ kisah, bisaDikunjungi = false, onPress }) {
 const styles = StyleSheet.create({
   kartu: {
     flexDirection: 'row', alignItems: 'center', gap: 14, padding: 12, borderRadius: m3.bentuk.lg,
-    backgroundColor: m3.warna.surfaceContainerLow, borderWidth: 1, borderColor: m3.warna.outlineVariant,
+    overflow: 'hidden', borderWidth: 1, borderColor: KACA_TEPI,
   },
   isi: { flex: 1, gap: 4 },
   meta: { flexDirection: 'row', alignItems: 'center', gap: 4 },

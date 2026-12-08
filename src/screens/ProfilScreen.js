@@ -6,6 +6,7 @@ import Layar from '../components/Layar';
 import Teks from '../components/Teks';
 import Gambar from '../components/Gambar';
 import Tombol from '../components/Tombol';
+import Kaca, { LapisanKaca, KACA_TEPI } from '../components/Kaca';
 import ApiService from '../services/ApiService';
 import { useAuth } from '../context/AuthContext';
 import { warna, m3 } from '../theme';
@@ -14,7 +15,8 @@ const PERAN = { contributor: 'Kontributor', curator: 'Kurator', admin: 'Admin' }
 
 function Menu({ ikon, label, onPress, angka }) {
   return (
-    <Pressable onPress={onPress} style={({ pressed }) => [styles.menu, pressed && { backgroundColor: m3.warna.surfaceContainerHigh }]}>
+    <Pressable onPress={onPress} style={({ pressed }) => [styles.menu, pressed && { opacity: 0.85 }]}>
+      <LapisanKaca />
       <Feather name={ikon} size={18} color={warna.cokelat} />
       <Teks tebal="semibold" style={{ flex: 1 }}>{label}</Teks>
       {angka > 0 && (
@@ -76,10 +78,10 @@ export default function ProfilScreen({ navigation }) {
 
       <View style={styles.statistik}>
         {[[jumlah.disimpan, 'Disimpan'], [jumlah.dikirim, 'Dikirim'], [user?.published_count ?? 0, 'Terbit']].map(([n, l]) => (
-          <View key={l} style={styles.stat}>
+          <Kaca key={l} radius={m3.bentuk.lg} style={styles.stat}>
             <Teks tebal="extrabold" ukuran={18} warna={warna.cokelat}>{n}</Teks>
             <Teks tebal="medium" ukuran={11} warna={warna.redup}>{l}</Teks>
-          </View>
+          </Kaca>
         ))}
       </View>
 
@@ -107,13 +109,13 @@ export default function ProfilScreen({ navigation }) {
 const styles = StyleSheet.create({
   peran: { backgroundColor: m3.warna.secondaryContainer, borderRadius: m3.bentuk.sm, paddingHorizontal: 12, paddingVertical: 4 },
   statistik: { flexDirection: 'row', gap: 12, alignSelf: 'stretch' },
-  stat: { flex: 1, height: 72, borderRadius: m3.bentuk.lg, backgroundColor: m3.warna.surfaceContainerLow, borderWidth: 1, borderColor: m3.warna.outlineVariant, alignItems: 'center', justifyContent: 'center' },
+  stat: { flex: 1, height: 72, alignItems: 'center', justifyContent: 'center' },
   angka: {
     minWidth: 22, height: 22, borderRadius: 11, paddingHorizontal: 6,
     backgroundColor: m3.warna.primary, alignItems: 'center', justifyContent: 'center',
   },
   menu: {
-    flexDirection: 'row', alignItems: 'center', gap: 10, backgroundColor: m3.warna.surfaceContainerLow,
+    flexDirection: 'row', alignItems: 'center', gap: 10, overflow: 'hidden', borderWidth: 1, borderColor: KACA_TEPI,
     borderRadius: m3.bentuk.lg, paddingHorizontal: 16, minHeight: 56, paddingVertical: 12,
   },
 });

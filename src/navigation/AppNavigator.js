@@ -10,8 +10,10 @@
 //                 PesanSorotan, AntreanKurasi -> TinjauKiriman, AntreanAcara, AntreanSorotan (kurator)
 // Beranda membuka acara Sorotan dan "Pasang acaramu" di stack-nya sendiri, supaya Kembali ke Beranda.
 // ============================================================
-import { View, ActivityIndicator } from 'react-native';
-import { NavigationContainer } from '@react-navigation/native';
+import { View, ActivityIndicator, StyleSheet } from 'react-native';
+import { NavigationContainer, DefaultTheme } from '@react-navigation/native';
+import { BlurView } from 'expo-blur';
+import LatarKaca from '../components/LatarKaca';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
 import { Feather } from '@expo/vector-icons';
@@ -38,7 +40,9 @@ import AntreanSorotanScreen from '../screens/AntreanSorotanScreen';
 
 const Stack = createNativeStackNavigator();
 const Tab = createBottomTabNavigator();
-const tanpaHeader = { headerShown: false };
+const tanpaHeader = { headerShown: false, contentStyle: { backgroundColor: 'transparent' } };
+// Latar dipasang sekali di LatarKaca, jadi layar dan navigator dibuat transparan
+const temaTransparan = { ...DefaultTheme, colors: { ...DefaultTheme.colors, background: 'transparent' } };
 
 function BerandaStack() {
   return (
@@ -91,10 +95,17 @@ function MainTabs() {
     <Tab.Navigator
       screenOptions={({ route }) => ({
         headerShown: false,
+        sceneStyle: { backgroundColor: 'transparent' },
         tabBarActiveTintColor: m3.warna.onSurface,
         tabBarInactiveTintColor: m3.warna.onSurfaceVariant,
         tabBarLabelStyle: { fontFamily: font.semibold, fontSize: 12 },
-        tabBarStyle: { backgroundColor: m3.warna.surfaceContainer, borderTopWidth: 0, height: 76, paddingTop: 8, paddingBottom: 10 },
+        tabBarBackground: () => (
+          <View style={{ flex: 1, borderRadius: 32, overflow: 'hidden', borderWidth: 1, borderColor: 'rgba(255,255,255,0.8)' }}>
+            <BlurView intensity={60} tint="light" style={{ flex: 1 }} />
+            <View style={{ ...StyleSheet.absoluteFillObject, backgroundColor: 'rgba(255,255,255,0.5)' }} />
+          </View>
+        ),
+        tabBarStyle: { position: 'absolute', left: 16, right: 16, bottom: 12, height: 68, borderRadius: 32, borderTopWidth: 0, backgroundColor: 'transparent', elevation: 0, paddingTop: 6, paddingBottom: 6 },
         tabBarIcon: ({ focused }) => (
           <View style={{ width: 64, height: 32, borderRadius: 16, alignItems: 'center', justifyContent: 'center',
             backgroundColor: focused ? m3.warna.secondaryContainer : 'transparent' }}>
@@ -124,7 +135,8 @@ export default function AppNavigator() {
   }
 
   return (
-    <NavigationContainer>
+    <LatarKaca>
+    <NavigationContainer theme={temaTransparan}>
       <Stack.Navigator screenOptions={tanpaHeader}>
         {token ? (
           <Stack.Screen name="Main" component={MainTabs} />
@@ -136,5 +148,6 @@ export default function AppNavigator() {
         )}
       </Stack.Navigator>
     </NavigationContainer>
+    </LatarKaca>
   );
 }
