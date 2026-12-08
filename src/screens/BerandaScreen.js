@@ -6,6 +6,7 @@ import Teks from '../components/Teks';
 import Input from '../components/Input';
 import Chip from '../components/Chip';
 import BarisGulir from '../components/BarisGulir';
+import LatarKaca from '../components/LatarKaca';
 import KartuKisah from '../components/KartuKisah';
 import KartuSorotan from '../components/KartuSorotan';
 import { Memuat, PesanError, Kosong } from '../components/Status';
@@ -124,6 +125,7 @@ export default function BerandaScreen({ navigation }) {
   );
 
   return (
+    <LatarKaca>
     <FlatList
       style={styles.latar}
       contentContainerStyle={{ paddingHorizontal: halaman.pinggir, paddingTop: insets.top + 8, paddingBottom: 110, width: '100%', maxWidth: halaman.lebarMaks, alignSelf: 'center' }}
@@ -141,6 +143,7 @@ export default function BerandaScreen({ navigation }) {
       }
       refreshControl={<RefreshControl refreshing={false} onRefresh={segarkan} tintColor={warna.cokelat} />}
     />
+    </LatarKaca>
   );
 }
 

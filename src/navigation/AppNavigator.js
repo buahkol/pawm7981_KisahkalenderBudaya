@@ -13,7 +13,6 @@
 import { View, ActivityIndicator, StyleSheet } from 'react-native';
 import { NavigationContainer, DefaultTheme } from '@react-navigation/native';
 import { BlurView } from 'expo-blur';
-import LatarKaca from '../components/LatarKaca';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
 import { Feather } from '@expo/vector-icons';
@@ -41,7 +40,7 @@ import AntreanSorotanScreen from '../screens/AntreanSorotanScreen';
 const Stack = createNativeStackNavigator();
 const Tab = createBottomTabNavigator();
 const tanpaHeader = { headerShown: false, contentStyle: { backgroundColor: 'transparent' } };
-// Latar dipasang sekali di LatarKaca, jadi layar dan navigator dibuat transparan
+// Latar kaca dipasang per layar (Layar), jadi latar navigator dibuat transparan
 const temaTransparan = { ...DefaultTheme, colors: { ...DefaultTheme.colors, background: 'transparent' } };
 
 function BerandaStack() {
@@ -93,11 +92,9 @@ const IKON_TAB = { BerandaTab: 'home', KalenderTab: 'calendar', KirimTab: 'edit-
 function MainTabs() {
   return (
     <Tab.Navigator
-      screenOptions={({ route, navigation }) => ({
+      screenOptions={({ route }) => ({
         headerShown: false,
-        // Scene tab yang tidak aktif tetap dirender di belakang. Karena latar layar transparan (latar ada di
-        // LatarKaca), scene itu harus disembunyikan, kalau tidak isinya menumpuk di layar aktif.
-        sceneStyle: { backgroundColor: 'transparent', opacity: navigation.isFocused() ? 1 : 0 },
+        sceneStyle: { backgroundColor: 'transparent' },
         tabBarActiveTintColor: m3.warna.onSurface,
         tabBarInactiveTintColor: m3.warna.onSurfaceVariant,
         tabBarLabelStyle: { fontFamily: font.semibold, fontSize: 12 },
@@ -137,7 +134,6 @@ export default function AppNavigator() {
   }
 
   return (
-    <LatarKaca>
     <NavigationContainer theme={temaTransparan}>
       <Stack.Navigator screenOptions={tanpaHeader}>
         {token ? (
@@ -150,6 +146,5 @@ export default function AppNavigator() {
         )}
       </Stack.Navigator>
     </NavigationContainer>
-    </LatarKaca>
   );
 }
