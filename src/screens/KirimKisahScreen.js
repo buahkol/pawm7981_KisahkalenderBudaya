@@ -13,7 +13,7 @@ import Tombol from '../components/Tombol';
 import TombolKembali from '../components/TombolKembali';
 import ApiService from '../services/ApiService';
 import { beriTahu } from '../utils/konfirmasi';
-import { warna, JENIS_KISAH } from '../theme';
+import { warna, JENIS_KISAH, m3 } from '../theme';
 
 const ISI_MIN = 150;
 const ISI_MAKS = 3000;
@@ -111,7 +111,7 @@ export default function KirimKisahScreen({ navigation, route }) {
   return (
     <Layar scroll>
       {modeRevisi && <TombolKembali label="Kiriman Saya" />}
-      <Teks tebal="extrabold" ukuran={22}>{modeRevisi ? 'Revisi Kisah' : 'Kirim Kisah'}</Teks>
+      <Teks gaya="headlineSmall">{modeRevisi ? 'Revisi Kisah' : 'Kirim Kisah'}</Teks>
       <Teks ukuran={13} warna={warna.redup}>Kisahmu akan dirapikan AI lalu dicek kurator</Teks>
       {kirimanLama?.review?.reason ? (
         <View style={styles.catatan}>
@@ -185,10 +185,10 @@ export default function KirimKisahScreen({ navigation, route }) {
 const styles = StyleSheet.create({
   chips: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
   wilayahTerpilih: {
-    flexDirection: 'row', alignItems: 'center', gap: 8, backgroundColor: warna.krem,
-    borderRadius: 20, paddingHorizontal: 14, paddingVertical: 12,
+    flexDirection: 'row', alignItems: 'center', gap: 8, backgroundColor: m3.warna.secondaryContainer,
+    borderRadius: m3.bentuk.lg, paddingHorizontal: 14, paddingVertical: 12,
   },
-  saran: { backgroundColor: warna.abuMenu, borderRadius: 12, paddingHorizontal: 14, paddingVertical: 10 },
+  saran: { backgroundColor: warna.abuMenu, borderRadius: m3.bentuk.md, paddingHorizontal: 14, paddingVertical: 10 },
   saklar: { flexDirection: 'row', alignItems: 'center', gap: 12 },
-  catatan: { backgroundColor: warna.krem, borderRadius: 12, padding: 12, gap: 4 },
+  catatan: { backgroundColor: warna.krem, borderRadius: m3.bentuk.md, padding: 12, gap: 4 },
 });

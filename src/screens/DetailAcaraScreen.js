@@ -19,7 +19,7 @@ import { Memuat, PesanError } from '../components/Status';
 import ApiService from '../services/ApiService';
 import { useAuth } from '../context/AuthContext';
 import { konfirmasi, beriTahu } from '../utils/konfirmasi';
-import { warna } from '../theme';
+import { warna, m3 } from '../theme';
 import { formatPanjang, formatRentang, keISO, tambahHari } from '../utils/tanggal';
 import { bukaTautan, tautanAman } from '../utils/tautan';
 
@@ -167,7 +167,7 @@ export default function DetailAcaraScreen({ route, navigation }) {
           {acara.status === 'in_review' ? 'Menunggu tinjauan kurator, belum tampil di Kalender.' : 'Acara ditolak kurator.'}
         </Teks>
       )}
-      <Teks tebal="extrabold" ukuran={20}>{acara.name}</Teks>
+      <Teks gaya="titleLarge">{acara.name}</Teks>
       <Baris ikon="calendar">{formatRentang(mulaiKalender || acara.start_date, selesaiKalender || acara.end_date)}</Baris>
       <Baris ikon="map-pin">{acara.location_text}</Baris>
       <Baris ikon="users">
@@ -250,7 +250,7 @@ const styles = StyleSheet.create({
   kurator: { gap: 8, marginTop: 8 },
   sorotan: {
     flexDirection: 'row', alignItems: 'center', gap: 4, alignSelf: 'flex-start',
-    backgroundColor: warna.tan, borderRadius: 6, paddingHorizontal: 8, paddingVertical: 3,
+    backgroundColor: warna.tan, borderRadius: m3.bentuk.sm, paddingHorizontal: 8, paddingVertical: 3,
   },
   duaTombol: { flexDirection: 'row', gap: 10 },
 });

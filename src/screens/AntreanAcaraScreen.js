@@ -11,7 +11,7 @@ import Tombol from '../components/Tombol';
 import TombolKembali from '../components/TombolKembali';
 import { Memuat, PesanError, Kosong } from '../components/Status';
 import ApiService from '../services/ApiService';
-import { warna } from '../theme';
+import { warna, m3 } from '../theme';
 import { formatRentang } from '../utils/tanggal';
 
 function KartuTinjau({ acara, onSelesai, onBuka }) {
@@ -46,7 +46,7 @@ function KartuTinjau({ acara, onSelesai, onBuka }) {
 
   return (
     <View style={styles.kartu}>
-      <Teks tebal="bold" ukuran={15}>{acara.name}</Teks>
+      <Teks gaya="titleMedium">{acara.name}</Teks>
       <Teks ukuran={12} warna={warna.redup}>
         {formatRentang(acara.start_date, acara.end_date)} · {acara.location_text}
         {' · '}{ApiService.regionName(acara.region_code)} · {acara.setting === 'outdoor' ? 'Outdoor' : 'Indoor'}
@@ -92,7 +92,7 @@ export default function AntreanAcaraScreen({ navigation }) {
   return (
     <Layar scroll>
       <TombolKembali label="Profil" />
-      <Teks tebal="extrabold" ukuran={22}>Antrean Acara</Teks>
+      <Teks gaya="headlineSmall">Antrean Acara</Teks>
       <Teks ukuran={13} warna={warna.redup}>Acara ajuan penyelenggara yang menunggu keputusanmu</Teks>
 
       {error ? <PesanError pesan={error} onCobaLagi={cobaLagi} />
@@ -107,6 +107,6 @@ export default function AntreanAcaraScreen({ navigation }) {
 }
 
 const styles = StyleSheet.create({
-  kartu: { backgroundColor: warna.krem, borderRadius: 14, padding: 14, gap: 10 },
+  kartu: { backgroundColor: m3.warna.surfaceContainerLow, borderWidth: 1, borderColor: m3.warna.outlineVariant, borderRadius: m3.bentuk.lg, padding: 14, gap: 10 },
   duaTombol: { flexDirection: 'row', gap: 10 },
 });

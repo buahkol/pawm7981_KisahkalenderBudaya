@@ -10,7 +10,7 @@ import Tombol from '../components/Tombol';
 import TombolKembali from '../components/TombolKembali';
 import { Memuat, PesanError, Kosong } from '../components/Status';
 import ApiService from '../services/ApiService';
-import { warna } from '../theme';
+import { warna, m3 } from '../theme';
 import { formatPanjang, formatRentang } from '../utils/tanggal';
 
 const STATUS = {
@@ -37,7 +37,7 @@ export default function AcaraSayaScreen({ navigation }) {
   return (
     <Layar scroll>
       <TombolKembali label="Profil" />
-      <Teks tebal="extrabold" ukuran={22}>Acara Saya</Teks>
+      <Teks gaya="headlineSmall">Acara Saya</Teks>
       <Teks ukuran={13} warna={warna.redup}>Acara yang kamu ajukan ke Kalender Budaya</Teks>
 
       <View style={styles.info}>
@@ -92,12 +92,12 @@ export default function AcaraSayaScreen({ navigation }) {
 }
 
 const styles = StyleSheet.create({
-  info: { backgroundColor: warna.abuMenu, borderRadius: 14, padding: 14, gap: 8 },
-  kartu: { backgroundColor: warna.krem, borderRadius: 14, padding: 14, gap: 6 },
+  info: { backgroundColor: warna.abuMenu, borderRadius: m3.bentuk.lg, padding: 14, gap: 8 },
+  kartu: { backgroundColor: m3.warna.surfaceContainerLow, borderWidth: 1, borderColor: m3.warna.outlineVariant, borderRadius: m3.bentuk.lg, padding: 14, gap: 6 },
   baris: { flexDirection: 'row', alignItems: 'center', gap: 8, flexWrap: 'wrap' },
-  status: { borderRadius: 6, paddingHorizontal: 8, paddingVertical: 3 },
+  status: { borderRadius: m3.bentuk.sm, paddingHorizontal: 8, paddingVertical: 3 },
   tombolSorotan: {
     flexDirection: 'row', alignItems: 'center', gap: 4, alignSelf: 'flex-start', marginTop: 2,
-    backgroundColor: warna.cokelat, borderRadius: 14, paddingHorizontal: 12, paddingVertical: 6,
+    backgroundColor: warna.cokelat, borderRadius: m3.bentuk.lg, paddingHorizontal: 12, paddingVertical: 6,
   },
 });

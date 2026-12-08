@@ -28,7 +28,7 @@ export default function TersimpanScreen({ navigation }) {
   return (
     <Layar scroll>
       <TombolKembali label="Profil" />
-      <Teks tebal="extrabold" ukuran={22}>Kisah Tersimpan</Teks>
+      <Teks gaya="headlineSmall">Kisah Tersimpan</Teks>
       {kisah && <Teks ukuran={13} warna={warna.redup}>{kisah.length} kisah kamu simpan</Teks>}
       {error ? <PesanError pesan={error} onCobaLagi={ambil} />
         : !kisah ? <Memuat />

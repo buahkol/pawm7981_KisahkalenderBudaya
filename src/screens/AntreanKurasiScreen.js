@@ -10,7 +10,7 @@ import LabelJenis from '../components/LabelJenis';
 import TombolKembali from '../components/TombolKembali';
 import { Memuat, PesanError, Kosong } from '../components/Status';
 import ApiService from '../services/ApiService';
-import { warna } from '../theme';
+import { warna, m3 } from '../theme';
 import { formatPanjang } from '../utils/tanggal';
 
 // Status bantuan AI untuk tiap kiriman
@@ -41,7 +41,7 @@ export default function AntreanKurasiScreen({ navigation }) {
   return (
     <Layar scroll>
       <TombolKembali label="Profil" />
-      <Teks tebal="extrabold" ukuran={22}>Antrean Kurasi</Teks>
+      <Teks gaya="headlineSmall">Antrean Kurasi</Teks>
       <Teks ukuran={13} warna={warna.redup}>Kisah kiriman warga yang menunggu keputusanmu</Teks>
 
       {error ? <PesanError pesan={error} onCobaLagi={cobaLagi} />
@@ -64,7 +64,7 @@ export default function AntreanKurasiScreen({ navigation }) {
                       </View>
                     )}
                   </View>
-                  <Teks tebal="bold" ukuran={15}>{s.title}</Teks>
+                  <Teks gaya="titleMedium">{s.title}</Teks>
                   <Teks ukuran={12} warna={warna.redup}>
                     {s.author_name || 'Warga'} · {ApiService.regionName(s.region_code)}
                     {s.submitted_at ? ` · ${formatPanjang(s.submitted_at)}` : ''}
@@ -81,8 +81,8 @@ export default function AntreanKurasiScreen({ navigation }) {
 }
 
 const styles = StyleSheet.create({
-  kartu: { backgroundColor: warna.krem, borderRadius: 14, padding: 14, gap: 6 },
+  kartu: { backgroundColor: m3.warna.surfaceContainerLow, borderWidth: 1, borderColor: m3.warna.outlineVariant, borderRadius: m3.bentuk.lg, padding: 14, gap: 6 },
   baris: { flexDirection: 'row', alignItems: 'center', gap: 6, flexWrap: 'wrap' },
-  lencana: { borderWidth: 1, borderRadius: 6, paddingHorizontal: 6, paddingVertical: 2 },
+  lencana: { borderWidth: 1, borderRadius: m3.bentuk.sm, paddingHorizontal: 6, paddingVertical: 2 },
   aksi: { flexDirection: 'row', alignItems: 'center', alignSelf: 'flex-end', gap: 2 },
 });

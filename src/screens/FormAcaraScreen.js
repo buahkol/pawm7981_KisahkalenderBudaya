@@ -17,7 +17,7 @@ import TombolKembali from '../components/TombolKembali';
 import ApiService from '../services/ApiService';
 import { useAuth } from '../context/AuthContext';
 import { beriTahu } from '../utils/konfirmasi';
-import { warna } from '../theme';
+import { warna, m3 } from '../theme';
 
 const POLA_TANGGAL = /^\d{4}-\d{2}-\d{2}$/;
 
@@ -151,7 +151,7 @@ export default function FormAcaraScreen({ route, navigation }) {
   return (
     <Layar scroll>
       <TombolKembali />
-      <Teks tebal="extrabold" ukuran={22}>{modeUbah ? 'Ubah Acara' : modeAjukan ? 'Ajukan Acara' : 'Tambah Acara'}</Teks>
+      <Teks gaya="headlineSmall">{modeUbah ? 'Ubah Acara' : modeAjukan ? 'Ajukan Acara' : 'Tambah Acara'}</Teks>
       <Teks ukuran={13} warna={warna.redup}>
         {modeAjukan
           ? 'Gratis. Acara tampil di Kalender setelah disetujui kurator.'
@@ -241,8 +241,8 @@ const styles = StyleSheet.create({
   chips: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
   duaKolom: { flexDirection: 'row', gap: 10 },
   wilayahTerpilih: {
-    flexDirection: 'row', alignItems: 'center', gap: 8, backgroundColor: warna.krem,
-    borderRadius: 20, paddingHorizontal: 14, paddingVertical: 12,
+    flexDirection: 'row', alignItems: 'center', gap: 8, backgroundColor: m3.warna.secondaryContainer,
+    borderRadius: m3.bentuk.lg, paddingHorizontal: 14, paddingVertical: 12,
   },
-  saran: { backgroundColor: warna.abuMenu, borderRadius: 12, paddingHorizontal: 14, paddingVertical: 10 },
+  saran: { backgroundColor: warna.abuMenu, borderRadius: m3.bentuk.md, paddingHorizontal: 14, paddingVertical: 10 },
 });

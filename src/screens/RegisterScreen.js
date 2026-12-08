@@ -44,7 +44,7 @@ export default function RegisterScreen() {
   return (
     <Layar scroll>
       <TombolKembali label="Masuk" />
-      <Teks tebal="extrabold" ukuran={22}>Daftar Akun</Teks>
+      <Teks gaya="headlineSmall">Daftar Akun</Teks>
       <Teks ukuran={13} warna={warna.redup}>Akun baru otomatis menjadi kontributor kisah</Teks>
       <Input label="Nama tampilan" placeholder="Nama kamu" value={form.display_name} onChangeText={ubah('display_name')} error={error.display_name} />
       <Input label="Email" placeholder="nama@email.com" value={form.email} onChangeText={ubah('email')}

@@ -17,7 +17,7 @@ import { Memuat, PesanError } from '../components/Status';
 import ApiService from '../services/ApiService';
 import { useAuth } from '../context/AuthContext';
 import { konfirmasi, beriTahu } from '../utils/konfirmasi';
-import { warna } from '../theme';
+import { warna, m3 } from '../theme';
 import { STATUS_AI } from './AntreanKurasiScreen';
 import { diffKata, jumlahPerubahan } from '../utils/diffKata';
 import { bukaTautan, tautanAman } from '../utils/tautan';
@@ -159,7 +159,7 @@ export default function TinjauKirimanScreen({ route, navigation }) {
     <Layar scroll>
       <TombolKembali label="Antrean" />
       <LabelJenis jenis={kiriman.type} />
-      <Teks tebal="extrabold" ukuran={20}>{kiriman.title}</Teks>
+      <Teks gaya="titleLarge">{kiriman.title}</Teks>
       <Teks ukuran={12} warna={warna.redup}>
         Oleh {penulis || 'warga'} · {ApiService.regionName(kiriman.region_code)}
       </Teks>
@@ -278,13 +278,13 @@ export default function TinjauKirimanScreen({ route, navigation }) {
 }
 
 const styles = StyleSheet.create({
-  bagian: { backgroundColor: warna.abuMenu, borderRadius: 14, padding: 14, gap: 8 },
+  bagian: { backgroundColor: warna.abuMenu, borderRadius: m3.bentuk.lg, padding: 14, gap: 8 },
   baris: { flexDirection: 'row', alignItems: 'center', gap: 8 },
-  lencana: { alignSelf: 'flex-start', borderWidth: 1, borderRadius: 6, paddingHorizontal: 6, paddingVertical: 2 },
+  lencana: { alignSelf: 'flex-start', borderWidth: 1, borderRadius: m3.bentuk.sm, paddingHorizontal: 6, paddingVertical: 2 },
   saklar: { flexDirection: 'row', alignItems: 'center', gap: 12 },
   dihapus: { textDecorationLine: 'line-through' },
   ditambah: { backgroundColor: '#DCFCE7' },
-  kandidat: { backgroundColor: warna.putih, borderRadius: 12, padding: 12, gap: 6, borderWidth: 1.5, borderColor: 'transparent' },
+  kandidat: { backgroundColor: warna.putih, borderRadius: m3.bentuk.md, padding: 12, gap: 6, borderWidth: 1.5, borderColor: 'transparent' },
   chips: { flexDirection: 'row', flexWrap: 'wrap', gap: 6 },
   duaTombol: { flexDirection: 'row', gap: 10 },
 });

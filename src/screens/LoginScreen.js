@@ -6,7 +6,7 @@ import Gambar from '../components/Gambar';
 import Input from '../components/Input';
 import Tombol from '../components/Tombol';
 import { useAuth } from '../context/AuthContext';
-import { warna } from '../theme';
+import { m3 } from '../theme';
 
 const POLA_EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
@@ -43,8 +43,8 @@ export default function LoginScreen({ navigation }) {
     <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
       <Layar scroll style={{ alignItems: 'center', paddingTop: 80, gap: 14 }}>
         <Gambar ukuran={96} bulat />
-        <Teks tebal="extrabold" ukuran={22} warna={warna.cokelat}>Kisah & Kalender Budaya</Teks>
-        <Teks ukuran={13} warna={warna.redup}>Cerita dan acara budaya Bandung Raya</Teks>
+        <Teks gaya="headlineSmall" warna={m3.warna.primary}>Kisah & Kalender Budaya</Teks>
+        <Teks ukuran={13} warna={m3.warna.onSurfaceVariant}>Cerita dan acara budaya Bandung Raya</Teks>
         <View style={{ height: 8 }} />
         <View style={{ alignSelf: 'stretch', gap: 14 }}>
           <Input label="Email" placeholder="nama@email.com" value={email} onChangeText={setEmail}
@@ -52,7 +52,7 @@ export default function LoginScreen({ navigation }) {
           <Input label="Kata sandi" placeholder="Minimal 8 karakter" value={password} onChangeText={setPassword}
             secureTextEntry error={error.password}
             returnKeyType="go" onSubmitEditing={masuk} />
-          {error.umum ? <Teks tebal="medium" ukuran={12} warna={warna.merah} style={{ textAlign: 'center' }}>{error.umum}</Teks> : null}
+          {error.umum ? <Teks gaya="bodySmall" warna={m3.warna.error} style={{ textAlign: 'center' }}>{error.umum}</Teks> : null}
           <Tombol label="Masuk" onPress={masuk} loading={loading} />
           <Tombol label="Daftar akun baru" sekunder onPress={() => navigation.navigate('Register')} />
         </View>

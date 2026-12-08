@@ -11,7 +11,7 @@ import Tombol from '../components/Tombol';
 import TombolKembali from '../components/TombolKembali';
 import { Memuat, PesanError, Kosong } from '../components/Status';
 import ApiService from '../services/ApiService';
-import { warna } from '../theme';
+import { warna, m3 } from '../theme';
 import { konfirmasi } from '../utils/konfirmasi';
 import { formatWaktu } from '../utils/tanggal';
 import { formatRupiah } from '../utils/uang';
@@ -56,7 +56,7 @@ function KartuVerifikasi({ order, onSelesai, onBuka }) {
 
   return (
     <View style={styles.kartu}>
-      <Teks tebal="bold" ukuran={15}>{order.event_name}</Teks>
+      <Teks gaya="titleMedium">{order.event_name}</Teks>
       <Teks ukuran={12} warna={warna.redup}>
         Dipesan {order.user_display}{order.user_email ? ` (${order.user_email})` : ''}
       </Teks>
@@ -108,7 +108,7 @@ export default function AntreanSorotanScreen({ navigation }) {
   return (
     <Layar scroll>
       <TombolKembali label="Profil" />
-      <Teks tebal="extrabold" ukuran={22}>Verifikasi Sorotan</Teks>
+      <Teks gaya="headlineSmall">Verifikasi Sorotan</Teks>
       <Teks ukuran={13} warna={warna.redup}>Cocokkan nominal dan nama pengirim dengan mutasi rekening</Teks>
 
       {error ? <PesanError pesan={error} onCobaLagi={cobaLagi} />
@@ -123,7 +123,7 @@ export default function AntreanSorotanScreen({ navigation }) {
 }
 
 const styles = StyleSheet.create({
-  kartu: { backgroundColor: warna.krem, borderRadius: 14, padding: 14, gap: 8 },
+  kartu: { backgroundColor: m3.warna.surfaceContainerLow, borderWidth: 1, borderColor: m3.warna.outlineVariant, borderRadius: m3.bentuk.lg, padding: 14, gap: 8 },
   garis: { height: 1, backgroundColor: '#EBD9C2' },
   baris: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', gap: 12 },
   duaTombol: { flexDirection: 'row', gap: 10 },

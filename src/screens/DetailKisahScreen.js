@@ -101,7 +101,7 @@ export default function DetailKisahScreen({ route, navigation }) {
       <TombolKembali />
       <Gambar tinggi={180} />
       <LabelJenis jenis={kisah.type} />
-      <Teks tebal="extrabold" ukuran={20}>{kisah.title}</Teks>
+      <Teks gaya="headlineSmall">{kisah.title}</Teks>
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4, flexWrap: 'wrap' }}>
         <Feather name="map-pin" size={13} color={warna.redup} />
         <Teks tebal="medium" ukuran={12} warna={warna.redup}>{ApiService.regionName(kisah.region_code)}</Teks>
@@ -112,7 +112,7 @@ export default function DetailKisahScreen({ route, navigation }) {
         <Feather name="bookmark" size={13} color={warna.redup} />
         <Teks tebal="medium" ukuran={12} warna={warna.redup}>{kisah.save_count}</Teks>
       </View>
-      <Teks ukuran={14} style={{ lineHeight: 22 }}>{kisah.body}</Teks>
+      <Teks gaya="bodyLarge" style={{ lineHeight: 26 }}>{kisah.body}</Teks>
       {kisah.sources?.length ? (
         <View style={{ gap: 4 }}>
           <Teks tebal="semibold" ukuran={12} warna={warna.redup}>Sumber</Teks>

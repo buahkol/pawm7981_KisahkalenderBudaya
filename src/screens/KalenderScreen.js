@@ -8,7 +8,7 @@ import KartuAcara from '../components/KartuAcara';
 import { Memuat, PesanError, Kosong } from '../components/Status';
 import ApiService from '../services/ApiService';
 import { useAuth } from '../context/AuthContext';
-import { warna } from '../theme';
+import { warna, m3 } from '../theme';
 import { awalMinggu, tambahHari, keISO, BULAN, HARI_PENDEK } from '../utils/tanggal';
 
 export default function KalenderScreen({ navigation }) {
@@ -61,23 +61,23 @@ export default function KalenderScreen({ navigation }) {
     <Layar scroll>
       <View style={styles.judul}>
         <View style={{ flex: 1, gap: 2 }}>
-          <Teks tebal="extrabold" ukuran={22}>Kalender Budaya</Teks>
+          <Teks gaya="headlineSmall">Kalender Budaya</Teks>
           <Teks ukuran={13} warna={warna.redup}>Acara budaya di sekitar Bandung Raya</Teks>
         </View>
         {/* Kurator menambah acara langsung; pengguna lain mengajukan acara untuk ditinjau kurator */}
         <Pressable onPress={() => navigation.navigate('FormAcara')} hitSlop={10} style={styles.tambah}
           accessibilityLabel={user?.role === 'curator' ? 'Tambah acara' : 'Ajukan acara'}>
-          <Feather name="plus" size={20} color={warna.putih} />
+          <Feather name="plus" size={24} color={m3.warna.onPrimaryContainer} />
         </Pressable>
       </View>
 
       <View style={styles.bulan}>
         <Pressable onPress={() => gantiMinggu(-7)} hitSlop={10}>
-          <Feather name="chevron-left" size={22} color={warna.cokelat} />
+          <Feather name="chevron-left" size={24} color={m3.warna.onSurfaceVariant} />
         </Pressable>
-        <Teks tebal="bold" ukuran={15}>{BULAN[tengah.getMonth()]} {tengah.getFullYear()}</Teks>
+        <Teks gaya="titleMedium">{BULAN[tengah.getMonth()]} {tengah.getFullYear()}</Teks>
         <Pressable onPress={() => gantiMinggu(7)} hitSlop={10}>
-          <Feather name="chevron-right" size={22} color={warna.cokelat} />
+          <Feather name="chevron-right" size={24} color={m3.warna.onSurfaceVariant} />
         </Pressable>
       </View>
 
@@ -88,9 +88,9 @@ export default function KalenderScreen({ navigation }) {
           const adaAcara = acara.some((a) => a.start_date <= iso && a.end_date >= iso);
           return (
             <Pressable key={iso} onPress={() => setDipilih(aktif ? null : iso)}
-              style={[styles.hari, aktif && { backgroundColor: warna.cokelat }, iso === hariIni && !aktif && styles.hariIni]}>
+              style={[styles.hari, aktif && { backgroundColor: m3.warna.primary }, iso === hariIni && !aktif && styles.hariIni]}>
               <Teks tebal="medium" ukuran={10} warna={aktif ? warna.putih : warna.redup}>{HARI_PENDEK[d.getDay()]}</Teks>
-              <Teks tebal="bold" ukuran={15} warna={aktif ? warna.putih : warna.gelap}>{d.getDate()}</Teks>
+              <Teks gaya="titleMedium" warna={aktif ? warna.putih : warna.gelap}>{d.getDate()}</Teks>
               <View style={[styles.titik, { backgroundColor: adaAcara ? (aktif ? warna.putih : warna.tan) : 'transparent' }]} />
             </Pressable>
           );
@@ -98,8 +98,8 @@ export default function KalenderScreen({ navigation }) {
       </View>
 
       <View style={styles.judulBagian}>
-        <Teks tebal="bold" ukuran={15}>{dipilih ? 'Acara di hari ini' : 'Acara minggu ini'}</Teks>
-        <Teks tebal="semibold" ukuran={12} warna={warna.tan}>{tampil.length} acara</Teks>
+        <Teks gaya="titleMedium">{dipilih ? 'Acara di hari ini' : 'Acara minggu ini'}</Teks>
+        <Teks gaya="labelMedium" warna={m3.warna.onSurfaceVariant}>{tampil.length} acara</Teks>
       </View>
 
       {memuat ? <Memuat />
@@ -116,15 +116,15 @@ export default function KalenderScreen({ navigation }) {
 const styles = StyleSheet.create({
   judul: { flexDirection: 'row', alignItems: 'center', gap: 12 },
   tambah: {
-    width: 40, height: 40, borderRadius: 20, backgroundColor: warna.cokelat,
-    alignItems: 'center', justifyContent: 'center',
+    width: 56, height: 56, borderRadius: m3.bentuk.lg, backgroundColor: m3.warna.primaryContainer,
+    alignItems: 'center', justifyContent: 'center', ...m3.elevasi[1],
   },
   bulan: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
   minggu: { flexDirection: 'row', justifyContent: 'space-between' },
   hari: {
-    width: 42, paddingVertical: 8, borderRadius: 20, alignItems: 'center', gap: 2, backgroundColor: warna.krem,
+    width: 44, paddingVertical: 8, borderRadius: m3.bentuk.penuh, alignItems: 'center', gap: 2, backgroundColor: m3.warna.surfaceContainerLow,
   },
-  hariIni: { borderWidth: 1.5, borderColor: warna.cokelat },
+  hariIni: { borderWidth: 1.5, borderColor: m3.warna.primary },
   titik: { width: 5, height: 5, borderRadius: 3 },
   judulBagian: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
 });

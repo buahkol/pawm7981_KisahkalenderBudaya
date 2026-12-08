@@ -18,7 +18,7 @@ import TombolKembali from '../components/TombolKembali';
 import KartuSorotan from '../components/KartuSorotan';
 import { Memuat, PesanError } from '../components/Status';
 import ApiService from '../services/ApiService';
-import { warna } from '../theme';
+import { warna, m3 } from '../theme';
 import { konfirmasi } from '../utils/konfirmasi';
 import { formatPanjang, formatWaktu, keISO, tambahHari, dariISO } from '../utils/tanggal';
 import { formatRupiah } from '../utils/uang';
@@ -149,7 +149,7 @@ export default function PesanSorotanScreen({ route }) {
   return (
     <Layar scroll>
       <TombolKembali />
-      <Teks tebal="extrabold" ukuran={22}>Pasang Sorotan</Teks>
+      <Teks gaya="headlineSmall">Pasang Sorotan</Teks>
       <Teks ukuran={13} warna={warna.redup}>
         Acaramu tampil di bagian Sorotan Beranda dan paling atas di Kalender, dengan label berbayar.
       </Teks>
@@ -208,7 +208,7 @@ export default function PesanSorotanScreen({ route }) {
               </View>
             ) : (
               <View style={styles.kartu}>
-                <Teks tebal="bold" ukuran={15}>Berapa lama?</Teks>
+                <Teks gaya="titleMedium">Berapa lama?</Teks>
                 <View style={styles.pilihan}>
                   {Array.from({ length: info.max_weeks }, (_, i) => i + 1).map((n) => (
                     <Chip key={n} label={`${n} minggu`} aktif={minggu === n} onPress={() => setMinggu(n)} />
@@ -232,7 +232,7 @@ export default function PesanSorotanScreen({ route }) {
 
           {langkah === 1 && (
             <View style={styles.kartu}>
-              <Teks tebal="bold" ukuran={15}>Transfer sebelum {formatWaktu(order.expires_at)}</Teks>
+              <Teks gaya="titleMedium">Transfer sebelum {formatWaktu(order.expires_at)}</Teks>
               <Salin label="Nominal transfer (tepat sampai 3 digit terakhir)" nilai={formatRupiah(order.amount)}
                 teksSalin={order.amount} besar />
               <Teks ukuran={11} warna={warna.redup}>
@@ -260,7 +260,7 @@ export default function PesanSorotanScreen({ route }) {
             <View style={styles.kartu}>
               <View style={styles.judulBaris}>
                 <Feather name="clock" size={18} color={warna.cokelat} />
-                <Teks tebal="bold" ukuran={15}>Menunggu verifikasi kurator</Teks>
+                <Teks gaya="titleMedium">Menunggu verifikasi kurator</Teks>
               </View>
               <Teks ukuran={13} style={{ lineHeight: 19 }}>
                 Kurator mencocokkan transfermu dengan mutasi rekening. Sorotan aktif begitu pembayaran terverifikasi.
@@ -300,13 +300,13 @@ export default function PesanSorotanScreen({ route }) {
 }
 
 const styles = StyleSheet.create({
-  langkah: { flexDirection: 'row', justifyContent: 'space-between', backgroundColor: warna.abuMenu, borderRadius: 14, padding: 12 },
+  langkah: { flexDirection: 'row', justifyContent: 'space-between', backgroundColor: warna.abuMenu, borderRadius: m3.bentuk.lg, padding: 12 },
   langkahItem: { flex: 1, alignItems: 'center', gap: 4 },
   bulatan: {
     width: 24, height: 24, borderRadius: 12, alignItems: 'center', justifyContent: 'center', backgroundColor: warna.abuInput,
   },
-  info: { flexDirection: 'row', gap: 10, alignItems: 'flex-start', backgroundColor: warna.abuMenu, borderRadius: 14, padding: 14 },
-  kartu: { backgroundColor: warna.krem, borderRadius: 14, padding: 14, gap: 10 },
+  info: { flexDirection: 'row', gap: 10, alignItems: 'flex-start', backgroundColor: warna.abuMenu, borderRadius: m3.bentuk.lg, padding: 14 },
+  kartu: { backgroundColor: m3.warna.surfaceContainerLow, borderWidth: 1, borderColor: m3.warna.outlineVariant, borderRadius: m3.bentuk.lg, padding: 14, gap: 10 },
   pilihan: { flexDirection: 'row', gap: 8, flexWrap: 'wrap' },
   garis: { height: 1, backgroundColor: '#EBD9C2' },
   baris: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', gap: 12 },
@@ -314,7 +314,7 @@ const styles = StyleSheet.create({
   salin: { flexDirection: 'row', alignItems: 'center', gap: 10 },
   tombolSalin: {
     flexDirection: 'row', alignItems: 'center', gap: 4, borderWidth: 1, borderColor: warna.cokelat,
-    borderRadius: 14, paddingHorizontal: 10, paddingVertical: 5,
+    borderRadius: m3.bentuk.lg, paddingHorizontal: 10, paddingVertical: 5,
   },
-  riwayat: { flexDirection: 'row', alignItems: 'center', gap: 10, backgroundColor: warna.abuMenu, borderRadius: 12, padding: 12 },
+  riwayat: { flexDirection: 'row', alignItems: 'center', gap: 10, backgroundColor: warna.abuMenu, borderRadius: m3.bentuk.md, padding: 12 },
 });

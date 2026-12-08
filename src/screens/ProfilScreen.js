@@ -8,13 +8,13 @@ import Gambar from '../components/Gambar';
 import Tombol from '../components/Tombol';
 import ApiService from '../services/ApiService';
 import { useAuth } from '../context/AuthContext';
-import { warna } from '../theme';
+import { warna, m3 } from '../theme';
 
 const PERAN = { contributor: 'Kontributor', curator: 'Kurator', admin: 'Admin' };
 
 function Menu({ ikon, label, onPress, angka }) {
   return (
-    <Pressable onPress={onPress} style={({ pressed }) => [styles.menu, pressed && { opacity: 0.7 }]}>
+    <Pressable onPress={onPress} style={({ pressed }) => [styles.menu, pressed && { backgroundColor: m3.warna.surfaceContainerHigh }]}>
       <Feather name={ikon} size={18} color={warna.cokelat} />
       <Teks tebal="semibold" style={{ flex: 1 }}>{label}</Teks>
       {angka > 0 && (
@@ -68,10 +68,10 @@ export default function ProfilScreen({ navigation }) {
   return (
     <Layar scroll style={{ alignItems: 'center', paddingTop: 40 }}>
       <Gambar ukuran={88} bulat />
-      <Teks tebal="extrabold" ukuran={20}>{user?.display_name}</Teks>
+      <Teks gaya="titleLarge">{user?.display_name}</Teks>
       <Teks ukuran={13} warna={warna.redup}>{user?.email}</Teks>
       <View style={styles.peran}>
-        <Teks tebal="bold" ukuran={11} warna={warna.cokelat}>{PERAN[user?.role] || user?.role}</Teks>
+        <Teks gaya="labelMedium" warna={m3.warna.onSecondaryContainer}>{PERAN[user?.role] || user?.role}</Teks>
       </View>
 
       <View style={styles.statistik}>
@@ -89,7 +89,7 @@ export default function ProfilScreen({ navigation }) {
         <Menu ikon="calendar" label="Acara Saya" onPress={() => navigation.navigate('AcaraSaya')} />
         {kurator && (
           <>
-            <Teks tebal="bold" ukuran={13} warna={warna.redup} style={{ marginTop: 8 }}>MENU KURATOR</Teks>
+            <Teks gaya="labelLarge" warna={m3.warna.onSurfaceVariant} style={{ marginTop: 8, letterSpacing: 0.5 }}>MENU KURATOR</Teks>
             <Menu ikon="inbox" label="Antrean Kurasi" angka={antrean} onPress={() => navigation.navigate('AntreanKurasi')} />
             <Menu ikon="check-square" label="Antrean Acara" angka={antreanAcara}
               onPress={() => navigation.navigate('AntreanAcara')} />
@@ -105,15 +105,15 @@ export default function ProfilScreen({ navigation }) {
 }
 
 const styles = StyleSheet.create({
-  peran: { backgroundColor: warna.krem, borderRadius: 10, paddingHorizontal: 10, paddingVertical: 4 },
+  peran: { backgroundColor: m3.warna.secondaryContainer, borderRadius: m3.bentuk.sm, paddingHorizontal: 12, paddingVertical: 4 },
   statistik: { flexDirection: 'row', gap: 12, alignSelf: 'stretch' },
-  stat: { flex: 1, height: 64, borderRadius: 14, backgroundColor: warna.krem, alignItems: 'center', justifyContent: 'center' },
+  stat: { flex: 1, height: 72, borderRadius: m3.bentuk.lg, backgroundColor: m3.warna.surfaceContainerLow, borderWidth: 1, borderColor: m3.warna.outlineVariant, alignItems: 'center', justifyContent: 'center' },
   angka: {
     minWidth: 22, height: 22, borderRadius: 11, paddingHorizontal: 6,
-    backgroundColor: warna.cokelat, alignItems: 'center', justifyContent: 'center',
+    backgroundColor: m3.warna.primary, alignItems: 'center', justifyContent: 'center',
   },
   menu: {
-    flexDirection: 'row', alignItems: 'center', gap: 10, backgroundColor: warna.abuMenu,
-    borderRadius: 14, paddingHorizontal: 16, paddingVertical: 14,
+    flexDirection: 'row', alignItems: 'center', gap: 10, backgroundColor: m3.warna.surfaceContainerLow,
+    borderRadius: m3.bentuk.lg, paddingHorizontal: 16, minHeight: 56, paddingVertical: 12,
   },
 });

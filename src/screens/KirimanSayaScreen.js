@@ -7,7 +7,7 @@ import Teks from '../components/Teks';
 import TombolKembali from '../components/TombolKembali';
 import { Memuat, PesanError, Kosong } from '../components/Status';
 import ApiService from '../services/ApiService';
-import { warna } from '../theme';
+import { warna, m3 } from '../theme';
 
 // Status kiriman sesuai alur: draft -> in_review -> published / rejected / needs_revision
 const STATUS = {
@@ -39,7 +39,7 @@ export default function KirimanSayaScreen({ navigation }) {
   return (
     <Layar scroll>
       <TombolKembali label="Profil" />
-      <Teks tebal="extrabold" ukuran={22}>Kiriman Saya</Teks>
+      <Teks gaya="headlineSmall">Kiriman Saya</Teks>
       {error ? <PesanError pesan={error} onCobaLagi={ambil} />
         : !items ? <Memuat />
           : items.length === 0 ? <Kosong ikon="file-text" pesan="Belum ada kiriman. Yuk kirim kisah pertamamu!" />
@@ -72,8 +72,8 @@ export default function KirimanSayaScreen({ navigation }) {
 }
 
 const styles = StyleSheet.create({
-  kartu: { backgroundColor: warna.krem, borderRadius: 14, padding: 14, gap: 6 },
+  kartu: { backgroundColor: m3.warna.surfaceContainerLow, borderWidth: 1, borderColor: m3.warna.outlineVariant, borderRadius: m3.bentuk.lg, padding: 14, gap: 6 },
   baris: { flexDirection: 'row', alignItems: 'center', gap: 8 },
-  status: { borderRadius: 6, paddingHorizontal: 8, paddingVertical: 3 },
+  status: { borderRadius: m3.bentuk.sm, paddingHorizontal: 8, paddingVertical: 3 },
   aksi: { flexDirection: 'row', alignItems: 'center', alignSelf: 'flex-end', gap: 2 },
 });
