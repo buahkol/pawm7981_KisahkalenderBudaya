@@ -67,5 +67,6 @@ Urutan yang disarankan: (1) jalankan `e2e_live.py` tiap perubahan backend; (2) w
 ## 6. Hasil eksekusi (web + Chrome, backend lokal, 8 Des 2026)
 Lulus: A2, A3, A6, login, B1, B3, B4, C2, D1, D2, E1, E2, F1 (ajukan lalu setujui + koreksi pengunjung 300 jadi 450), F3 (pesan Sorotan 2 minggu, transfer, kurator aktifkan, `featured: true`).
 Dialog `window.alert/confirm` diganti modal (`DialogHost`), jadi tab tidak lagi terblokir.
-Belum dijalankan lewat UI: A4, A5, B2, C1, C3, D3-D5, E3-E4, F2, F4, F5, G1-G4.
-Temuan (sudah diperbaiki): Enter tidak mengirim form login/daftar (kini `onSubmitEditing`, terverifikasi); kartu acara setahun penuh kini menampilkan "s.d." tanggal akhir (terverifikasi); pesan validasi "alasan wajib" kini hilang saat alasan diketik atau aksi valid (logika diubah, belum diuji lewat UI).
+Putaran kedua (web + Chrome): lulus B2 (cari "batagor"), D5 (revisi, edit, kirim ulang; `PATCH` lalu `submit` 200), E2 (tolak dan minta revisi dengan alasan; warga melihat status dan catatan kurator di Kiriman Saya), F5 (pesan Sorotan lalu batalkan, tampil "Dibatalkan"), dan validasi alasan di layar tinjau (pesan hilang saat alasan diketik).
+Belum dijalankan lewat UI: A4, A5, C1, C3, D3-D4, E3-E4, F2, F4, G1-G4.
+Temuan (sudah diperbaiki): Enter tidak mengirim form login/daftar (kini `onSubmitEditing`, terverifikasi); kartu acara setahun penuh kini menampilkan "s.d." tanggal akhir (terverifikasi); pesan validasi "alasan wajib" kini hilang saat alasan diketik atau aksi valid (terverifikasi).
