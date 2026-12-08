@@ -216,6 +216,10 @@ export default function DetailAcaraScreen({ route, navigation }) {
       {milikSaya && (
         <View style={styles.kurator}>
           <Teks tebal="bold" ukuran={13} warna={warna.redup}>ACARA SAYA</Teks>
+          {acara.status === 'published' && (
+            <Tombol label={acara.featured ? 'Perpanjang Sorotan' : 'Pasang Sorotan di Beranda'} ikon="star"
+              onPress={() => navigation.navigate('PesanSorotan', { id: acara.id })} />
+          )}
           <Tombol label="Ubah acara" ikon="edit-2" sekunder onPress={ubahSebagaiPenyelenggara} />
         </View>
       )}

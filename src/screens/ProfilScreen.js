@@ -32,6 +32,7 @@ export default function ProfilScreen({ navigation }) {
   const [jumlah, setJumlah] = useState({ disimpan: '-', dikirim: '-' });
   const [antrean, setAntrean] = useState(0);
   const [antreanAcara, setAntreanAcara] = useState(0);
+  const [antreanSorotan, setAntreanSorotan] = useState(0);
   const kurator = user?.role === 'curator';
 
   // useFocusEffect: dijalankan setiap kali tab Profil dibuka, jadi angkanya selalu baru
@@ -57,6 +58,9 @@ export default function ProfilScreen({ navigation }) {
       ApiService.getEventQueue()
         .then((hasil) => { if (aktif) setAntreanAcara(hasil.items.length); })
         .catch((err) => console.warn('Profil: gagal memuat antrean acara:', err?.status, err?.message));
+      ApiService.getAntreanSorotan()
+        .then((hasil) => { if (aktif) setAntreanSorotan(hasil.items.length); })
+        .catch((err) => console.warn('Profil: gagal memuat antrean Sorotan:', err?.status, err?.message));
     }
     return () => { aktif = false; };
   }, [kurator, refreshUser]));
@@ -89,6 +93,8 @@ export default function ProfilScreen({ navigation }) {
             <Menu ikon="inbox" label="Antrean Kurasi" angka={antrean} onPress={() => navigation.navigate('AntreanKurasi')} />
             <Menu ikon="check-square" label="Antrean Acara" angka={antreanAcara}
               onPress={() => navigation.navigate('AntreanAcara')} />
+            <Menu ikon="star" label="Verifikasi Sorotan" angka={antreanSorotan}
+              onPress={() => navigation.navigate('AntreanSorotan')} />
             <Menu ikon="plus-circle" label="Tambah Acara" onPress={() => navigation.navigate('FormAcara')} />
           </>
         )}

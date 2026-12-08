@@ -169,7 +169,27 @@ const mockState = {
   acaraBaru: [],     // acara buatan kurator atau ajuan pengguna (mode mock); punya field status
   acaraDiubah: {},
   acaraDihapus: new Set(),
+  pesananSorotan: [],
 };
+
+// ---------- Sorotan dalam mode mock: aturan disamakan dengan backend (routers/sorotan.py) ----------
+const SOROTAN_MOCK_INFO = {
+  open: true, price_per_week: 99000, max_weeks: 4, payment_hours: 24, max_per_region: 3,
+  payment: { bank: 'Bank Contoh (mode mock)', account_number: '0000000000', account_name: 'Tim KKB' },
+};
+const PESANAN_BERJALAN = ['awaiting_payment', 'awaiting_verification'];
+
+function pesananMock(id) {
+  const o = mockState.pesananSorotan.find((x) => x.id === id);
+  if (!o) throw new ApiError('Pesanan Sorotan tidak ditemukan', 404);
+  if (o.status === 'awaiting_payment' && o.expires_at < new Date().toISOString()) o.status = 'expired';
+  const e = eventsMock().find((x) => x.id === o.event_id);
+  return {
+    ...o,
+    event_name: e ? e.name : '-',
+    ...(o.status === 'awaiting_payment' ? { payment: SOROTAN_MOCK_INFO.payment } : {}),
+  };
+}
 
 // Tanggal acara mock dihitung dari hari ini supaya kalender selalu ada isinya
 function eventsMock() {
@@ -180,6 +200,8 @@ function eventsMock() {
       ...e,
       start_date: keISO(mulai),
       end_date: keISO(tambahHari(mulai, e.duration_days)),
+      // Contoh Sorotan (seperti app/seed/sorotan.json di backend): aktif featured_days hari sejak hari ini
+      ...(e.featured_days ? { featured_until: keISO(tambahHari(hariIni, e.featured_days - 1)) } : {}),
     };
   });
   return [...bawaan, ...mockState.acaraBaru]
@@ -442,6 +464,108 @@ const ApiService = {
       return eventsMock().find((x) => x.id === id);
     }
     return kkb(`/api/events/${id}/feature`, { method: 'POST', body: { weeks }, auth: true });
+  },
+
+  // ---------- Sorotan: pemesanan oleh penyelenggara, verifikasi oleh kurator ----------
+  // Harga, batas minggu, dan rekening tujuan. open=false: pembayaran belum dibuka.
+  async getSorotanInfo() {
+    if (USE_MOCK) { await jeda(200); return SOROTAN_MOCK_INFO; }
+    return kkb('/api/sorotan/info');
+  },
+
+  // Status Sorotan satu acara milik saya: { featured, featured_until, slot_available, open_order, history }
+  async getSorotanAcara(eventId) {
+    if (USE_MOCK) {
+      await jeda(300);
+      const e = eventsMock().find((x) => x.id === eventId);
+      if (!e) throw new ApiError('Acara tidak ditemukan', 404);
+      const semua = mockState.pesananSorotan.filter((o) => o.event_id === eventId).map((o) => pesananMock(o.id)).reverse();
+      return {
+        event_id: eventId, event_status: e.status, featured: e.featured,
+        featured_until: e.featured ? e.featured_until : null, slot_available: true,
+        open_order: semua.find((o) => PESANAN_BERJALAN.includes(o.status)) || null,
+        history: semua.filter((o) => !PESANAN_BERJALAN.includes(o.status)),
+      };
+    }
+    return kkb(`/api/events/${eventId}/sorotan`, { auth: true });
+  },
+
+  async pesanSorotan(eventId, weeks) {
+    if (USE_MOCK) {
+      await jeda(500);
+      const kode = 1 + Math.floor(Math.random() * 999);
+      const sekarang = new Date();
+      const o = {
+        id: `srt_${Date.now()}`, event_id: eventId, weeks, price_per_week: SOROTAN_MOCK_INFO.price_per_week,
+        unique_code: kode, amount: weeks * SOROTAN_MOCK_INFO.price_per_week + kode, status: 'awaiting_payment',
+        sender_name: null, transfer_note: null, decision_note: null, featured_until: null,
+        user_display: mockState.user?.display_name || 'Penyelenggara',
+        expires_at: new Date(sekarang.getTime() + 24 * 3600 * 1000).toISOString(), created_at: sekarang.toISOString(),
+      };
+      mockState.pesananSorotan.push(o);
+      return pesananMock(o.id);
+    }
+    return kkb(`/api/events/${eventId}/sorotan-orders`, { method: 'POST', body: { weeks }, auth: true });
+  },
+
+  // data: { sender_name, note }
+  async konfirmasiTransfer(orderId, data) {
+    if (USE_MOCK) {
+      await jeda(500);
+      const o = mockState.pesananSorotan.find((x) => x.id === orderId);
+      if (!o || pesananMock(orderId).status !== 'awaiting_payment') throw new ApiError('Pesanan ini tidak sedang menunggu pembayaran', 409);
+      Object.assign(o, { status: 'awaiting_verification', sender_name: data.sender_name, transfer_note: data.note || null });
+      return pesananMock(orderId);
+    }
+    return kkb(`/api/sorotan-orders/${orderId}/paid`, { method: 'POST', body: data, auth: true });
+  },
+
+  async batalkanSorotan(orderId) {
+    if (USE_MOCK) {
+      await jeda(300);
+      const o = mockState.pesananSorotan.find((x) => x.id === orderId);
+      if (o) o.status = 'cancelled';
+      return pesananMock(orderId);
+    }
+    return kkb(`/api/sorotan-orders/${orderId}/cancel`, { method: 'POST', auth: true });
+  },
+
+  // Kurator: pesanan yang sudah dikonfirmasi transfer dan menunggu dicocokkan dengan mutasi rekening
+  async getAntreanSorotan() {
+    if (USE_MOCK) {
+      await jeda();
+      return { items: mockState.pesananSorotan.filter((o) => o.status === 'awaiting_verification').map((o) => pesananMock(o.id)) };
+    }
+    return kkb('/api/sorotan-queue', { auth: true });
+  },
+
+  // keputusan: { decision: 'approved' | 'rejected', reason }
+  async putuskanSorotan(orderId, keputusan) {
+    if (USE_MOCK) {
+      await jeda(400);
+      if (keputusan.decision === 'rejected' && !keputusan.reason?.trim()) {
+        throw new ApiError('Alasan wajib diisi saat menolak (mis. dana belum masuk)', 422);
+      }
+      const o = mockState.pesananSorotan.find((x) => x.id === orderId);
+      let until = null;
+      if (keputusan.decision === 'approved') until = (await ApiService.featureEvent(o.event_id, o.weeks)).featured_until;
+      Object.assign(o, { status: keputusan.decision, decision_note: keputusan.reason || null, featured_until: until });
+      return pesananMock(orderId);
+    }
+    return kkb(`/api/sorotan-queue/${orderId}/decision`, { method: 'POST', body: keputusan, auth: true });
+  },
+
+  // Beranda: acara Sorotan yang sedang aktif, urut dari yang paling dekat tanggalnya
+  async getAcaraSorotan() {
+    if (USE_MOCK) {
+      await jeda(300);
+      const hariIni = keISO(new Date());
+      const items = eventsMock()
+        .filter((e) => e.status === 'published' && e.featured && e.end_date >= hariIni)
+        .sort((a, b) => a.start_date.localeCompare(b.start_date));
+      return { items };
+    }
+    return kkb('/api/events/featured');
   },
 
   // ---------- Kurasi (khusus kurator) ----------

@@ -39,3 +39,10 @@ export function formatRentang(mulai, selesai) {
   if (!selesai || mulai === selesai) return formatPanjang(mulai);
   return `${formatPanjang(mulai)} s.d. ${formatPanjang(selesai)}`;
 }
+
+// Waktu ISO lengkap (mis. batas transfer dari server, UTC) -> '8 Desember 2026 pukul 15.30' waktu HP
+export function formatWaktu(iso) {
+  const d = new Date(iso);
+  const jam = `${String(d.getHours()).padStart(2, '0')}.${String(d.getMinutes()).padStart(2, '0')}`;
+  return `${d.getDate()} ${BULAN[d.getMonth()]} ${d.getFullYear()} pukul ${jam}`;
+}

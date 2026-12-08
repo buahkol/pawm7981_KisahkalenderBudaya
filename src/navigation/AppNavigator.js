@@ -4,10 +4,11 @@
 // Belum login  -> Stack: Login, Register
 // Sudah login  -> Tab bawah (4 tab), dan beberapa tab punya Stack sendiri:
 //   BerandaTab  : Beranda -> DetailKisah
-//   KalenderTab : Kalender -> DetailAcara, FormAcara (kurator: tambah, lainnya: ajukan)
+//   KalenderTab : Kalender -> DetailAcara -> PesanSorotan, FormAcara (kurator: tambah, lainnya: ajukan)
 //   KirimTab    : KirimKisah
 //   ProfilTab   : Profil -> Tersimpan, KirimanSaya -> RevisiKiriman, AcaraSaya -> DetailAcara, FormAcara,
-//                 AntreanKurasi -> TinjauKiriman, AntreanAcara (kurator)
+//                 PesanSorotan, AntreanKurasi -> TinjauKiriman, AntreanAcara, AntreanSorotan (kurator)
+// Beranda membuka acara Sorotan lewat KalenderTab > DetailAcara.
 // ============================================================
 import { View, ActivityIndicator } from 'react-native';
 import { NavigationContainer } from '@react-navigation/native';
@@ -32,6 +33,8 @@ import TinjauKirimanScreen from '../screens/TinjauKirimanScreen';
 import FormAcaraScreen from '../screens/FormAcaraScreen';
 import AcaraSayaScreen from '../screens/AcaraSayaScreen';
 import AntreanAcaraScreen from '../screens/AntreanAcaraScreen';
+import PesanSorotanScreen from '../screens/PesanSorotanScreen';
+import AntreanSorotanScreen from '../screens/AntreanSorotanScreen';
 
 const Stack = createNativeStackNavigator();
 const Tab = createBottomTabNavigator();
@@ -52,6 +55,7 @@ function KalenderStack() {
       <Stack.Screen name="Kalender" component={KalenderScreen} />
       <Stack.Screen name="DetailAcara" component={DetailAcaraScreen} />
       <Stack.Screen name="FormAcara" component={FormAcaraScreen} />
+      <Stack.Screen name="PesanSorotan" component={PesanSorotanScreen} />
     </Stack.Navigator>
   );
 }
@@ -69,6 +73,8 @@ function ProfilStack() {
       <Stack.Screen name="AcaraSaya" component={AcaraSayaScreen} />
       <Stack.Screen name="AntreanAcara" component={AntreanAcaraScreen} />
       <Stack.Screen name="DetailAcara" component={DetailAcaraScreen} />
+      <Stack.Screen name="PesanSorotan" component={PesanSorotanScreen} />
+      <Stack.Screen name="AntreanSorotan" component={AntreanSorotanScreen} />
     </Stack.Navigator>
   );
 }

@@ -29,11 +29,5 @@ export const SIGAP_BASE_URL = 'https://coffee.stei.fun/api';
 // Batas waktu request (ms) sebelum dianggap gagal
 export const REQUEST_TIMEOUT = 10000;
 
-// Sorotan: listing acara berbayar (MVP: transfer manual, kurator menandai setelah dana masuk).
-// Isi rekening dan kontak tim sebelum dipakai sungguhan. Selama masih null, layar Acara Saya
-// tidak menampilkan langkah pembayaran (hanya "hubungi kurator"), supaya tidak ada teks contoh yang bocor.
-export const SOROTAN = {
-  harga: 'Rp99.000 per minggu',
-  rekening: null, // contoh: 'Bank ABC 1234567890 a.n. Tim KKB'
-  kontak: null, // contoh: 'WhatsApp kurator 0812-xxxx-xxxx'
-};
+// Sorotan (listing acara berbayar): harga dan rekening tujuan diatur di backend
+// (SOROTAN_* di .env server) dan diambil lewat GET /api/sorotan/info.

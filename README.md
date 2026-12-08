@@ -8,7 +8,7 @@ Aplikasi React Native (Expo) untuk Tugas Besar II3140 PAWM. Aplikasi ini memakai
 |---|---|---|
 | Login | Stack (sebelum login) | Validasi email dan kata sandi, simpan token JWT |
 | Daftar Akun | Stack (sebelum login) | Form dengan validasi, akun baru jadi kontributor |
-| Beranda | Tab | Kisah populer, pencarian, filter jenis, penanda **"Ada wisata terdekat"** (Jelajah Rute) |
+| Beranda | Tab | **Sorotan Acara** (acara berbayar, berlabel), kisah populer, pencarian, filter jenis, penanda **"Ada wisata terdekat"** (Jelajah Rute) |
 | Detail Kisah | Stack di tab Beranda | Isi kisah, sumber, simpan atau hapus simpanan, **"Lokasi kisah ini"** dan **"Wisata lain di sekitar"** (Jelajah Rute) |
 | Kalender | Tab | Acara budaya per minggu, pilih hari |
 | Detail Acara | Stack di tab Kalender | Info acara + **cuaca dari Open-Meteo** + **tempat menarik di sekitar dari Jelajah Rute** + **faskes terdekat dan rute aman ke faskes dari SIGAP** |
@@ -17,7 +17,9 @@ Aplikasi React Native (Expo) untuk Tugas Besar II3140 PAWM. Aplikasi ini memakai
 | Kisah Tersimpan | Stack di tab Profil | Daftar kisah yang disimpan |
 | Kiriman Saya | Stack di tab Profil | Status kiriman (dicek kurator, terbit, ditolak, perlu revisi) |
 | Ajukan Acara | Tombol + di Kalender, atau Acara Saya | Penyelenggara mengajukan acara (gratis), tampil setelah disetujui kurator |
-| Acara Saya | Stack di tab Profil | Status acara yang diajukan, catatan kurator, cara memasang Sorotan |
+| Acara Saya | Stack di tab Profil | Status acara yang diajukan, catatan kurator, tombol Pasang Sorotan |
+| Pesan Sorotan | Dari Acara Saya / Detail Acara | Pilih durasi, transfer sesuai nominal + kode unik, konfirmasi, tunggu verifikasi kurator |
+| Verifikasi Sorotan | Menu kurator di Profil | Cocokkan nominal dan nama pengirim dengan mutasi, lalu aktifkan atau tolak |
 | Antrean Acara | Stack di tab Profil (kurator) | Setujui/tolak acara ajuan, tetapkan perkiraan pengunjung |
 
 ## Cara menjalankan
@@ -44,7 +46,8 @@ export const OPEN_METEO_BASE_URL = 'https://api.open-meteo.com/v1';           //
 export const SIGAP_BASE_URL = 'https://coffee.stei.fun/api';                 // kosong = data contoh
 ```
 
-Harga, rekening, dan kontak untuk Sorotan (listing acara berbayar) ada di `SOROTAN` pada file yang sama.
+Harga dan rekening Sorotan (listing acara berbayar) diatur di backend (`SOROTAN_*` di `.env` server), bukan di app.
+Acara Sorotan yang aktif tampil di bagian "Sorotan Acara" di Beranda.
 Ganti nilai `GANTI: ...` sebelum dipakai.
 
 Kalau backend sudah online, ubah `USE_MOCK` menjadi `false` dan isi URL-nya.

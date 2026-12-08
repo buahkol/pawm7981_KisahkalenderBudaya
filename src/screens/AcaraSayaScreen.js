@@ -1,5 +1,5 @@
 // Acara yang diajukan pengguna (penyelenggara): status tinjauan, catatan kurator,
-// dan cara memasang Sorotan (listing berbayar, MVP: transfer manual).
+// dan tombol Pasang Sorotan (listing berbayar di Beranda, lihat PesanSorotanScreen).
 import { useCallback, useState } from 'react';
 import { View, Pressable, StyleSheet } from 'react-native';
 import { Feather } from '@expo/vector-icons';
@@ -10,7 +10,6 @@ import Tombol from '../components/Tombol';
 import TombolKembali from '../components/TombolKembali';
 import { Memuat, PesanError, Kosong } from '../components/Status';
 import ApiService from '../services/ApiService';
-import { SOROTAN } from '../config';
 import { warna } from '../theme';
 import { formatPanjang, formatRentang } from '../utils/tanggal';
 
@@ -47,20 +46,10 @@ export default function AcaraSayaScreen({ navigation }) {
           <Teks tebal="bold" ukuran={14}>Mau acaramu tampil paling atas?</Teks>
         </View>
         <Teks ukuran={12} style={{ lineHeight: 18 }}>
-          Pasang Sorotan {SOROTAN.harga}. Acara tampil paling atas di Kalender dengan label Sorotan.
-          Hanya untuk acara yang sudah tampil di Kalender, maksimal 3 Sorotan per wilayah.
+          Pasang Sorotan: acaramu tampil di bagian Sorotan Beranda dan paling atas di Kalender, dengan label
+          berbayar. Untuk acara yang sudah tampil di Kalender, maksimal 3 Sorotan per wilayah.
+          Tekan tombol Pasang Sorotan pada acaramu di bawah.
         </Teks>
-        {SOROTAN.rekening && SOROTAN.kontak ? (
-          <Teks ukuran={12} style={{ lineHeight: 18 }}>
-            1. Transfer ke {SOROTAN.rekening}{'\n'}
-            2. Kirim bukti transfer dan nama acara ke {SOROTAN.kontak}{'\n'}
-            3. Kurator mengaktifkan Sorotan setelah dana diterima
-          </Teks>
-        ) : (
-          <Teks ukuran={12} style={{ lineHeight: 18 }}>
-            Pembayaran Sorotan belum dibuka. Hubungi kurator Kisah & Kalender Budaya untuk informasi.
-          </Teks>
-        )}
       </View>
 
       <Tombol label="Ajukan Acara Baru" ikon="plus" onPress={() => navigation.navigate('FormAcara')} />
@@ -86,6 +75,15 @@ export default function AcaraSayaScreen({ navigation }) {
                     )}
                   </View>
                   {a.review_note ? <Teks ukuran={12} warna={warna.redup}>Catatan kurator: {a.review_note}</Teks> : null}
+                  {a.status === 'published' && (
+                    <Pressable onPress={() => navigation.navigate('PesanSorotan', { id: a.id })} hitSlop={6}
+                      style={({ pressed }) => [styles.tombolSorotan, pressed && { opacity: 0.7 }]}>
+                      <Feather name="star" size={13} color={warna.putih} />
+                      <Teks tebal="semibold" ukuran={12} warna={warna.putih}>
+                        {a.featured ? 'Perpanjang Sorotan' : 'Pasang Sorotan'}
+                      </Teks>
+                    </Pressable>
+                  )}
                 </Pressable>
               );
             })}
@@ -98,4 +96,8 @@ const styles = StyleSheet.create({
   kartu: { backgroundColor: warna.krem, borderRadius: 14, padding: 14, gap: 6 },
   baris: { flexDirection: 'row', alignItems: 'center', gap: 8, flexWrap: 'wrap' },
   status: { borderRadius: 6, paddingHorizontal: 8, paddingVertical: 3 },
+  tombolSorotan: {
+    flexDirection: 'row', alignItems: 'center', gap: 4, alignSelf: 'flex-start', marginTop: 2,
+    backgroundColor: warna.cokelat, borderRadius: 14, paddingHorizontal: 12, paddingVertical: 6,
+  },
 });

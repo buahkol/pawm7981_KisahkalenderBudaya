@@ -694,7 +694,7 @@
    "source_url": "https://id.wikipedia.org/wiki/Gedung_Sate"
   },
   {
-   "id": "evt_seed09",
+   "id": "evt_seed09", "featured_days": 28,
    "region_code": "32.73.05",
    "name": "Perayaan Imlek di Kelenteng Satya Budhi",
    "description": "Ibadah dan kegiatan budaya Tionghoa di salah satu kelenteng tertua Bandung.",
@@ -711,7 +711,7 @@
    "source_url": "https://id.wikipedia.org/wiki/Vihara_Satya_Budhi"
   },
   {
-   "id": "evt_seed10",
+   "id": "evt_seed10", "featured_days": 28,
    "region_code": "32.73.10",
    "name": "Kirab Cap Go Meh Bandung",
    "description": "Arak-arakan barongsai, liong, dan joli di pusat kota pada hari ke-15 Imlek.",
