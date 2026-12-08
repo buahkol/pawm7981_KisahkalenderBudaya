@@ -1,6 +1,6 @@
-// Filter chip M3: outline saat nonaktif, wadah sekunder + centang saat aktif.
+// Chip filter: selalu berisi warna (fill); yang sedang dipilih ditandai garis tepi (outline) warna utama.
+// Garis tepi 2dp selalu ada (transparan saat tidak dipilih) supaya ukuran chip tidak bergeser.
 import { Pressable } from 'react-native';
-import { Feather } from '@expo/vector-icons';
 import Teks from './Teks';
 import { m3 } from '../theme';
 
@@ -13,14 +13,13 @@ export default function Chip({ label, aktif, onPress }) {
       accessibilityRole="button"
       accessibilityState={{ selected: !!aktif }}
       style={({ pressed }) => ({
-        flexDirection: 'row', alignItems: 'center', gap: 6, height: 32, paddingHorizontal: 12,
-        borderRadius: m3.bentuk.sm,
-        backgroundColor: aktif ? c.secondaryContainer : pressed ? c.surfaceContainerHigh : 'transparent',
-        borderWidth: aktif ? 0 : 1, borderColor: c.outlineVariant,
+        justifyContent: 'center', height: 36, paddingHorizontal: 14,
+        borderRadius: m3.bentuk.sm + 4,
+        backgroundColor: pressed ? c.surfaceContainerHigh : 'rgba(255,252,246,0.9)',
+        borderWidth: 2, borderColor: aktif ? c.primary : 'transparent',
       })}
     >
-      {aktif && <Feather name="check" size={16} color={c.onSecondaryContainer} />}
-      <Teks gaya="labelLarge" warna={aktif ? c.onSecondaryContainer : c.onSurfaceVariant}>{label}</Teks>
+      <Teks gaya="labelLarge" tebal={aktif ? 'bold' : 'semibold'} warna={aktif ? c.primary : c.onSurfaceVariant}>{label}</Teks>
     </Pressable>
   );
 }
