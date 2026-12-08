@@ -63,9 +63,9 @@ export default function BerandaScreen({ navigation }) {
   useEffect(() => { ambilSorotan(); }, [ambilSorotan]);
   const segarkan = () => { ambilData(); ambilSorotan(); };
 
-  // Detail acara ada di tab Kalender; initial: false supaya tombol Kembali kembali ke daftar Kalender
-  const bukaAcara = (id) => navigation.navigate('KalenderTab', { screen: 'DetailAcara', params: { id }, initial: false });
-  const pasangSorotan = () => navigation.navigate('ProfilTab', { screen: 'AcaraSaya', initial: false });
+  // Dibuka di stack Beranda sendiri, jadi tombol Kembali langsung ke Beranda
+  const bukaAcara = (id) => navigation.navigate('DetailAcara', { id });
+  const pasangSorotan = () => navigation.navigate('AcaraSaya');
 
   // Penanda "Ada wisata terdekat": aturannya sama dengan Detail Kisah (tempatUntukKisah),
   // tapi cadangan "kecamatan yang sama" tidak dihitung karena belum tentu dekat.

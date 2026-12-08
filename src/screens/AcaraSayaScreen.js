@@ -36,7 +36,7 @@ export default function AcaraSayaScreen({ navigation }) {
 
   return (
     <Layar scroll>
-      <TombolKembali label="Profil" />
+      <TombolKembali label={navigation.getState().routes[0]?.name === 'Beranda' ? 'Beranda' : 'Profil'} />
       <Teks tebal="extrabold" ukuran={22}>Acara Saya</Teks>
       <Teks ukuran={13} warna={warna.redup}>Acara yang kamu ajukan ke Kalender Budaya</Teks>
 
