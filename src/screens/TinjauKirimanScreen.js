@@ -138,7 +138,8 @@ export default function TinjauKirimanScreen({ route, navigation }) {
 
   function putuskan(decision) {
     const masalah = validasi(decision);
-    if (masalah) { setErrorForm(masalah); return; }
+    setErrorForm(masalah);
+    if (masalah) return;
     const judul = { published: 'Terbitkan kisah ini?', needs_revision: 'Minta revisi?', rejected: 'Tolak kiriman ini?' }[decision];
     const label = { published: 'Terbitkan', needs_revision: 'Kirim', rejected: 'Tolak' }[decision];
     konfirmasi(judul, kiriman.title, label, () => kirimKeputusan(decision));
@@ -256,7 +257,7 @@ export default function TinjauKirimanScreen({ route, navigation }) {
       ) : (
         <>
           <Input label="Alasan atau catatan untuk penulis" placeholder="Wajib diisi kalau minta revisi atau menolak"
-            value={alasan} onChangeText={setAlasan} multiline maxLength={1000} />
+            value={alasan} onChangeText={(t) => { setAlasan(t); setErrorForm(null); }} multiline maxLength={1000} />
           {errorForm ? <Teks tebal="medium" ukuran={12} warna={warna.merah}>{errorForm}</Teks> : null}
           <Tombol label="Terbitkan" ikon="check" onPress={() => putuskan('published')}
             loading={mengirim === 'published'} disabled={!!mengirim} />

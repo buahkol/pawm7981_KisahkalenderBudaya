@@ -7,10 +7,15 @@ import { warna } from '../theme';
 import { dariISO, BULAN_PENDEK } from '../utils/tanggal';
 
 export default function KartuAcara({ acara, onPress }) {
-  const d = dariISO(acara.start_date);
+  // Acara yang berjalan lama (mis. pertunjukan harian setahun) lebih jujur ditampilkan dengan tanggal akhirnya
+  const mulai = dariISO(acara.start_date);
+  const selesai = dariISO(acara.end_date || acara.start_date);
+  const panjang = (selesai - mulai) / 86400000 >= 28;
+  const d = panjang ? selesai : mulai;
   return (
     <Pressable onPress={onPress} style={({ pressed }) => [styles.kartu, pressed && { opacity: 0.8 }]}>
       <View style={styles.tanggal}>
+        {panjang && <Teks tebal="semibold" ukuran={9} warna={warna.krem}>s.d.</Teks>}
         <Teks tebal="bold" ukuran={20} warna={warna.putih}>{String(d.getDate()).padStart(2, '0')}</Teks>
         <Teks tebal="semibold" ukuran={10} warna={warna.krem}>{BULAN_PENDEK[d.getMonth()]}</Teks>
       </View>

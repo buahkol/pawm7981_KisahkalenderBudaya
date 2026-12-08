@@ -50,7 +50,8 @@ export default function RegisterScreen() {
       <Input label="Email" placeholder="nama@email.com" value={form.email} onChangeText={ubah('email')}
         keyboardType="email-address" autoCapitalize="none" error={error.email} />
       <Input label="Kata sandi" placeholder="Minimal 8 karakter" value={form.password} onChangeText={ubah('password')} secureTextEntry error={error.password} />
-      <Input label="Ulangi kata sandi" placeholder="Ketik ulang" value={form.ulang} onChangeText={ubah('ulang')} secureTextEntry error={error.ulang} />
+      <Input label="Ulangi kata sandi" placeholder="Ketik ulang" value={form.ulang} onChangeText={ubah('ulang')} secureTextEntry error={error.ulang}
+        returnKeyType="go" onSubmitEditing={daftar} />
       {error.umum ? <Teks tebal="medium" ukuran={12} warna={warna.merah}>{error.umum}</Teks> : null}
       <View style={{ height: 4 }} />
       <Tombol label="Daftar" onPress={daftar} loading={loading} />

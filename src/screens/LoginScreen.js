@@ -50,7 +50,8 @@ export default function LoginScreen({ navigation }) {
           <Input label="Email" placeholder="nama@email.com" value={email} onChangeText={setEmail}
             keyboardType="email-address" autoCapitalize="none" error={error.email} />
           <Input label="Kata sandi" placeholder="Minimal 8 karakter" value={password} onChangeText={setPassword}
-            secureTextEntry error={error.password} />
+            secureTextEntry error={error.password}
+            returnKeyType="go" onSubmitEditing={masuk} />
           {error.umum ? <Teks tebal="medium" ukuran={12} warna={warna.merah} style={{ textAlign: 'center' }}>{error.umum}</Teks> : null}
           <Tombol label="Masuk" onPress={masuk} loading={loading} />
           <Tombol label="Daftar akun baru" sekunder onPress={() => navigation.navigate('Register')} />

@@ -12,6 +12,7 @@ import {
 } from '@expo-google-fonts/plus-jakarta-sans';
 import { AuthProvider } from './src/context/AuthContext';
 import AppNavigator from './src/navigation/AppNavigator';
+import DialogHost from './src/components/DialogHost';
 import { warna } from './src/theme';
 
 export default function App() {
@@ -35,6 +36,7 @@ export default function App() {
     <SafeAreaProvider>
       <AuthProvider>
         <AppNavigator />
+        <DialogHost />
         <StatusBar style="dark" />
       </AuthProvider>
     </SafeAreaProvider>

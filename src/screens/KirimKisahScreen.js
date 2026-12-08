@@ -3,7 +3,7 @@
 //   isi 150 sampai 3000 karakter, minimal satu sumber ATAU tandai pengetahuan lisan.
 // Dipakai juga untuk merevisi kiriman draf/"perlu revisi": navigation.navigate('RevisiKiriman', { kiriman })
 import { useEffect, useState } from 'react';
-import { View, Pressable, Switch, Alert, Platform, StyleSheet } from 'react-native';
+import { View, Pressable, Switch, StyleSheet } from 'react-native';
 import { Feather } from '@expo/vector-icons';
 import Layar from '../components/Layar';
 import Teks from '../components/Teks';
@@ -96,15 +96,10 @@ export default function KirimKisahScreen({ navigation, route }) {
       await ApiService.submitStory(data);
       setForm(FORM_KOSONG);
       setCariWilayah('');
-      // Alert dengan beberapa tombol tidak tampil di versi web, jadi di web cukup pesan biasa
-      if (Platform.OS === 'web') {
-        beriTahu('Terkirim', 'Kisahmu sedang dirapikan AI lalu dicek kurator. Pantau di Profil > Kiriman Saya.');
-      } else {
-        Alert.alert('Terkirim', 'Kisahmu sedang dirapikan AI lalu dicek kurator.', [
-          { text: 'Lihat kiriman', onPress: () => navigation.navigate('ProfilTab', { screen: 'KirimanSaya' }) },
-          { text: 'OK' },
-        ]);
-      }
+      beriTahu('Terkirim', 'Kisahmu sedang dirapikan AI lalu dicek kurator. Pantau di Profil > Kiriman Saya.', {
+        label: 'Lihat kiriman',
+        onPress: () => navigation.navigate('ProfilTab', { screen: 'KirimanSaya' }),
+      });
     } catch (err) {
       // Error dari backend (misal 422) ditampilkan di atas tombol
       setError({ umum: err.details?.length ? err.details.join('\n') : err.message });
