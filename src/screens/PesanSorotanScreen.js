@@ -188,7 +188,7 @@ export default function PesanSorotanScreen({ route }) {
           )}
 
           {terakhir && !order && (terakhir.status === 'rejected' || terakhir.status === 'expired') && (
-            <View style={[styles.info, { backgroundColor: '#FDECEC' }]}>
+            <View style={[styles.info, { backgroundColor: m3.warna.errorContainer }]}>
               <Feather name="info" size={18} color={warna.merah} />
               <Teks ukuran={13} style={{ flex: 1 }}>
                 {terakhir.status === 'rejected'
@@ -308,7 +308,7 @@ const styles = StyleSheet.create({
   info: { flexDirection: 'row', gap: 10, alignItems: 'flex-start', backgroundColor: warna.abuMenu, borderRadius: m3.bentuk.lg, padding: 14 },
   kartu: { backgroundColor: m3.warna.surfaceContainerLow, borderWidth: 1, borderColor: m3.warna.outlineVariant, borderRadius: m3.bentuk.lg, padding: 14, gap: 10 },
   pilihan: { flexDirection: 'row', gap: 8, flexWrap: 'wrap' },
-  garis: { height: 1, backgroundColor: '#EBD9C2' },
+  garis: { height: 1, backgroundColor: m3.warna.outlineVariant },
   baris: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', gap: 12 },
   judulBaris: { flexDirection: 'row', alignItems: 'center', gap: 8 },
   salin: { flexDirection: 'row', alignItems: 'center', gap: 10 },

@@ -124,7 +124,7 @@ export default function AntreanSorotanScreen({ navigation }) {
 
 const styles = StyleSheet.create({
   kartu: { backgroundColor: m3.warna.surfaceContainerLow, borderWidth: 1, borderColor: m3.warna.outlineVariant, borderRadius: m3.bentuk.lg, padding: 14, gap: 8 },
-  garis: { height: 1, backgroundColor: '#EBD9C2' },
+  garis: { height: 1, backgroundColor: m3.warna.outlineVariant },
   baris: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', gap: 12 },
   duaTombol: { flexDirection: 'row', gap: 10 },
 });
