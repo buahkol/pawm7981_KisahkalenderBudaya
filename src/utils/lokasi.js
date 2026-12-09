@@ -68,6 +68,10 @@ function tempatKisah(katalog, kisah, titikKisah) {
 //           tempat kisah. Kalau itu pun tidak ada, pakai kecamatan yang sama.
 // Daftar kisah (Beranda) hanya punya ringkasan, jadi yang dicocokkan adalah summary.
 export function tempatUntukKisah(katalog, kisah, { radiusKm = 5, maksLain = 3 } = {}) {
+  // Kisah kuliner tidak terikat satu lokasi wisata spesifik, jadi tidak menampilkan wisata di sekitar.
+  if (kisah?.type === 'kuliner') {
+    return { lokasi: [], lain: [], judulLain: '', dariKecamatan: false };
+  }
   const titikKisah = kisah.location && kisah.location.lat != null ? kisah.location : null;
 
   const tepat = tempatKisah(katalog, kisah, titikKisah);

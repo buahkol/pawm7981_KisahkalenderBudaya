@@ -80,6 +80,18 @@ describe('utils/lokasi (data Katalog Tempat Jelajah Rute)', () => {
     expect(t.dariKecamatan).toBe(true);
   });
 
+  test('tempatUntukKisah: kisah kuliner tidak menampilkan wisata di sekitar', () => {
+    const t = tempatUntukKisah(katalog, {
+      type: 'kuliner',
+      title: 'Batagor di Gedung Sate',
+      region_code: '32.73.20',
+      location: { lat: gedungSate.lat, lon: gedungSate.lon },
+    });
+    expect(t.lokasi).toEqual([]);
+    expect(t.lain).toEqual([]);
+    expect(t.dariKecamatan).toBe(false);
+  });
+
   test('formatJarak dan statusBuka', () => {
     expect(formatJarak(0.45)).toBe('450 m');
     expect(formatJarak(2.94)).toBe('2,9 km');
