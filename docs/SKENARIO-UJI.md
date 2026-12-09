@@ -6,6 +6,8 @@ Dasar penyusunan: kode aplikasi di repo ini dan backend `tst7981_KisahKalenderBu
 
 **Pembaruan 9 Des 2026:** semua temuan di bagian 8 sudah diperbaiki di aplikasi dan backend. Keputusan yang diambil (pertanyaan, pilihan, dan jawaban) dicatat di bagian 9. Hasil yang diharapkan di test case bertanda temuan sudah ditulis ulang menurut perilaku setelah perbaikan. Perilaku lama disebut singkat sebagai "Sebelum perbaikan".
 
+**Putaran kedua, 9 Des 2026:** uji ulang end-to-end semua alur pengguna dan kurator setelah perbaikan di atas menemukan 11 masalah baru. Temuan, cara mengujinya, keputusan, dan status perbaikannya ada di bagian 11. Semuanya sudah diperbaiki.
+
 ## 1. Prasyarat
 
 - Backend lokal dengan DB sementara (jangan ke produksi, tes menulis data). `SOROTAN_BANK`, `SOROTAN_ACCOUNT_NUMBER`, `SOROTAN_ACCOUNT_NAME` terisi, `MAX_SUBMISSIONS_PER_DAY=5`, `SOROTAN_PRICE_PER_WEEK=99000`, `SOROTAN_PAYMENT_HOURS=24`.
@@ -115,7 +117,7 @@ Layar: `PesanSorotanScreen.js`, `AntreanSorotanScreen.js`, `DetailAcaraScreen.js
 | SR-06 | Slot wilayah penuh | 3 acara di wilayah budaya yang sama sudah Sorotan atau punya pesanan berjalan. Pesan untuk acara ke-4. | "Slot Sorotan wilayah ini penuh (maks. 3)". |
 | SR-07 | Pembayaran belum dibuka | Kosongkan `SOROTAN_BANK`, restart, buka Pasang Sorotan. | Kotak "Pembayaran Sorotan belum dibuka". Tidak ada tombol pesan. |
 | SR-08 | Acara belum terbit | Lihat Acara Saya untuk acara yang menunggu. | Tombol Pasang Sorotan tidak muncul. |
-| SR-09 | Kurator memesan untuk acaranya | K1 membuat acara, memesan Sorotan, konfirmasi transfer, lalu membuka Verifikasi Sorotan. | K1 tidak bisa memverifikasi pesanannya sendiri (403). K2 bisa. |
+| SR-09 | Kurator dan Sorotan **[Temuan R6]** | K1 membuat acara, buka Detail Acaranya, lalu pesan Sorotan lewat API. | Detail Acara tidak menampilkan tombol Pasang Sorotan untuk kurator. API: 403 "Kurator tidak bisa memesan Sorotan", karena kurator yang memverifikasi pembayaran. Sebelum perbaikan: API menerima pesanan kurator (hanya verifikasinya yang harus oleh kurator lain). |
 | SR-10 | Batas 3 pesanan berjalan per pengguna | P buat pesanan untuk 4 acara berbeda tanpa membayar. | Pesanan ke-4: "Maksimal 3 pesanan Sorotan berjalan sekaligus". |
 | SR-11 | Nama pengirim kosong | Tekan Saya Sudah Transfer dengan nama kosong atau 1 huruf. | "Isi nama pemilik rekening pengirim". Tidak ada request. |
 | SR-12 | Ubah acara saat Sorotan aktif **[Temuan T2]** | Setelah SR-01, P mengubah deskripsi acara. Tunggu 3 hari (atau ubah `featured_paused_since` di DB), lalu kurator menyetujui perubahannya. | Dialog ubah menyebut Sorotan dijeda dan sisa harinya dilanjutkan. Selama ditinjau: acara hilang dari Sorotan Beranda dan Kalender, Acara Saya menulis "Sorotan dijeda...", slot wilayahnya tetap dipegang. Setelah disetujui: `featured_until` bergeser 3 hari, jadi tidak ada hari yang hilang. Sebelum perbaikan: masa Sorotan tetap berjalan selama ditinjau. |
@@ -271,3 +273,103 @@ Tes otomatis yang ditambahkan atau diubah:
 - Backend: `tests/test_perbaikan.py`, mencakup T1, T2, T3, S7, dan T4. Selain itu `test_change_password` di `tests/test_flow.py` (S4). Hasil: 91 tes lulus.
 - Aplikasi: `__tests__/ApiService.test.js` (T5, S4, S5, S6, R5), `__tests__/komponen.test.js` (T1, S2, S3, S5, S6), dan `__tests__/editProfil.test.js` (S4, R3, R5). Hasil: 49 tes lulus.
 - Test case manual di bagian 2–7 belum dijalankan ulang di perangkat.
+
+## 11. Putaran kedua: uji ulang end-to-end (9 Des 2026)
+
+Dasar: aplikasi commit `e2697c8` dan backend commit `7220cab`. Setiap temuan dibuktikan dengan salah satu dari dua cara:
+- skrip yang menjalankan alur W, P, K1, dan K2 langsung ke backend asli (FastAPI `TestClient`, DB sementara, Sorotan dibuka);
+- membaca data dari server produksi, tanpa menulis apa pun.
+
+Tingkat memakai arti yang sama dengan bagian 8. Kolom "Bukti" berisi hasil yang benar-benar keluar saat diuji.
+
+### 11.1 Test case baru
+
+| ID | Kasus | Langkah | Hasil yang diharapkan | Bukti (sebelum perbaikan) |
+|---|---|---|---|---|
+| SR-17 | Acara dihapus saat transfer menunggu verifikasi **[T6]** | P pesan Sorotan dan konfirmasi transfer. K1 hapus acaranya. K1 buka Verifikasi Sorotan. P buka Acara Saya. | Kurator melihat bahwa acaranya sudah dihapus dan hanya bisa menolak (refund). P tetap bisa melihat pesanannya beserta keputusan dan alasannya. | Kartu antrean menulis "Acara sedang dicek ulang... Setujui acaranya dulu di Antrean Acara". Aktifkan: 404 "Acara tidak ditemukan". Lihat acara: 404. P: acara hilang dari Acara Saya, Pasang Sorotan 404, dan tidak ada layar daftar pesanan. |
+| SR-18 | Pesanan berjalan lalu acara diubah **[T7]** | P buat pesanan (belum klik "sudah transfer"), lalu ubah acara. Buka Pasang Sorotan. Ulangi dengan pesanan yang sudah dikonfirmasi transfer, lalu K1 tolak perubahan acaranya. | P tetap bisa menyelesaikan atau membatalkan pesanannya. Dialog ubah acara menyebut pesanan yang berjalan. | Layar hanya menulis "Tunggu acaramu disetujui kurator dulu" dan langkah transfer hilang, jadi pesanan kedaluwarsa 24 jam kemudian. API tetap menerima "sudah transfer" untuk acara yang ditolak (200). Aktifkan saat acara ditinjau: 409. |
+| KS-20 | Terbit sebelum AI selesai **[T8]** | W kirim kisah yang isinya sama dengan kisah terbit. Saat status AI masih "antre" atau "berjalan", K1 tekan Terbitkan. | Kandidat duplikat sudah ada sejak kiriman masuk, dan Terbitkan wajib memilih berbeda, tautkan, atau duplikat. | 200, terbit tanpa `duplicate_resolution`. Ada 2 kisah dengan judul sama. Setelah AI selesai, kiriman yang sama punya 1 kandidat duplikat. |
+| SR-19 | Acara bersorotan diubah lalu ditolak **[S8]** | Setelah SR-01, P ubah acara. K1 tolak dengan alasan. Buka Acara Saya dan Pasang Sorotan. | Jelas apa yang terjadi pada sisa hari Sorotan yang sudah dibayar. | `status=rejected`, `featured_paused_since` tetap terisi, `featured_until` beku. Acara Saya dan Pasang Sorotan menulis "dijeda selama ditinjau" padahal acara sudah ditolak. |
+| SR-20 | Verifikasi terlambat **[S9]** | Acara 1–7 hari lagi (selesai 16 Des). P pesan 2 minggu dan transfer. K1 verifikasi 6 hari kemudian. | Hari Sorotan yang dibayar tidak jatuh setelah acara selesai. | Dipesan 2 minggu (8 hari tersisa dibulatkan ke atas). `featured_until` = 28 Des, jadi dari 14 hari yang dibayar hanya 2 hari acara masih tampil. |
+| AC-20 | Acara tahunan dibuka dari luar Kalender **[S10]** | Buka acara tahunan dari Sorotan Beranda, Acara Saya, Antrean Acara, atau Verifikasi Sorotan. | Tanggal yang tampil adalah kemunculan berikutnya, sama dengan di Kalender. | Produksi: `evt_seed03` (Bandung Lautan Api) di Kalender 23 Mar 2027, sedangkan `GET /api/events/evt_seed03` tanpa tanggal memberi 23 Mar 2026. Detail menghitung cuaca dan tanggal header dari 2026. |
+| KS-21 | Tautkan versi lain **[S11]** | K1 terbitkan kiriman dengan pilihan "Versi lain, tautkan". Buka kedua kisah. | Pembaca melihat tautan ke versi lain. | `related_story_ids` kisah baru = `[kisah lama]`, kisah lama = `[]`. Tidak ada layar yang menampilkannya. Setelah kisah lama diturunkan, tautannya tetap ada. |
+| KS-22 | Pilih "Duplikat, tolak" lalu Terbitkan **[S12]** | K1 pilih "Duplikat, tolak" pada kandidat, kosongkan alasan, tekan Terbitkan. | Tombol dan dialog jelas bahwa ini menolak, dan alasan diminta sebelum dialog. | Dialog "Terbitkan kisah ini?", lalu 422 "Alasan wajib diisi untuk tolak atau minta revisi". |
+| SR-21 | Kurator dan Sorotan untuk acaranya sendiri **[R6]** | K1 buat acara, buka Detail Acara. Lewat API, pesan Sorotan. | Aplikasi dan API sepakat. | API 201 (pesanan dibuat), tapi tombol Pasang Sorotan disembunyikan untuk kurator. |
+| AC-21 | Alasan penolakan di Detail Acara **[R7]** | K1 tolak acara P dengan alasan. P buka acaranya dari Acara Saya. | Alasan tampil juga di Detail Acara. | Detail hanya menulis "Acara ditolak kurator."; alasan hanya ada di kartu Acara Saya. |
+| KS-23 | Kiriman terbit di Kiriman Saya **[R8]** | W ketuk kiriman berstatus Terbit. | Kisahnya terbuka. | Kartu tidak bisa diketuk (hanya draf dan perlu revisi). |
+
+Yang diuji dan **tidak** bermasalah:
+- Kurator yang diturunkan langsung ditolak 403 dengan token lamanya.
+- Sesi lama ditolak setelah sandi diganti.
+- Revisi tidak dihitung dua kali dalam batas 5 kiriman per hari.
+- Kisah yang diturunkan hilang dari simpanan pembaca.
+- Kiriman yang gagal validasi tidak meninggalkan draf.
+- Memperpanjang Sorotan yang sedang dijeda ditolak dengan jelas (409).
+
+### 11.2 Temuan
+
+**Tinggi**
+
+**T6. Acara dihapus saat transfer Sorotan menunggu verifikasi.** `AntreanSorotanScreen.js` menganggap setiap `event_status` selain `published` sebagai "sedang dicek ulang". `decide_order()` memanggil `_get_event()`, yang menolak acara berstatus `deleted`, jadi tombol Aktifkan dibalas 404. Penyelenggara tidak punya jalan melihat pesanannya. Acaranya hilang dari `/events/mine`, `GET /events/{id}/sorotan` dibalas 404, dan aplikasi tidak memakai `GET /api/me/sorotan-orders`. Akibatnya alasan penolakan dan kabar refund tidak sampai.
+
+**T7. Pesanan Sorotan berjalan saat acaranya diubah.** `PesanSorotanScreen.js` memeriksa `acara.status !== 'published'` sebelum menampilkan langkah pesanan, sehingga langkah transfer tidak tampil. `confirm_transfer()` tidak memeriksa status acara. Dialog Ubah Acara di `DetailAcaraScreen.js` tidak menyebut pesanan.
+
+**T8. Cek duplikat bergantung pada selesainya tugas AI.** `find_duplicates()` hanya dijalankan di dalam `run_assist()` (`app/ai.py`). `curation_check()` (`app/domain.py`) hanya memeriksa `ai_assist.duplicate_candidates`. Selama AI antre atau berjalan, aturan "duplikat wajib diputuskan" tidak berlaku. Perbaikan yang jelas: hitung kandidat duplikat secara langsung saat kiriman masuk (pencarian di database, tidak butuh AI), sehingga tidak bergantung pada AI.
+
+**Sedang**
+
+**S8. Acara bersorotan yang perubahannya ditolak.** `decide_event()` tidak menyentuh `featured_paused_since` saat menolak. Sisa hari Sorotan baru kembali kalau P mengajukan ulang dan disetujui, tapi tidak ada layar yang menjelaskan ini. Teks "dijeda selama ditinjau" di `AcaraSayaScreen.js` dan `PesanSorotanScreen.js` salah untuk acara yang ditolak.
+
+**S9. Batas minggu dihitung saat memesan, masa tayang dihitung saat diverifikasi.** `create_order()` memakai `sorotan_window()` dari hari pesanan dibuat. `apply_feature()` mulai menghitung dari hari diverifikasi, tanpa batas akhir acara. Pembulatan ke atas juga memaksa membayar minggu penuh untuk sisa beberapa hari.
+
+**S10. Detail acara tahunan tanpa tanggal kemunculan.** Hanya `KalenderScreen.js` yang mengirim `start_date` dan `end_date` ke DetailAcara. `BerandaScreen.js` (Sorotan), `AcaraSayaScreen.js`, `AntreanAcaraScreen.js`, dan `AntreanSorotanScreen.js` hanya mengirim `id`, sedangkan `GET /api/events/{id}` memberi tanggal tahun dasar.
+
+**S11. "Versi lain, tautkan" tanpa efek yang terlihat.** `related_story_ids` diisi oleh `decide()`, tapi tidak pernah dipakai di aplikasi. Tautannya satu arah, dan tidak dibersihkan saat kisah diturunkan.
+
+**S12. Duplikat dengan tombol Terbitkan.** Backend (`decide()`) mengubah `published` + `duplicate` menjadi `rejected` dan meminta alasan. `validasi()` di `TinjauKirimanScreen.js` tidak tahu aturan itu.
+
+**Rendah**
+
+**R6.** Kurator bisa memesan Sorotan untuk acaranya lewat API, tapi `milikSaya` di `DetailAcaraScreen.js` mengecualikan kurator.
+
+**R7.** `review_note` tidak ditampilkan di Detail Acara.
+
+**R8.** Kiriman berstatus Terbit di Kiriman Saya tidak membuka kisahnya (`story_id` sudah ada di data).
+
+### 11.3 Keputusan perbaikan
+
+Pilihan bertanda *(saran)* adalah rekomendasi saat ditanyakan.
+
+| Temuan | Pertanyaan | Pilihan | Dipilih |
+|---|---|---|---|
+| T7 | Penyelenggara sudah memesan Sorotan (mungkin sudah transfer), lalu mengubah acaranya. Langkah transfer hilang dari layar dan pesanan kedaluwarsa dalam 24 jam. Aturan mana? | (1) Pesanan tetap terlihat *(saran)*: langkah transfer dan batal tetap tampil walau acara ditinjau, dialog Ubah Acara menyebut pesanannya, kurator mengaktifkan setelah acara disetujui, dan kalau acara ditolak pesanan yang sudah ditransfer ditolak dan dananya dikembalikan. (2) Tahan ubah acara: acara tidak bisa diubah selama ada pesanan berjalan (409). (3) Batalkan otomatis pesanan yang belum dikonfirmasi transfer. | **Pesanan tetap terlihat** |
+| S8 | Acara bersorotan diubah lalu perubahannya ditolak. Sisa hari Sorotan membeku tanpa penjelasan. | (1) Tahan dan jelaskan *(saran)*: sisa hari disimpan dan dilanjutkan kalau acara diajukan ulang lalu disetujui, dan layar menjelaskannya. (2) Kembali ke versi lama: penolakan memulihkan versi terbit sebelumnya dan Sorotan langsung lanjut. (3) Hangus, diperingatkan di dialog Ubah Acara. | **Tahan dan jelaskan** |
+| S9 | Batas minggu dihitung saat memesan, masa tayang mulai saat diverifikasi. Bayar 2 minggu bisa hanya tampil 2 hari. | (1) Per hari dan selisih *(saran)*: harga per hari, dibatasi sisa hari acara, dan antrean menulis selisih yang harus dikembalikan kalau verifikasi terlambat. (2) Per minggu dan wajib tolak: antrean memperingatkan, kurator menolak dan mengembalikan dana penuh. (3) Cukup peringatan di antrean kurator: "tayang sampai X, acara selesai Y". | **Cukup peringatan** |
+| S11 | "Versi lain, tautkan" menyimpan tautan yang tidak tampil di mana pun. | (1) Tampilkan di Detail Kisah *(saran)*: bagian "Versi lain dari kisah ini", tautan dua arah, dibersihkan saat kisah diturunkan. (2) Hapus pilihan tautkan. | **Tampilkan di Detail Kisah** |
+| R6 | Kurator bisa memesan Sorotan untuk acaranya sendiri lewat API (sesuai SR-09), tapi tombolnya disembunyikan di aplikasi. Mana yang benar? | (1) Tampilkan tombolnya *(saran)*: kurator lain yang memverifikasi. (2) Larang di backend: API 403, SR-09 diubah. | **Larang di backend.** SR-09 perlu ditulis ulang setelah perbaikan. |
+
+T6, T8, S10, S12, R7, dan R8 diperbaiki tanpa pertanyaan karena perbaikannya jelas dari uraian temuan.
+
+### 11.4 Status perbaikan dan pengujian
+
+Kolom "Bukti" di 11.1 menggambarkan keadaan sebelum perbaikan. Hasil yang diharapkan di kolom sebelumnya adalah perilaku setelah perbaikan.
+
+| Temuan | Perbaikan | Tempat perubahan utama |
+|---|---|---|
+| T6 | Antrean Sorotan memberi pesan per keadaan acara. Untuk acara yang dihapus: "Acara sudah dihapus. Tolak pesanan ini dan kembalikan dananya.", tombol Aktifkan mati, dan tombol Lihat acara disembunyikan. Backend membalas 409 dengan pesan yang sama. Setiap pesanan membawa `event_status`, dan Acara Saya menampilkan "Pesanan Sorotan untuk acara yang dihapus" beserta status dan catatan kurator. | Backend: `routers/sorotan.py`. Aplikasi: `AntreanSorotanScreen.js`, `AcaraSayaScreen.js`, `ApiService.getPesananSorotanSaya()` |
+| T7 | Pasang Sorotan tetap menampilkan pesanan yang berjalan, sehingga transfer, konfirmasi, dan batal tetap bisa saat acara ditinjau atau ditolak, dengan keterangan kapan Sorotan bisa diaktifkan. Dialog Ubah Acara menyebut pesanan yang berjalan. Untuk acara yang ditolak, kurator mendapat pesan "tunggu diajukan ulang, atau tolak dan kembalikan dana". | Backend: `decide_order()`. Aplikasi: `PesanSorotanScreen.js`, `DetailAcaraScreen.js`, `AntreanSorotanScreen.js` |
+| T8 | Kandidat duplikat dicari di database saat kiriman masuk (`_submit()`) dan disimpan di `ai_assist.duplicate_candidates` sebelum tugas AI berjalan. Kiriman lama yang belum punya kandidat dicek saat kurator memutuskan. Tinjau Kiriman memuat ulang kandidatnya kalau backend menolak dengan `duplicate_unresolved`. | Backend: `routers/curation.py`. Aplikasi: `TinjauKirimanScreen.js` |
+| S8 | Sisa hari tetap ditahan. Acara Saya, Pasang Sorotan, Detail Acara (bagian Acara Saya), dan Antrean Acara menjelaskan: saat ditinjau "dijeda; sisa N hari dilanjutkan mulai hari disetujui", saat ditolak "berhenti; sisa N hari dilanjutkan setelah diajukan ulang dan disetujui". | Aplikasi: `utils/sorotan.js`, `AcaraSayaScreen.js`, `PesanSorotanScreen.js`, `DetailAcaraScreen.js`, `AntreanAcaraScreen.js` |
+| S9 | Antrean Sorotan menulis "Kalau diaktifkan sekarang, tayang sampai X; acara selesai Y" dan memperingatkan kalau masa tayang lewat akhir acara. Aturan harga tidak berubah. | Backend: `event_end` dan `featured_until_if_approved` di antrean. Aplikasi: `AntreanSorotanScreen.js` |
+| S10 | Detail Acara, Acara Saya, dan pratinjau Pasang Sorotan memakai kemunculan berikutnya untuk acara tahunan. Sorotan Beranda mengirim tanggal kemunculannya. | Aplikasi: `utils/tanggal.kemunculanBerikutnya()`, `DetailAcaraScreen.js`, `AcaraSayaScreen.js`, `PesanSorotanScreen.js`, `BerandaScreen.js` |
+| S11 | Tautan "versi lain" dibuat dua arah dan dilepas saat salah satu kisah diturunkan. Detail kisah membawa `related` (id, judul, jenis), dan Detail Kisah menampilkan "Versi lain dari kisah ini". | Backend: `routers/curation.py`, `routers/archive.py`. Aplikasi: `DetailKisahScreen.js` |
+| S12 | Setelah memilih "Duplikat, tolak", tombol Terbitkan menjadi "Tolak sebagai duplikat". Alasan diminta sebelum dialog, dan dialognya bertanya "Tolak sebagai duplikat?". | Aplikasi: `TinjauKirimanScreen.js` |
+| R6 | Backend menolak pesanan Sorotan dari kurator (403). SR-09 sudah ditulis ulang. | Backend: `create_order()`. Aplikasi: mock `pesanSorotan` |
+| R7 | Detail Acara menulis "Acara ditolak kurator. Alasan: ...". | Aplikasi: `DetailAcaraScreen.js` |
+| R8 | Kiriman berstatus Terbit di Kiriman Saya bertuliskan "Buka kisah" dan membuka kisahnya. | Aplikasi: `KirimanSayaScreen.js` |
+
+Tes otomatis:
+- Backend: `tests/test_putaran2.py` mencakup T6, T7, T8 (kiriman baru dan kiriman lama), S9, S11, dan R6. Selain itu `test_curator_cannot_order_sorotan` di `tests/test_sorotan.py` menggantikan tes lama yang membiarkan kurator memesan. Hasil: 98 tes lulus.
+- Aplikasi: `__tests__/putaran2.test.js` mencakup S10, S8, S12 dengan T8 (kandidat tampil walau AI masih antre), T6, T7, S9, R8, dan daftar pesanan acara yang dihapus. Hasil: 69 tes lulus.
+- Test case 11.1 belum dijalankan ulang secara manual di perangkat.
+

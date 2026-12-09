@@ -241,6 +241,19 @@ export default function DetailKisahScreen({ route, navigation }) {
           )}
         </Bagian>
 
+        {/* Versi lain dari kisah yang sama, ditautkan kurator saat menerbitkan (tautan dua arah) */}
+        {kisah.related?.length > 0 && (
+          <Bagian judul="Versi lain dari kisah ini">
+            {kisah.related.map((r) => (
+              <Pressable key={r.id} onPress={() => navigation.push('DetailKisah', { id: r.id })} accessibilityRole="link"
+                style={({ pressed }) => [styles.sumber, pressed && { opacity: 0.7 }]}>
+                <Feather name="book-open" size={15} color={warna.primer} style={{ marginTop: 2 }} />
+                <Teks ukuran={13} warna={warna.primer} style={{ flex: 1 }}>{r.title}</Teks>
+              </Pressable>
+            ))}
+          </Bagian>
+        )}
+
         {lokasi.length > 0 && (
           <Panel judul="Lokasi kisah ini" sumber={tempat.sumber}>
             {lokasi.map((x) => (

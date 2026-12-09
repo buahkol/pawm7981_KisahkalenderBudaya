@@ -46,9 +46,13 @@ export default function KirimanSayaScreen({ navigation }) {
             : items.map((s) => {
               const [label, w] = STATUS[s.status] || [s.status, warna.redup];
               const bisaRevisi = BISA_DIREVISI.has(s.status);
+              // Kiriman yang sudah terbit membuka kisahnya (layar kisah ada di tab Beranda, seperti Tersimpan)
+              const bisaDibuka = s.status === 'published' && !!s.story_id;
               return (
-                <Pressable key={s.id} disabled={!bisaRevisi}
-                  onPress={() => navigation.navigate('RevisiKiriman', { kiriman: s })}
+                <Pressable key={s.id} disabled={!bisaRevisi && !bisaDibuka}
+                  onPress={() => (bisaRevisi
+                    ? navigation.navigate('RevisiKiriman', { kiriman: s })
+                    : navigation.navigate('BerandaTab', { screen: 'DetailKisah', params: { id: s.story_id } }))}
                   style={({ pressed }) => [styles.kartu, pressed && { opacity: 0.8 }]}>
                   <Teks tebal="bold" ukuran={14}>{s.title}</Teks>
                   <View style={styles.baris}>
@@ -74,9 +78,11 @@ export default function KirimanSayaScreen({ navigation }) {
                   ) : s.status === 'in_review' && ['queued', 'running'].includes(s.ai_status) ? (
                     <Teks ukuran={12} warna={warna.redup}>AI sedang menyiapkan saran untuk kurator.</Teks>
                   ) : null}
-                  {bisaRevisi && (
+                  {(bisaRevisi || bisaDibuka) && (
                     <View style={styles.aksi}>
-                      <Teks tebal="semibold" ukuran={12} warna={warna.primer}>Revisi dan kirim ulang</Teks>
+                      <Teks tebal="semibold" ukuran={12} warna={warna.primer}>
+                        {bisaRevisi ? 'Revisi dan kirim ulang' : 'Buka kisah'}
+                      </Teks>
                       <Feather name="chevron-right" size={16} color={warna.primer} />
                     </View>
                   )}

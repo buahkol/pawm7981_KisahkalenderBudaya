@@ -22,7 +22,8 @@ import ApiService from '../services/ApiService';
 import { useAuth } from '../context/AuthContext';
 import { konfirmasi } from '../utils/konfirmasi';
 import { warna } from '../theme';
-import { formatPanjang, formatRentang, keISO, tambahHari, dariISO, BULAN_PENDEK } from '../utils/tanggal';
+import { formatPanjang, formatRentang, keISO, tambahHari, dariISO, BULAN_PENDEK, kemunculanBerikutnya } from '../utils/tanggal';
+import { teksSorotanDijeda } from '../utils/sorotan';
 import { bukaTautan, tautanAman } from '../utils/tautan';
 
 // Prakiraan cuaca Open-Meteo hanya ada untuk hari ini s.d. ~15 hari ke depan.
@@ -81,7 +82,8 @@ export default function DetailAcaraScreen({ route, navigation }) {
         setError(null);
         setAcara(a);
         const titik = { lat: a.location.lat, lon: a.location.lon };
-        const tanggal = tanggalPrakiraan(mulaiKalender || a.start_date, selesaiKalender || a.end_date);
+        const kemunculan = kemunculanBerikutnya(a);
+        const tanggal = tanggalPrakiraan(mulaiKalender || kemunculan.start_date, selesaiKalender || kemunculan.end_date);
         // API layanan lain dipanggil bersamaan. Kalau salah satu gagal,
         // layar tetap tampil (allSettled tidak membatalkan yang lain).
         const [c, f, t] = await Promise.allSettled([
@@ -105,18 +107,31 @@ export default function DetailAcaraScreen({ route, navigation }) {
   const cobaLagi = () => { setError(null); setPercobaan((n) => n + 1); };
 
   // Penyelenggara (bukan kurator) mengubah acaranya sendiri
-  function ubahSebagaiPenyelenggara() {
-    if (acara.status === 'published') {
-      const sorotan = acara.featured
-        ? `\n\nSorotan acara ini (sampai ${formatPanjang(acara.featured_until)}) dijeda selama ditinjau. `
-          + 'Setelah disetujui, sisa harinya dihitung lagi mulai hari itu, jadi tidak ada hari yang hilang.'
-        : '';
-      konfirmasi('Ubah acara?',
-        `Acara akan disembunyikan dari Kalender sampai kurator menyetujui perubahannya.${sorotan}`,
-        'Lanjut', () => navigation.navigate('FormAcara', { acara }));
-    } else {
+  async function ubahSebagaiPenyelenggara() {
+    if (acara.status !== 'published') {
       navigation.navigate('FormAcara', { acara });
+      return;
     }
+    // Pesanan Sorotan yang sedang berjalan tetap bisa dibayar atau dibatalkan selama acara ditinjau
+    let pesanan = null;
+    try {
+      pesanan = (await ApiService.getSorotanAcara(acara.id)).open_order;
+    } catch {
+      // tanpa info pesanan, dialog tetap tampil
+    }
+    const sorotan = acara.featured
+      ? `\n\nSorotan acara ini (sampai ${formatPanjang(acara.featured_until)}) dijeda selama ditinjau. `
+        + 'Setelah disetujui, sisa harinya dihitung lagi mulai hari itu, jadi tidak ada hari yang hilang.'
+      : '';
+    const teksPesanan = !pesanan ? ''
+      : pesanan.status === 'awaiting_payment'
+        ? '\n\nPesanan Sorotanmu yang belum dibayar tetap bisa dibayar atau dibatalkan di Pasang Sorotan. '
+          + 'Kurator mengaktifkannya setelah perubahan acara disetujui.'
+        : '\n\nTransfer Sorotanmu tetap menunggu verifikasi. Kurator mengaktifkannya setelah perubahan acara '
+          + 'disetujui. Kalau perubahan ditolak, kurator bisa menolak pesanan dan mengembalikan dananya.';
+    konfirmasi('Ubah acara?',
+      `Acara akan disembunyikan dari Kalender sampai kurator menyetujui perubahannya.${sorotan}${teksPesanan}`,
+      'Lanjut', () => navigation.navigate('FormAcara', { acara }));
   }
 
   function hapus() {
@@ -142,11 +157,14 @@ export default function DetailAcaraScreen({ route, navigation }) {
   if (!acara) return <Layar><TombolKembali /><Memuat /></Layar>;
 
   const ramai = acara.expected_attendance >= 5000;
-  const kunjungan = tanggalKunjungan(mulaiKalender || acara.start_date, selesaiKalender || acara.end_date);
   const milikSaya = !kurator && !!user && acara.created_by === user.id;
 
-  const mulai = mulaiKalender || acara.start_date;
-  const selesai = selesaiKalender || acara.end_date || mulai;
+  // Dari Kalender: tanggal kemunculan minggu itu. Dari tempat lain (Beranda, Acara Saya, antrean):
+  // kemunculan berikutnya, supaya acara tahunan tidak tampil dengan tanggal tahun dasarnya.
+  const kemunculan = kemunculanBerikutnya(acara);
+  const mulai = mulaiKalender || kemunculan.start_date;
+  const selesai = selesaiKalender || kemunculan.end_date || mulai;
+  const kunjungan = tanggalKunjungan(mulai, selesai);
   const durasi = Math.round((dariISO(selesai) - dariISO(mulai)) / 86400000) + 1;
   const tglMulai = dariISO(mulai);
 
@@ -177,7 +195,8 @@ export default function DetailAcaraScreen({ route, navigation }) {
             )}
             {acara.status && acara.status !== 'published' && (
               <Teks tebal="semibold" ukuran={12} warna={warna.merah} style={{ flex: 1 }}>
-                {acara.status === 'in_review' ? 'Menunggu tinjauan kurator, belum tampil di Kalender.' : 'Acara ditolak kurator.'}
+                {acara.status === 'in_review' ? 'Menunggu tinjauan kurator, belum tampil di Kalender.'
+                  : `Acara ditolak kurator.${acara.review_note ? ` Alasan: ${acara.review_note}` : ''}`}
               </Teks>
             )}
           </View>
@@ -253,6 +272,9 @@ export default function DetailAcaraScreen({ route, navigation }) {
       {milikSaya && (
         <View style={styles.kurator}>
           <Teks tebal="bold" ukuran={13} warna={warna.redup}>ACARA SAYA</Teks>
+          {acara.featured_paused_since ? (
+            <Teks ukuran={12} style={{ lineHeight: 18 }}>{teksSorotanDijeda(acara)}</Teks>
+          ) : null}
           {acara.status === 'published' && (
             <Tombol label={acara.featured ? 'Perpanjang Sorotan' : 'Pasang Sorotan di Beranda'} ikon="star"
               onPress={() => navigation.navigate('PesanSorotan', { id: acara.id })} />

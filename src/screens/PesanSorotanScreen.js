@@ -20,7 +20,8 @@ import { Memuat, PesanError } from '../components/Status';
 import ApiService from '../services/ApiService';
 import { warna } from '../theme';
 import { konfirmasi } from '../utils/konfirmasi';
-import { formatPanjang, formatWaktu, keISO, tambahHari, dariISO } from '../utils/tanggal';
+import { formatPanjang, formatWaktu, keISO, tambahHari, dariISO, kemunculanBerikutnya } from '../utils/tanggal';
+import { teksSorotanDijeda } from '../utils/sorotan';
 import { formatRupiah } from '../utils/uang';
 
 const LANGKAH = ['Pilih durasi', 'Transfer', 'Verifikasi'];
@@ -98,7 +99,10 @@ export default function PesanSorotanScreen({ route }) {
     let aktif = true;
     void percobaan;
     Promise.all([ApiService.getEvent(id), ApiService.getSorotanInfo(), ApiService.getSorotanAcara(id)])
-      .then(([acara, info, status]) => { if (aktif) { setData({ acara, info, status }); setError(null); } })
+      // Pratinjau memakai kemunculan berikutnya, supaya acara tahunan tidak tampil dengan tanggal tahun dasarnya
+      .then(([a, info, status]) => {
+        if (aktif) { setData({ acara: { ...a, ...kemunculanBerikutnya(a) }, info, status }); setError(null); }
+      })
       .catch((err) => { if (aktif) setError(err.message); });
     return () => { aktif = false; };
   }, [id, percobaan]));
@@ -139,6 +143,7 @@ export default function PesanSorotanScreen({ route }) {
   const { acara, info, status } = data;
   const order = status.open_order;
   const langkah = !order ? 0 : order.status === 'awaiting_payment' ? 1 : 2;
+  const belumTerbit = !!acara.status && acara.status !== 'published';
   const terakhir = status.history[0];
 
   // Perkiraan masa tayang kalau disetujui hari ini (perpanjangan dihitung dari akhir Sorotan yang berjalan)
@@ -169,19 +174,34 @@ export default function PesanSorotanScreen({ route }) {
             Pembayaran Sorotan belum dibuka. Hubungi kurator Kisah & Kalender Budaya untuk informasi.
           </Teks>
         </View>
-      ) : acara.status && acara.status !== 'published' ? (
+      ) : belumTerbit && !order ? (
         <View style={styles.info}>
           <Feather name="alert-circle" size={18} color={warna.primer} />
           <Teks ukuran={13} style={{ flex: 1 }}>
-            Sorotan hanya untuk acara yang sudah tampil di Kalender. Tunggu acaramu disetujui kurator dulu.
-            {status.featured_paused_since
-              ? ' Sorotanmu sedang dijeda selama perubahan ditinjau; sisa harinya dilanjutkan setelah disetujui.'
-              : ''}
+            {acara.status === 'rejected'
+              ? 'Sorotan hanya untuk acara yang tampil di Kalender. Acara ini ditolak kurator; ubah dan ajukan ulang dulu.'
+              : 'Sorotan hanya untuk acara yang sudah tampil di Kalender. Tunggu acaramu disetujui kurator dulu.'}
+            {acara.featured_paused_since ? ` ${teksSorotanDijeda(acara)}` : ''}
           </Teks>
         </View>
       ) : (
         <>
           <Langkah aktif={langkah} />
+
+          {/* Pesanan yang sudah dibuat tetap bisa dibayar atau dibatalkan walau acaranya sedang ditinjau ulang */}
+          {belumTerbit && (
+            <View style={styles.info}>
+              <Feather name="alert-circle" size={18} color={warna.primer} />
+              <Teks ukuran={13} style={{ flex: 1 }}>
+                {acara.status === 'rejected'
+                  ? 'Perubahan acaramu ditolak kurator, jadi Sorotan belum bisa diaktifkan. Ajukan ulang acaranya, '
+                    + 'atau kurator menolak pesanan ini dan mengembalikan dananya.'
+                  : 'Acaramu sedang dicek ulang kurator. Pesanan tetap bisa dibayar atau dibatalkan; Sorotan '
+                    + 'diaktifkan setelah perubahan acara disetujui.'}
+                {acara.featured_paused_since ? ` ${teksSorotanDijeda(acara)}` : ''}
+              </Teks>
+            </View>
+          )}
 
           {status.featured && (
             <View style={styles.info}>

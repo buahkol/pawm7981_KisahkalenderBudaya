@@ -235,7 +235,8 @@ function pesananMock(id) {
   const e = eventsMock().find((x) => x.id === o.event_id);
   return {
     ...o,
-    event_name: e ? e.name : '-',
+    event_name: e ? e.name : o.event_name_saved || '-',
+    event_status: mockState.acaraDihapus.has(o.event_id) ? 'deleted' : (e?.status || 'published'),
     ...(o.status === 'awaiting_payment' ? { payment: SOROTAN_MOCK_INFO.payment } : {}),
   };
 }
@@ -384,7 +385,9 @@ const ApiService = {
       await jeda();
       const s = mock.stories.find((x) => x.id === id);
       if (!s) throw new ApiError('Kisah tidak ditemukan', 404);
-      return { ...s, saved_by_me: mockState.saved.has(id) };
+      const related = (s.related_story_ids || []).map((rid) => mock.stories.find((x) => x.id === rid))
+        .filter(Boolean).map((x) => ({ id: x.id, title: x.title, type: x.type }));
+      return { ...s, related, saved_by_me: mockState.saved.has(id) };
     }
     return kkb(`/api/stories/${id}`, { auth: true });
   },
@@ -569,6 +572,16 @@ const ApiService = {
     return kkb('/api/events/mine', { auth: true });
   },
 
+  // Semua pesanan Sorotan saya, termasuk untuk acara yang sudah dihapus kurator (event_status 'deleted'):
+  // acara itu tidak muncul lagi di daftar acara, jadi keputusan kurator dan refund-nya dibaca dari sini.
+  async getPesananSorotanSaya() {
+    if (USE_MOCK) {
+      await jeda(200);
+      return { items: mockState.pesananSorotan.map((o) => pesananMock(o.id)).reverse() };
+    }
+    return kkb('/api/me/sorotan-orders', { auth: true });
+  },
+
   // Kurator: acara ajuan pengguna yang menunggu keputusan
   async getEventQueue() {
     if (USE_MOCK) { await jeda(); return { items: eventsMock().filter((e) => e.status === 'in_review') }; }
@@ -639,7 +652,9 @@ const ApiService = {
   async pesanSorotan(eventId, weeks) {
     if (USE_MOCK) {
       await jeda(500);
-      const { max_weeks, event_end } = jendelaSorotan(eventsMock().find((x) => x.id === eventId) || {});
+      if (mockState.user?.role === 'curator') throw new ApiError('Kurator tidak bisa memesan Sorotan', 403);
+      const acara = eventsMock().find((x) => x.id === eventId) || {};
+      const { max_weeks, event_end } = jendelaSorotan(acara);
       if (!max_weeks) throw new ApiError('Acara sudah selesai, Sorotan tidak bisa dipasang', 409);
       if (weeks > max_weeks) {
         throw new ApiError(`Acara selesai ${event_end}, jadi Sorotan paling lama ${max_weeks} minggu`, 422);
@@ -650,7 +665,7 @@ const ApiService = {
         id: `srt_${Date.now()}`, event_id: eventId, weeks, price_per_week: SOROTAN_MOCK_INFO.price_per_week,
         unique_code: kode, amount: weeks * SOROTAN_MOCK_INFO.price_per_week + kode, status: 'awaiting_payment',
         sender_name: null, transfer_note: null, decision_note: null, featured_until: null,
-        user_display: mockState.user?.display_name || 'Penyelenggara',
+        user_display: mockState.user?.display_name || 'Penyelenggara', event_name_saved: acara.name,
         expires_at: new Date(sekarang.getTime() + 24 * 3600 * 1000).toISOString(), created_at: sekarang.toISOString(),
       };
       mockState.pesananSorotan.push(o);
@@ -698,6 +713,9 @@ const ApiService = {
         throw new ApiError('Alasan wajib diisi saat menolak (mis. dana belum masuk)', 422);
       }
       const o = mockState.pesananSorotan.find((x) => x.id === orderId);
+      if (keputusan.decision === 'approved' && mockState.acaraDihapus.has(o.event_id)) {
+        throw new ApiError('Acara sudah dihapus. Tolak pesanan ini dan kembalikan dananya.', 409);
+      }
       let until = null;
       if (keputusan.decision === 'approved') until = (await ApiService.featureEvent(o.event_id, o.weeks)).featured_until;
       Object.assign(o, { status: keputusan.decision, decision_note: keputusan.reason || null, featured_until: until });

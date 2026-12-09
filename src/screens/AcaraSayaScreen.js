@@ -11,7 +11,19 @@ import TombolKembali from '../components/TombolKembali';
 import { Memuat, PesanError, Kosong } from '../components/Status';
 import ApiService from '../services/ApiService';
 import { warna } from '../theme';
-import { formatPanjang, formatRentang } from '../utils/tanggal';
+import { formatPanjang, formatRentang, kemunculanBerikutnya } from '../utils/tanggal';
+import { teksSorotanDijeda } from '../utils/sorotan';
+import { formatRupiah } from '../utils/uang';
+
+// Status pesanan Sorotan untuk acara yang sudah dihapus kurator
+const STATUS_PESANAN = {
+  awaiting_payment: 'Belum dibayar',
+  awaiting_verification: 'Menunggu verifikasi kurator',
+  approved: 'Disetujui',
+  rejected: 'Ditolak',
+  cancelled: 'Dibatalkan',
+  expired: 'Kedaluwarsa',
+};
 
 const STATUS = {
   in_review: ['Dicek kurator', warna.aksen],
@@ -21,12 +33,21 @@ const STATUS = {
 
 export default function AcaraSayaScreen({ navigation }) {
   const [items, setItems] = useState(null);
+  const [pesananTerhapus, setPesananTerhapus] = useState([]);
   const [error, setError] = useState(null);
 
   const ambil = useCallback(async () => {
     setError(null);
     try {
-      setItems((await ApiService.getMyEvents()).items);
+      const [acara, pesanan] = await Promise.all([
+        ApiService.getMyEvents(),
+        // Kalau daftar pesanan gagal dimuat, daftar acara tetap tampil
+        ApiService.getPesananSorotanSaya().catch(() => ({ items: [] })),
+      ]);
+      setItems(acara.items);
+      // Acara yang dihapus kurator hilang dari daftar acara, tapi pesanan Sorotannya tetap perlu terlihat
+      setPesananTerhapus(pesanan.items.filter((o) => o.event_status === 'deleted'
+        && ['awaiting_verification', 'approved', 'rejected'].includes(o.status)));
     } catch (err) {
       setError(err.message);
     }
@@ -63,7 +84,9 @@ export default function AcaraSayaScreen({ navigation }) {
                 <Pressable key={a.id} onPress={() => navigation.navigate('DetailAcara', { id: a.id })}
                   style={({ pressed }) => [styles.kartu, pressed && { opacity: 0.8 }]}>
                   <Teks tebal="bold" ukuran={14}>{a.name}</Teks>
-                  <Teks ukuran={12} warna={warna.redup}>{formatRentang(a.start_date, a.end_date)}</Teks>
+                  <Teks ukuran={12} warna={warna.redup}>
+                    {(({ start_date: m, end_date: s }) => formatRentang(m, s))(kemunculanBerikutnya(a))}
+                  </Teks>
                   <View style={styles.baris}>
                     <View style={[styles.status, { backgroundColor: w }]}>
                       <Teks tebal="bold" ukuran={10} warna={warna.putih}>{label.toUpperCase()}</Teks>
@@ -74,9 +97,7 @@ export default function AcaraSayaScreen({ navigation }) {
                       </Teks>
                     )}
                     {a.featured_paused_since ? (
-                      <Teks tebal="semibold" ukuran={11} warna={warna.redup}>
-                        Sorotan dijeda selama ditinjau, sisa harinya dilanjutkan setelah disetujui
-                      </Teks>
+                      <Teks tebal="semibold" ukuran={11} warna={warna.redup}>{teksSorotanDijeda(a)}</Teks>
                     ) : null}
                   </View>
                   {a.review_note ? <Teks ukuran={12} warna={warna.redup}>Catatan kurator: {a.review_note}</Teks> : null}
@@ -92,6 +113,24 @@ export default function AcaraSayaScreen({ navigation }) {
                 </Pressable>
               );
             })}
+
+      {pesananTerhapus.length > 0 && (
+        <View style={{ gap: 8 }}>
+          <Teks tebal="bold" ukuran={14}>Pesanan Sorotan untuk acara yang dihapus</Teks>
+          <Teks ukuran={12} warna={warna.redup}>
+            Acaranya dihapus kurator. Transfer yang belum diaktifkan ditolak dan dikembalikan oleh kurator.
+          </Teks>
+          {pesananTerhapus.map((o) => (
+            <View key={o.id} style={styles.kartu}>
+              <Teks tebal="bold" ukuran={14}>{o.event_name}</Teks>
+              <Teks ukuran={12} warna={warna.redup}>
+                {formatRupiah(o.amount)} · {o.weeks} minggu · {STATUS_PESANAN[o.status] || o.status}
+              </Teks>
+              {o.decision_note ? <Teks ukuran={12}>Catatan kurator: {o.decision_note}</Teks> : null}
+            </View>
+          ))}
+        </View>
+      )}
     </Layar>
   );
 }

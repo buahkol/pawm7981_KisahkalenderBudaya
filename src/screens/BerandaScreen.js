@@ -81,7 +81,8 @@ export default function BerandaScreen({ navigation }) {
 
   const bukaKisah = (id) => navigation.navigate('DetailKisah', { id });
   // Dibuka di stack Beranda sendiri, jadi tombol Kembali langsung ke Beranda
-  const bukaAcara = (id) => navigation.navigate('DetailAcara', { id });
+  // Tanggal kemunculan ikut dikirim, supaya acara tahunan tampil dengan tanggal tahun ini, bukan tahun dasarnya
+  const bukaAcara = (a) => navigation.navigate('DetailAcara', { id: a.id, start_date: a.start_date, end_date: a.end_date });
   const pasangSorotan = () => navigation.navigate('AcaraSaya');
   // urutan: 'popular' | 'newest', supaya "Lihat semua" membuka Jelajah dengan urutan bagian itu
   const bukaJelajah = (urutan = 'popular') => navigation.navigate('Jelajah', { urutan });
@@ -148,7 +149,7 @@ export default function BerandaScreen({ navigation }) {
                     <JudulBagian judul="Sorotan Acara" aksi="Pasang acaramu" ikonAksi="plus" onAksi={pasangSorotan} />
                     <ScrollView horizontal showsHorizontalScrollIndicator={false}
                       style={{ marginHorizontal: -16 }} contentContainerStyle={{ gap: 12, paddingHorizontal: 16, paddingBottom: 6 }}>
-                      {sorotan.map((a) => <KartuSorotan key={a.id} acara={a} onPress={() => bukaAcara(a.id)} />)}
+                      {sorotan.map((a) => <KartuSorotan key={a.id} acara={a} onPress={() => bukaAcara(a)} />)}
                     </ScrollView>
                   </View>
                 ) : (
