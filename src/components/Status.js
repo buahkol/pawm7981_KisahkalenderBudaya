@@ -8,7 +8,7 @@ import { warna } from '../theme';
 export function Memuat() {
   return (
     <View style={{ paddingVertical: 40, alignItems: 'center' }}>
-      <ActivityIndicator size="large" color={warna.cokelat} />
+      <ActivityIndicator size="large" color={warna.primer} />
     </View>
   );
 }

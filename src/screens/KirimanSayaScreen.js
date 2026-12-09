@@ -12,10 +12,10 @@ import { warna } from '../theme';
 // Status kiriman sesuai alur: draft -> in_review -> published / rejected / needs_revision
 const STATUS = {
   draft: ['Draf', warna.redup],
-  in_review: ['Dicek kurator', warna.tan],
+  in_review: ['Dicek kurator', warna.aksen],
   published: ['Terbit', warna.hijau],
   rejected: ['Ditolak', warna.merah],
-  needs_revision: ['Perlu revisi', warna.cokelat],
+  needs_revision: ['Perlu revisi', warna.primer],
 };
 
 // Kiriman berstatus ini bisa diubah lalu dikirim ulang ke kurator
@@ -60,8 +60,8 @@ export default function KirimanSayaScreen({ navigation }) {
                   {s.review?.reason ? <Teks ukuran={12} warna={warna.redup}>Catatan kurator: {s.review.reason}</Teks> : null}
                   {bisaRevisi && (
                     <View style={styles.aksi}>
-                      <Teks tebal="semibold" ukuran={12} warna={warna.cokelat}>Revisi dan kirim ulang</Teks>
-                      <Feather name="chevron-right" size={16} color={warna.cokelat} />
+                      <Teks tebal="semibold" ukuran={12} warna={warna.primer}>Revisi dan kirim ulang</Teks>
+                      <Feather name="chevron-right" size={16} color={warna.primer} />
                     </View>
                   )}
                 </Pressable>
@@ -72,7 +72,7 @@ export default function KirimanSayaScreen({ navigation }) {
 }
 
 const styles = StyleSheet.create({
-  kartu: { backgroundColor: warna.krem, borderRadius: 14, padding: 14, gap: 6 },
+  kartu: { backgroundColor: warna.es, borderRadius: 14, padding: 14, gap: 6 },
   baris: { flexDirection: 'row', alignItems: 'center', gap: 8 },
   status: { borderRadius: 6, paddingHorizontal: 8, paddingVertical: 3 },
   aksi: { flexDirection: 'row', alignItems: 'center', alignSelf: 'flex-end', gap: 2 },

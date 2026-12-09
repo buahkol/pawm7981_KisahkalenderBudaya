@@ -15,7 +15,7 @@ const PERAN = { contributor: 'Kontributor', curator: 'Kurator', admin: 'Admin' }
 function Menu({ ikon, label, onPress, angka }) {
   return (
     <Pressable onPress={onPress} style={({ pressed }) => [styles.menu, pressed && { opacity: 0.7 }]}>
-      <Feather name={ikon} size={18} color={warna.cokelat} />
+      <Feather name={ikon} size={18} color={warna.primer} />
       <Teks tebal="semibold" style={{ flex: 1 }}>{label}</Teks>
       {angka > 0 && (
         <View style={styles.angka}>
@@ -71,13 +71,13 @@ export default function ProfilScreen({ navigation }) {
       <Teks tebal="extrabold" ukuran={20}>{user?.display_name}</Teks>
       <Teks ukuran={13} warna={warna.redup}>{user?.email}</Teks>
       <View style={styles.peran}>
-        <Teks tebal="bold" ukuran={11} warna={warna.cokelat}>{PERAN[user?.role] || user?.role}</Teks>
+        <Teks tebal="bold" ukuran={11} warna={warna.primer}>{PERAN[user?.role] || user?.role}</Teks>
       </View>
 
       <View style={styles.statistik}>
         {[[jumlah.disimpan, 'Disimpan'], [jumlah.dikirim, 'Dikirim'], [user?.published_count ?? 0, 'Terbit']].map(([n, l]) => (
           <View key={l} style={styles.stat}>
-            <Teks tebal="extrabold" ukuran={18} warna={warna.cokelat}>{n}</Teks>
+            <Teks tebal="extrabold" ukuran={18} warna={warna.primer}>{n}</Teks>
             <Teks tebal="medium" ukuran={11} warna={warna.redup}>{l}</Teks>
           </View>
         ))}
@@ -105,12 +105,12 @@ export default function ProfilScreen({ navigation }) {
 }
 
 const styles = StyleSheet.create({
-  peran: { backgroundColor: warna.krem, borderRadius: 10, paddingHorizontal: 10, paddingVertical: 4 },
+  peran: { backgroundColor: warna.es, borderRadius: 10, paddingHorizontal: 10, paddingVertical: 4 },
   statistik: { flexDirection: 'row', gap: 12, alignSelf: 'stretch' },
-  stat: { flex: 1, height: 64, borderRadius: 14, backgroundColor: warna.krem, alignItems: 'center', justifyContent: 'center' },
+  stat: { flex: 1, height: 64, borderRadius: 14, backgroundColor: warna.es, alignItems: 'center', justifyContent: 'center' },
   angka: {
     minWidth: 22, height: 22, borderRadius: 11, paddingHorizontal: 6,
-    backgroundColor: warna.cokelat, alignItems: 'center', justifyContent: 'center',
+    backgroundColor: warna.primer, alignItems: 'center', justifyContent: 'center',
   },
   menu: {
     flexDirection: 'row', alignItems: 'center', gap: 10, backgroundColor: warna.abuMenu,

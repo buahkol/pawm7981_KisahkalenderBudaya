@@ -174,7 +174,7 @@ export default function FormAcaraScreen({ route, navigation }) {
         <View style={{ gap: 6 }}>
           <Teks tebal="semibold" ukuran={12}>Kecamatan</Teks>
           <View style={styles.wilayahTerpilih}>
-            <Feather name="map-pin" size={16} color={warna.cokelat} />
+            <Feather name="map-pin" size={16} color={warna.primer} />
             <Teks tebal="semibold" style={{ flex: 1 }}>
               {form.region.name}{form.region.kabkota ? `, ${form.region.kabkota}` : ''}
             </Teks>
@@ -251,7 +251,7 @@ const styles = StyleSheet.create({
   chips: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
   duaKolom: { flexDirection: 'row', gap: 10 },
   wilayahTerpilih: {
-    flexDirection: 'row', alignItems: 'center', gap: 8, backgroundColor: warna.krem,
+    flexDirection: 'row', alignItems: 'center', gap: 8, backgroundColor: warna.es,
     borderRadius: 20, paddingHorizontal: 14, paddingVertical: 12,
   },
   saran: { backgroundColor: warna.abuMenu, borderRadius: 12, paddingHorizontal: 14, paddingVertical: 10 },

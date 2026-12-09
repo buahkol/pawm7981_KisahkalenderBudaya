@@ -40,7 +40,7 @@ function Langkah({ aktif }) {
         const ini = i === aktif;
         return (
           <View key={l} style={styles.langkahItem}>
-            <View style={[styles.bulatan, (selesai || ini) && { backgroundColor: warna.cokelat }]}>
+            <View style={[styles.bulatan, (selesai || ini) && { backgroundColor: warna.primer }]}>
               {selesai ? <Feather name="check" size={12} color={warna.putih} />
                 : <Teks tebal="bold" ukuran={11} warna={ini ? warna.putih : warna.redup}>{i + 1}</Teks>}
             </View>
@@ -76,8 +76,8 @@ function Salin({ label, nilai, teksSalin, besar = false }) {
         <Teks tebal="extrabold" ukuran={besar ? 22 : 15} selectable>{nilai}</Teks>
       </View>
       <Pressable onPress={salin} hitSlop={8} style={styles.tombolSalin}>
-        <Feather name={tersalin ? 'check' : 'copy'} size={13} color={warna.cokelat} />
-        <Teks tebal="semibold" ukuran={12} warna={warna.cokelat}>{tersalin ? 'Tersalin' : 'Salin'}</Teks>
+        <Feather name={tersalin ? 'check' : 'copy'} size={13} color={warna.primer} />
+        <Teks tebal="semibold" ukuran={12} warna={warna.primer}>{tersalin ? 'Tersalin' : 'Salin'}</Teks>
       </Pressable>
     </View>
   );
@@ -161,14 +161,14 @@ export default function PesanSorotanScreen({ route }) {
 
       {!info.open ? (
         <View style={styles.info}>
-          <Feather name="clock" size={18} color={warna.cokelat} />
+          <Feather name="clock" size={18} color={warna.primer} />
           <Teks ukuran={13} style={{ flex: 1 }}>
             Pembayaran Sorotan belum dibuka. Hubungi kurator Kisah & Kalender Budaya untuk informasi.
           </Teks>
         </View>
       ) : acara.status && acara.status !== 'published' ? (
         <View style={styles.info}>
-          <Feather name="alert-circle" size={18} color={warna.cokelat} />
+          <Feather name="alert-circle" size={18} color={warna.primer} />
           <Teks ukuran={13} style={{ flex: 1 }}>
             Sorotan hanya untuk acara yang sudah tampil di Kalender. Tunggu acaramu disetujui kurator dulu.
           </Teks>
@@ -179,7 +179,7 @@ export default function PesanSorotanScreen({ route }) {
 
           {status.featured && (
             <View style={styles.info}>
-              <Feather name="star" size={18} color={warna.cokelat} />
+              <Feather name="star" size={18} color={warna.primer} />
               <Teks ukuran={13} style={{ flex: 1 }}>
                 Sorotan aktif sampai <Teks tebal="bold" ukuran={13}>{formatPanjang(status.featured_until)}</Teks>.
                 {!order ? ' Pesanan baru akan memperpanjangnya.' : ''}
@@ -201,7 +201,7 @@ export default function PesanSorotanScreen({ route }) {
           {langkah === 0 && (
             !status.slot_available ? (
               <View style={styles.info}>
-                <Feather name="slash" size={18} color={warna.cokelat} />
+                <Feather name="slash" size={18} color={warna.primer} />
                 <Teks ukuran={13} style={{ flex: 1 }}>
                   Slot Sorotan di wilayah ini sedang penuh (maks. {info.max_per_region}). Coba lagi setelah ada yang berakhir.
                 </Teks>
@@ -259,7 +259,7 @@ export default function PesanSorotanScreen({ route }) {
           {langkah === 2 && (
             <View style={styles.kartu}>
               <View style={styles.judulBaris}>
-                <Feather name="clock" size={18} color={warna.cokelat} />
+                <Feather name="clock" size={18} color={warna.primer} />
                 <Teks tebal="bold" ukuran={15}>Menunggu verifikasi kurator</Teks>
               </View>
               <Teks ukuran={13} style={{ lineHeight: 19 }}>
@@ -306,14 +306,14 @@ const styles = StyleSheet.create({
     width: 24, height: 24, borderRadius: 12, alignItems: 'center', justifyContent: 'center', backgroundColor: warna.abuInput,
   },
   info: { flexDirection: 'row', gap: 10, alignItems: 'flex-start', backgroundColor: warna.abuMenu, borderRadius: 14, padding: 14 },
-  kartu: { backgroundColor: warna.krem, borderRadius: 14, padding: 14, gap: 10 },
+  kartu: { backgroundColor: warna.es, borderRadius: 14, padding: 14, gap: 10 },
   pilihan: { flexDirection: 'row', gap: 8, flexWrap: 'wrap' },
-  garis: { height: 1, backgroundColor: '#EBD9C2' },
+  garis: { height: 1, backgroundColor: warna.garis },
   baris: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', gap: 12 },
   judulBaris: { flexDirection: 'row', alignItems: 'center', gap: 8 },
   salin: { flexDirection: 'row', alignItems: 'center', gap: 10 },
   tombolSalin: {
-    flexDirection: 'row', alignItems: 'center', gap: 4, borderWidth: 1, borderColor: warna.cokelat,
+    flexDirection: 'row', alignItems: 'center', gap: 4, borderWidth: 1, borderColor: warna.primer,
     borderRadius: 14, paddingHorizontal: 10, paddingVertical: 5,
   },
   riwayat: { flexDirection: 'row', alignItems: 'center', gap: 10, backgroundColor: warna.abuMenu, borderRadius: 12, padding: 12 },

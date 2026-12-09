@@ -169,7 +169,7 @@ export default function TinjauKirimanScreen({ route, navigation }) {
       <Bagian judul="Sumber">
         {kiriman.oral_knowledge && (
           <View style={styles.baris}>
-            <Feather name="mic" size={14} color={warna.cokelat} />
+            <Feather name="mic" size={14} color={warna.primer} />
             <Teks ukuran={13}>Pengetahuan lisan warga (tanpa sumber tertulis)</Teks>
           </View>
         )}
@@ -177,8 +177,8 @@ export default function TinjauKirimanScreen({ route, navigation }) {
           const tautan = tautanAman(s.url_or_ref);
           return (
             <Pressable key={i} disabled={!tautan} onPress={() => bukaTautan(s.url_or_ref)} style={styles.baris}>
-              <Feather name={tautan ? 'external-link' : 'book-open'} size={14} color={warna.cokelat} />
-              <Teks ukuran={13} warna={tautan ? warna.cokelat : warna.gelap} style={{ flex: 1 }}>
+              <Feather name={tautan ? 'external-link' : 'book-open'} size={14} color={warna.primer} />
+              <Teks ukuran={13} warna={tautan ? warna.primer : warna.gelap} style={{ flex: 1 }}>
                 {LABEL_SUMBER[s.kind] || s.kind}: {s.url_or_ref}
               </Teks>
             </Pressable>
@@ -215,7 +215,7 @@ export default function TinjauKirimanScreen({ route, navigation }) {
               <View style={styles.saklar}>
                 <Teks ukuran={13} style={{ flex: 1 }}>Terbitkan versi yang sudah dirapikan AI. Teks asli tetap tersimpan.</Teks>
                 <Switch value={pakaiVersiRapi} onValueChange={setPakaiVersiRapi}
-                  trackColor={{ true: warna.tan, false: '#ddd' }} thumbColor={pakaiVersiRapi ? warna.cokelat : '#fff'} />
+                  trackColor={{ true: warna.aksen, false: '#ddd' }} thumbColor={pakaiVersiRapi ? warna.primer : '#fff'} />
               </View>
             )}
           </>
@@ -235,7 +235,7 @@ export default function TinjauKirimanScreen({ route, navigation }) {
           {kandidat.map((k) => {
             const terpilih = duplikat?.story_id === k.story_id;
             return (
-              <View key={k.story_id} style={[styles.kandidat, terpilih && { borderColor: warna.cokelat }]}>
+              <View key={k.story_id} style={[styles.kandidat, terpilih && { borderColor: warna.primer }]}>
                 <Teks tebal="semibold" ukuran={13}>{k.title}</Teks>
                 <Teks ukuran={11} warna={warna.redup}>Kemiripan {Math.round((k.similarity || 0) * 100)}%</Teks>
                 <View style={styles.chips}>

@@ -73,11 +73,11 @@ export default function KalenderScreen({ navigation }) {
 
       <View style={styles.bulan}>
         <Pressable onPress={() => gantiMinggu(-7)} hitSlop={10}>
-          <Feather name="chevron-left" size={22} color={warna.cokelat} />
+          <Feather name="chevron-left" size={22} color={warna.primer} />
         </Pressable>
         <Teks tebal="bold" ukuran={15}>{BULAN[tengah.getMonth()]} {tengah.getFullYear()}</Teks>
         <Pressable onPress={() => gantiMinggu(7)} hitSlop={10}>
-          <Feather name="chevron-right" size={22} color={warna.cokelat} />
+          <Feather name="chevron-right" size={22} color={warna.primer} />
         </Pressable>
       </View>
 
@@ -88,10 +88,10 @@ export default function KalenderScreen({ navigation }) {
           const adaAcara = acara.some((a) => a.start_date <= iso && a.end_date >= iso);
           return (
             <Pressable key={iso} onPress={() => setDipilih(aktif ? null : iso)}
-              style={[styles.hari, aktif && { backgroundColor: warna.cokelat }, iso === hariIni && !aktif && styles.hariIni]}>
+              style={[styles.hari, aktif && { backgroundColor: warna.primer }, iso === hariIni && !aktif && styles.hariIni]}>
               <Teks tebal="medium" ukuran={10} warna={aktif ? warna.putih : warna.redup}>{HARI_PENDEK[d.getDay()]}</Teks>
               <Teks tebal="bold" ukuran={15} warna={aktif ? warna.putih : warna.gelap}>{d.getDate()}</Teks>
-              <View style={[styles.titik, { backgroundColor: adaAcara ? (aktif ? warna.putih : warna.tan) : 'transparent' }]} />
+              <View style={[styles.titik, { backgroundColor: adaAcara ? (aktif ? warna.putih : warna.aksen) : 'transparent' }]} />
             </Pressable>
           );
         })}
@@ -99,7 +99,7 @@ export default function KalenderScreen({ navigation }) {
 
       <View style={styles.judulBagian}>
         <Teks tebal="bold" ukuran={15}>{dipilih ? 'Acara di hari ini' : 'Acara minggu ini'}</Teks>
-        <Teks tebal="semibold" ukuran={12} warna={warna.tan}>{tampil.length} acara</Teks>
+        <Teks tebal="semibold" ukuran={12} warna={warna.aksen}>{tampil.length} acara</Teks>
       </View>
 
       {memuat ? <Memuat />
@@ -116,15 +116,15 @@ export default function KalenderScreen({ navigation }) {
 const styles = StyleSheet.create({
   judul: { flexDirection: 'row', alignItems: 'center', gap: 12 },
   tambah: {
-    width: 40, height: 40, borderRadius: 20, backgroundColor: warna.cokelat,
+    width: 40, height: 40, borderRadius: 20, backgroundColor: warna.primer,
     alignItems: 'center', justifyContent: 'center',
   },
   bulan: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
   minggu: { flexDirection: 'row', justifyContent: 'space-between' },
   hari: {
-    width: 42, paddingVertical: 8, borderRadius: 20, alignItems: 'center', gap: 2, backgroundColor: warna.krem,
+    width: 42, paddingVertical: 8, borderRadius: 20, alignItems: 'center', gap: 2, backgroundColor: warna.es,
   },
-  hariIni: { borderWidth: 1.5, borderColor: warna.cokelat },
+  hariIni: { borderWidth: 1.5, borderColor: warna.primer },
   titik: { width: 5, height: 5, borderRadius: 3 },
   judulBagian: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
 });

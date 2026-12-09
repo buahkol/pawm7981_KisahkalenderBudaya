@@ -14,7 +14,7 @@ import { warna } from '../theme';
 import { formatPanjang, formatRentang } from '../utils/tanggal';
 
 const STATUS = {
-  in_review: ['Dicek kurator', warna.tan],
+  in_review: ['Dicek kurator', warna.aksen],
   published: ['Tampil di Kalender', warna.hijau],
   rejected: ['Ditolak', warna.merah],
 };
@@ -42,7 +42,7 @@ export default function AcaraSayaScreen({ navigation }) {
 
       <View style={styles.info}>
         <View style={styles.baris}>
-          <Feather name="star" size={16} color={warna.cokelat} />
+          <Feather name="star" size={16} color={warna.primer} />
           <Teks tebal="bold" ukuran={14}>Mau acaramu tampil paling atas?</Teks>
         </View>
         <Teks ukuran={12} style={{ lineHeight: 18 }}>
@@ -69,7 +69,7 @@ export default function AcaraSayaScreen({ navigation }) {
                       <Teks tebal="bold" ukuran={10} warna={warna.putih}>{label.toUpperCase()}</Teks>
                     </View>
                     {a.featured && (
-                      <Teks tebal="semibold" ukuran={11} warna={warna.cokelat}>
+                      <Teks tebal="semibold" ukuran={11} warna={warna.primer}>
                         Sorotan sampai {formatPanjang(a.featured_until)}
                       </Teks>
                     )}
@@ -93,11 +93,11 @@ export default function AcaraSayaScreen({ navigation }) {
 
 const styles = StyleSheet.create({
   info: { backgroundColor: warna.abuMenu, borderRadius: 14, padding: 14, gap: 8 },
-  kartu: { backgroundColor: warna.krem, borderRadius: 14, padding: 14, gap: 6 },
+  kartu: { backgroundColor: warna.es, borderRadius: 14, padding: 14, gap: 6 },
   baris: { flexDirection: 'row', alignItems: 'center', gap: 8, flexWrap: 'wrap' },
   status: { borderRadius: 6, paddingHorizontal: 8, paddingVertical: 3 },
   tombolSorotan: {
     flexDirection: 'row', alignItems: 'center', gap: 4, alignSelf: 'flex-start', marginTop: 2,
-    backgroundColor: warna.cokelat, borderRadius: 14, paddingHorizontal: 12, paddingVertical: 6,
+    backgroundColor: warna.primer, borderRadius: 14, paddingHorizontal: 12, paddingVertical: 6,
   },
 });

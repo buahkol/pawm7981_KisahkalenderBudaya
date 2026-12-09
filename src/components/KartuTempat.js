@@ -46,6 +46,6 @@ export default function KartuTempat({ tempat, tanggal, keteranganHari }) {
 
 const styles = StyleSheet.create({
   kartu: { flexDirection: 'row', alignItems: 'center', gap: 10 },
-  foto: { width: 64, height: 64, borderRadius: 12, backgroundColor: warna.cokelat },
+  foto: { width: 64, height: 64, borderRadius: 12, backgroundColor: warna.primer },
   isi: { flex: 1, gap: 2 },
 });

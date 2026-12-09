@@ -115,7 +115,7 @@ export default function KirimKisahScreen({ navigation, route }) {
       <Teks ukuran={13} warna={warna.redup}>Kisahmu akan dirapikan AI lalu dicek kurator</Teks>
       {kirimanLama?.review?.reason ? (
         <View style={styles.catatan}>
-          <Teks tebal="semibold" ukuran={12} warna={warna.cokelat}>Catatan kurator</Teks>
+          <Teks tebal="semibold" ukuran={12} warna={warna.primer}>Catatan kurator</Teks>
           <Teks ukuran={13}>{kirimanLama.review.reason}</Teks>
         </View>
       ) : null}
@@ -142,7 +142,7 @@ export default function KirimKisahScreen({ navigation, route }) {
         </View>
         {form.region ? (
           <View style={styles.wilayahTerpilih}>
-            <Feather name="map-pin" size={16} color={warna.cokelat} />
+            <Feather name="map-pin" size={16} color={warna.primer} />
             <Teks tebal="semibold" style={{ flex: 1 }}>
               {form.region.name}{form.region.kabkota ? `, ${form.region.kabkota}` : ''}
             </Teks>
@@ -173,7 +173,7 @@ export default function KirimKisahScreen({ navigation, route }) {
       <View style={styles.saklar}>
         <Teks ukuran={13} style={{ flex: 1 }}>Ini pengetahuan lisan warga (tanpa sumber tertulis)</Teks>
         <Switch value={form.oral} onValueChange={(v) => ubah('oral', v)}
-          trackColor={{ true: warna.tan, false: '#ddd' }} thumbColor={form.oral ? warna.cokelat : '#fff'} />
+          trackColor={{ true: warna.aksen, false: '#ddd' }} thumbColor={form.oral ? warna.primer : '#fff'} />
       </View>
 
       {error.umum ? <Teks tebal="medium" ukuran={12} warna={warna.merah}>{error.umum}</Teks> : null}
@@ -185,10 +185,10 @@ export default function KirimKisahScreen({ navigation, route }) {
 const styles = StyleSheet.create({
   chips: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
   wilayahTerpilih: {
-    flexDirection: 'row', alignItems: 'center', gap: 8, backgroundColor: warna.krem,
+    flexDirection: 'row', alignItems: 'center', gap: 8, backgroundColor: warna.es,
     borderRadius: 20, paddingHorizontal: 14, paddingVertical: 12,
   },
   saran: { backgroundColor: warna.abuMenu, borderRadius: 12, paddingHorizontal: 14, paddingVertical: 10 },
   saklar: { flexDirection: 'row', alignItems: 'center', gap: 12 },
-  catatan: { backgroundColor: warna.krem, borderRadius: 12, padding: 12, gap: 4 },
+  catatan: { backgroundColor: warna.es, borderRadius: 12, padding: 12, gap: 4 },
 });

@@ -107,6 +107,6 @@ export default function AntreanAcaraScreen({ navigation }) {
 }
 
 const styles = StyleSheet.create({
-  kartu: { backgroundColor: warna.krem, borderRadius: 14, padding: 14, gap: 10 },
+  kartu: { backgroundColor: warna.es, borderRadius: 14, padding: 14, gap: 10 },
   duaTombol: { flexDirection: 'row', gap: 10 },
 });

@@ -12,7 +12,7 @@ import { formatJarak } from '../utils/lokasi';
 function warnaSkor(skor) {
   if (skor == null) return warna.redup;
   if (skor >= 80) return warna.hijau;
-  if (skor >= 50) return warna.cokelat;
+  if (skor >= 50) return warna.primer;
   return warna.merah;
 }
 
@@ -23,8 +23,8 @@ function TombolKecil({ ikon, label, onPress, aktif = false }) {
       hitSlop={6}
       style={({ pressed }) => [styles.tombolKecil, aktif && styles.tombolAktif, pressed && { opacity: 0.7 }]}
     >
-      <Feather name={ikon} size={13} color={aktif ? warna.putih : warna.cokelat} />
-      <Teks tebal="semibold" ukuran={12} warna={aktif ? warna.putih : warna.cokelat}>{label}</Teks>
+      <Feather name={ikon} size={13} color={aktif ? warna.putih : warna.primer} />
+      <Teks tebal="semibold" ukuran={12} warna={aktif ? warna.putih : warna.primer}>{label}</Teks>
     </Pressable>
   );
 }
@@ -80,7 +80,7 @@ export default function KartuFaskes({ faskes, titik }) {
   return (
     <View style={styles.kartu}>
       <View style={styles.baris}>
-        <Feather name="plus-square" size={18} color={warna.cokelat} />
+        <Feather name="plus-square" size={18} color={warna.primer} />
         <View style={{ flex: 1, gap: 1 }}>
           <Teks tebal="semibold" ukuran={13}>{faskes.nama}</Teks>
           {info ? <Teks ukuran={11} warna={warna.redup}>{info}</Teks> : null}
@@ -101,7 +101,7 @@ export default function KartuFaskes({ faskes, titik }) {
 
       {terbuka && (
         <View style={styles.rute}>
-          {!rute ? <ActivityIndicator color={warna.cokelat} />
+          {!rute ? <ActivityIndicator color={warna.primer} />
             : rute.gagal ? (
               <View style={{ gap: 4 }}>
                 <Teks ukuran={12} warna={warna.redup}>Rute aman belum bisa dihitung. {rute.pesan}</Teks>
@@ -133,9 +133,9 @@ const styles = StyleSheet.create({
   tombolBaris: { flexDirection: 'row', gap: 8, paddingLeft: 28, flexWrap: 'wrap' },
   tombolKecil: {
     flexDirection: 'row', alignItems: 'center', gap: 4, alignSelf: 'flex-start',
-    borderWidth: 1, borderColor: warna.cokelat, borderRadius: 14, paddingHorizontal: 10, paddingVertical: 5,
+    borderWidth: 1, borderColor: warna.primer, borderRadius: 14, paddingHorizontal: 10, paddingVertical: 5,
   },
-  tombolAktif: { backgroundColor: warna.cokelat },
+  tombolAktif: { backgroundColor: warna.primer },
   rute: { gap: 6, marginLeft: 28, padding: 10, borderRadius: 12, backgroundColor: warna.putih },
   opsi: { gap: 2, padding: 8, borderRadius: 10, borderWidth: 1, borderColor: warna.abuInput },
   opsiDisarankan: { borderColor: warna.hijau },

@@ -11,7 +11,7 @@ export default function Input({ label, error, ikon, multiline = false, style, ..
       <View style={[styles.kotak, multiline && styles.tinggi, error && styles.kotakError]}>
         {ikon && <Feather name={ikon} size={18} color={warna.redup} />}
         <TextInput
-          placeholderTextColor="#A79C90"
+          placeholderTextColor="#8B919F"
           multiline={multiline}
           textAlignVertical={multiline ? 'top' : 'center'}
           style={[styles.input, multiline && { height: '100%' }]}
@@ -25,8 +25,8 @@ export default function Input({ label, error, ikon, multiline = false, style, ..
 
 const styles = StyleSheet.create({
   kotak: {
-    flexDirection: 'row', alignItems: 'center', gap: 8, backgroundColor: warna.abuInput,
-    borderRadius: 20, paddingHorizontal: 14, borderWidth: 1.5, borderColor: 'transparent',
+    flexDirection: 'row', alignItems: 'center', gap: 8, backgroundColor: warna.putih,
+    borderRadius: 16, paddingHorizontal: 14, borderWidth: 1, borderColor: warna.garis,
   },
   tinggi: { height: 140, borderRadius: 16, alignItems: 'flex-start', paddingVertical: 10 },
   kotakError: { borderColor: warna.merah },

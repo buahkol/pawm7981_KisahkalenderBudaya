@@ -123,8 +123,8 @@ export default function AntreanSorotanScreen({ navigation }) {
 }
 
 const styles = StyleSheet.create({
-  kartu: { backgroundColor: warna.krem, borderRadius: 14, padding: 14, gap: 8 },
-  garis: { height: 1, backgroundColor: '#EBD9C2' },
+  kartu: { backgroundColor: warna.es, borderRadius: 14, padding: 14, gap: 8 },
+  garis: { height: 1, backgroundColor: warna.garis },
   baris: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', gap: 12 },
   duaTombol: { flexDirection: 'row', gap: 10 },
 });

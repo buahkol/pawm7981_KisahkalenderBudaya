@@ -16,7 +16,7 @@ import { formatPanjang } from '../utils/tanggal';
 // Status bantuan AI untuk tiap kiriman
 export const STATUS_AI = {
   queued: ['AI menunggu', warna.redup],
-  running: ['AI memproses', warna.tan],
+  running: ['AI memproses', warna.aksen],
   done: ['Saran AI siap', warna.hijau],
   failed: ['AI gagal', warna.merah],
 };
@@ -70,8 +70,8 @@ export default function AntreanKurasiScreen({ navigation }) {
                     {s.submitted_at ? ` · ${formatPanjang(s.submitted_at)}` : ''}
                   </Teks>
                   <View style={styles.aksi}>
-                    <Teks tebal="semibold" ukuran={12} warna={warna.cokelat}>Tinjau</Teks>
-                    <Feather name="chevron-right" size={16} color={warna.cokelat} />
+                    <Teks tebal="semibold" ukuran={12} warna={warna.primer}>Tinjau</Teks>
+                    <Feather name="chevron-right" size={16} color={warna.primer} />
                   </View>
                 </Pressable>
               );
@@ -81,7 +81,7 @@ export default function AntreanKurasiScreen({ navigation }) {
 }
 
 const styles = StyleSheet.create({
-  kartu: { backgroundColor: warna.krem, borderRadius: 14, padding: 14, gap: 6 },
+  kartu: { backgroundColor: warna.es, borderRadius: 14, padding: 14, gap: 6 },
   baris: { flexDirection: 'row', alignItems: 'center', gap: 6, flexWrap: 'wrap' },
   lencana: { borderWidth: 1, borderRadius: 6, paddingHorizontal: 6, paddingVertical: 2 },
   aksi: { flexDirection: 'row', alignItems: 'center', alignSelf: 'flex-end', gap: 2 },

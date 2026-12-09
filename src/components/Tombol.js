@@ -1,11 +1,11 @@
-// Tombol utama (cokelat) atau sekunder (garis). Bisa diberi ikon Feather dan status loading.
+// Tombol pil: utama (biru) atau sekunder (garis tipis, teks biru). Bisa diberi ikon Feather dan status loading.
 import { Pressable, ActivityIndicator, StyleSheet } from 'react-native';
 import { Feather } from '@expo/vector-icons';
 import Teks from './Teks';
-import { warna } from '../theme';
+import { warna, bayangan } from '../theme';
 
 export default function Tombol({ label, onPress, ikon, sekunder = false, loading = false, disabled = false }) {
-  const w = sekunder ? warna.cokelat : warna.putih;
+  const w = sekunder ? warna.primer : warna.putih;
   return (
     <Pressable
       onPress={onPress}
@@ -13,13 +13,14 @@ export default function Tombol({ label, onPress, ikon, sekunder = false, loading
       style={({ pressed }) => [
         styles.tombol,
         sekunder ? styles.sekunder : styles.utama,
-        (pressed || disabled) && { opacity: 0.7 },
+        pressed && (sekunder ? { backgroundColor: warna.es } : { backgroundColor: warna.primerTerang }),
+        disabled && { opacity: 0.5 },
       ]}
     >
       {loading ? <ActivityIndicator color={w} /> : (
         <>
           {ikon && <Feather name={ikon} size={18} color={w} />}
-          <Teks tebal="bold" ukuran={15} warna={w}>{label}</Teks>
+          <Teks tebal="semibold" ukuran={15} warna={w}>{label}</Teks>
         </>
       )}
     </Pressable>
@@ -29,8 +30,8 @@ export default function Tombol({ label, onPress, ikon, sekunder = false, loading
 const styles = StyleSheet.create({
   tombol: {
     flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8,
-    paddingVertical: 14, borderRadius: 24, minHeight: 50,
+    paddingVertical: 13, paddingHorizontal: 18, borderRadius: 999, minHeight: 48,
   },
-  utama: { backgroundColor: warna.cokelat },
-  sekunder: { borderWidth: 1.5, borderColor: warna.cokelat },
+  utama: { backgroundColor: warna.primer, ...bayangan.kecil },
+  sekunder: { borderWidth: 1, borderColor: warna.garis, backgroundColor: warna.putih },
 });

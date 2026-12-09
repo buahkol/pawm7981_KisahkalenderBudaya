@@ -15,9 +15,9 @@ export default function KartuAcara({ acara, onPress }) {
   return (
     <Pressable onPress={onPress} style={({ pressed }) => [styles.kartu, pressed && { opacity: 0.8 }]}>
       <View style={styles.tanggal}>
-        {panjang && <Teks tebal="semibold" ukuran={9} warna={warna.krem}>s.d.</Teks>}
+        {panjang && <Teks tebal="semibold" ukuran={9} warna={warna.es}>s.d.</Teks>}
         <Teks tebal="bold" ukuran={20} warna={warna.putih}>{String(d.getDate()).padStart(2, '0')}</Teks>
-        <Teks tebal="semibold" ukuran={10} warna={warna.krem}>{BULAN_PENDEK[d.getMonth()]}</Teks>
+        <Teks tebal="semibold" ukuran={10} warna={warna.es}>{BULAN_PENDEK[d.getMonth()]}</Teks>
       </View>
       <View style={styles.info}>
         {acara.featured && (
@@ -40,13 +40,13 @@ export default function KartuAcara({ acara, onPress }) {
 }
 
 const styles = StyleSheet.create({
-  kartu: { flexDirection: 'row', gap: 12, padding: 12, borderRadius: 14, backgroundColor: warna.krem },
+  kartu: { flexDirection: 'row', gap: 12, padding: 12, borderRadius: 14, backgroundColor: warna.es },
   sorotan: {
     flexDirection: 'row', alignItems: 'center', gap: 4, alignSelf: 'flex-start',
-    backgroundColor: warna.tan, borderRadius: 6, paddingHorizontal: 6, paddingVertical: 2,
+    backgroundColor: warna.aksen, borderRadius: 6, paddingHorizontal: 6, paddingVertical: 2,
   },
   tanggal: {
-    width: 56, height: 60, borderRadius: 10, backgroundColor: warna.cokelat,
+    width: 56, height: 60, borderRadius: 10, backgroundColor: warna.primer,
     alignItems: 'center', justifyContent: 'center',
   },
   info: { flex: 1, gap: 4 },

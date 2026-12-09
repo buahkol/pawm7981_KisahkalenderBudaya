@@ -43,7 +43,7 @@ export default function LoginScreen({ navigation }) {
     <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
       <Layar scroll style={{ alignItems: 'center', paddingTop: 80, gap: 14 }}>
         <Gambar ukuran={96} bulat />
-        <Teks tebal="extrabold" ukuran={22} warna={warna.cokelat}>Kisah & Kalender Budaya</Teks>
+        <Teks tebal="extrabold" ukuran={22} warna={warna.primer}>Kisah & Kalender Budaya</Teks>
         <Teks ukuran={13} warna={warna.redup}>Cerita dan acara budaya Bandung Raya</Teks>
         <View style={{ height: 8 }} />
         <View style={{ alignSelf: 'stretch', gap: 14 }}>
