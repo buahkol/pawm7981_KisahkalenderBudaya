@@ -48,7 +48,7 @@ function BarisSuara({ kisah, alasanNonaktif, memuat, onSuara }) {
         <Feather name="arrow-down" size={18} color={v === -1 ? warna.putih : nonaktif ? warna.garis : warna.merah} />
       </Pressable>
       <Teks ukuran={11} warna={warna.redup} style={{ flex: 1 }}>
-        {alasanNonaktif || `▲ ${kisah.upvotes ?? 0} · ▼ ${kisah.downvotes ?? 0} · suara memengaruhi Euy Points penulis`}
+        {alasanNonaktif || `▲ ${kisah.upvotes ?? 0} · ▼ ${kisah.downvotes ?? 0}`}
       </Teks>
     </View>
   );
