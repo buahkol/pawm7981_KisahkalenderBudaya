@@ -52,6 +52,8 @@ function bacaPesanError(data, status) {
   if (data && typeof data.message === 'string') return { pesan: data.message, rincian: [] };
   if (data && typeof data.reason === 'string') return { pesan: data.reason, rincian: [] };
   if (d && Array.isArray(d.errors)) return { pesan: d.errors[0], rincian: d.errors };
+  // Backend kita: { detail: { code, message } }, mis. account_too_new atau daily_limit
+  if (d && typeof d.message === 'string') return { pesan: d.message, rincian: [] };
   if (Array.isArray(d)) {
     // Error validasi Pydantic: [{loc: [...], msg: '...'}]
     const rincian = d.map((e) => `${(e.loc || []).slice(-1)[0]}: ${e.msg}`);
@@ -233,6 +235,7 @@ function denganEuy(user) {
   return {
     ...user, euy_points: poin, trust: tingkatKepercayaan(poin),
     published_stories: user.published_count || 0, upvotes_received: 0, downvotes_received: 0,
+    can_vote: true, // mode mock: aturan umur akun 14 hari tidak disimulasikan
   };
 }
 

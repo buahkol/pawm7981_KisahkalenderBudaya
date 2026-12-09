@@ -25,28 +25,30 @@ import { konfirmasi, beriTahu } from '../utils/konfirmasi';
 import { bukaTautan, tautanAman } from '../utils/tautan';
 import { warna, JENIS_KISAH } from '../theme';
 import { keISO, formatPendek } from '../utils/tanggal';
-import { suaraBaru, terapkanSuara } from '../utils/euy';
+import { alasanTidakBisaSuara, suaraBaru, terapkanSuara } from '../utils/euy';
 
 // Suara naik/turun ala forum: tekan lagi tombol yang sama untuk mencabut suara
-function BarisSuara({ kisah, milikSendiri, memuat, onSuara }) {
+// alasanNonaktif: teks kenapa tombol dimatikan (kisah sendiri / akun belum 14 hari), null = aktif
+function BarisSuara({ kisah, alasanNonaktif, memuat, onSuara }) {
+  const nonaktif = !!alasanNonaktif;
   const v = kisah.my_vote || 0;
   const skor = kisah.score ?? (kisah.upvotes || 0) - (kisah.downvotes || 0);
   return (
     <View style={styles.suara}>
-      <Pressable onPress={() => onSuara(1)} disabled={milikSendiri || memuat} hitSlop={6}
-        accessibilityRole="button" accessibilityLabel="Suara naik" accessibilityState={{ selected: v === 1, disabled: milikSendiri }}
+      <Pressable onPress={() => onSuara(1)} disabled={nonaktif || memuat} hitSlop={6}
+        accessibilityRole="button" accessibilityLabel="Suara naik" accessibilityState={{ selected: v === 1, disabled: nonaktif }}
         style={({ pressed }) => [styles.tombolSuara, v === 1 && { backgroundColor: warna.primer }, pressed && { opacity: 0.7 }]}>
-        <Feather name="arrow-up" size={18} color={v === 1 ? warna.putih : milikSendiri ? warna.garis : warna.primer} />
+        <Feather name="arrow-up" size={18} color={v === 1 ? warna.putih : nonaktif ? warna.garis : warna.primer} />
       </Pressable>
       <Teks tebal="extrabold" ukuran={15} warna={v === 1 ? warna.primer : v === -1 ? warna.merah : warna.gelap}
         style={{ minWidth: 24, textAlign: 'center' }}>{skor}</Teks>
-      <Pressable onPress={() => onSuara(-1)} disabled={milikSendiri || memuat} hitSlop={6}
-        accessibilityRole="button" accessibilityLabel="Suara turun" accessibilityState={{ selected: v === -1, disabled: milikSendiri }}
+      <Pressable onPress={() => onSuara(-1)} disabled={nonaktif || memuat} hitSlop={6}
+        accessibilityRole="button" accessibilityLabel="Suara turun" accessibilityState={{ selected: v === -1, disabled: nonaktif }}
         style={({ pressed }) => [styles.tombolSuara, v === -1 && { backgroundColor: warna.merah }, pressed && { opacity: 0.7 }]}>
-        <Feather name="arrow-down" size={18} color={v === -1 ? warna.putih : milikSendiri ? warna.garis : warna.merah} />
+        <Feather name="arrow-down" size={18} color={v === -1 ? warna.putih : nonaktif ? warna.garis : warna.merah} />
       </Pressable>
       <Teks ukuran={11} warna={warna.redup} style={{ flex: 1 }}>
-        {milikSendiri ? 'Kisahmu sendiri, tidak bisa diberi suara' : `▲ ${kisah.upvotes ?? 0} · ▼ ${kisah.downvotes ?? 0} · suara memengaruhi Euy Points penulis`}
+        {alasanNonaktif || `▲ ${kisah.upvotes ?? 0} · ▼ ${kisah.downvotes ?? 0} · suara memengaruhi Euy Points penulis`}
       </Teks>
     </View>
   );
@@ -251,7 +253,7 @@ export default function DetailKisahScreen({ route, navigation }) {
         </Pressable>
 
         <BarisSuara kisah={kisah} memuat={bersuara} onSuara={beriSuara}
-          milikSendiri={!!kisah.author_id && kisah.author_id === user?.id} />
+          alasanNonaktif={alasanTidakBisaSuara(kisah, user, (iso) => formatPendek(keISO(new Date(iso))))} />
 
         {kisah.summary ? (
           <View style={styles.ringkasan}>

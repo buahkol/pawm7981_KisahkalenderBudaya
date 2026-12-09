@@ -29,6 +29,18 @@ export function progresTingkat(poin, trust) {
   return Math.max(0, Math.min(1, (poin - awal) / (trust.next_at - awal)));
 }
 
+// Kenapa user tidak boleh memberi suara pada kisah ini (null = boleh).
+// Akun harus berumur 14 hari (aturan backend); can_vote dari /api/me, undefined = data lama, anggap boleh.
+export const UMUR_AKUN_MIN_HARI = 14;
+export function alasanTidakBisaSuara(kisah, user, formatTanggal) {
+  if (kisah.author_id && kisah.author_id === user?.id) return 'Kisahmu sendiri, tidak bisa diberi suara';
+  if (user?.can_vote === false) {
+    const mulai = user.vote_allowed_from ? ` mulai ${formatTanggal(user.vote_allowed_from)}` : '';
+    return `Akun baru bisa memberi suara setelah berumur ${UMUR_AKUN_MIN_HARI} hari${mulai}`;
+  }
+  return null;
+}
+
 // Suara baru setelah tombol ditekan: tekan tombol yang sama = cabut suara
 export function suaraBaru(lama, ditekan) {
   return lama === ditekan ? 0 : ditekan;
