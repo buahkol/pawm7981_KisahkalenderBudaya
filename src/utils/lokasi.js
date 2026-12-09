@@ -36,23 +36,43 @@ export function namaDisebut(namaTempat, teks) {
   return nama.length > 0 && ` ${rapikan(teks)} `.includes(` ${nama} `);
 }
 
+// Batas jarak untuk tempat yang hanya disebut di isi kisah (bukan di judul). 3 km supaya gunung
+// (titik kisah Sangkuriang ke Gunung Tangkuban Parahu 2,9 km) masuk, tapi tempat yang disebut
+// sekilas dan letaknya jauh tidak (Monumen Perjuangan menyebut Gedung Sate, 1 km lebih).
+const RADIUS_DISEBUT_KM = 3;
+
+// Tempat yang PERSIS menjadi tempat kisah (paling banyak satu), atau null:
+//   1. nama tempat ada di JUDUL kisah. Judul menyebut subjek kisah ("Gua Pawon, Rumah Manusia
+//      Prasejarah"). Kalau ada beberapa ("Masjid Raya Bandung di Alun-Alun"), pilih nama terpanjang
+//      karena paling spesifik.
+//   2. kalau tidak ada: nama disebut di ISI kisah dan letaknya <= 3 km dari titik kisah.
+// Tidak pernah menebak dari jarak saja: kisah kuliner dan seni memakai titik cadangan di pusat kota,
+// jadi tempat terdekatnya (Jalan Braga) bukan tempat kisahnya.
+function tempatKisah(katalog, kisah, titikKisah) {
+  const diJudul = katalog.filter((t) => namaDisebut(t.nama, kisah.title));
+  if (diJudul.length) {
+    return diJudul.reduce((a, b) => (rapikan(b.nama).length > rapikan(a.nama).length ? b : a));
+  }
+  if (!titikKisah) return null;
+  const isi = kisah.body || kisah.summary || '';
+  return katalog
+    .filter((t) => namaDisebut(t.nama, isi))
+    .map((t) => ({ t, km: jarakKm(titikKisah.lat, titikKisah.lon, t.lat, t.lon) }))
+    .filter((x) => x.km <= RADIUS_DISEBUT_KM)
+    .sort((a, b) => a.km - b.km)[0]?.t || null;
+}
+
 // Tempat dari Katalog Tempat Jelajah Rute yang berkaitan dengan sebuah kisah.
-//   lokasi: tempat yang namanya disebut di judul/isi kisah, dicari di SELURUH katalog
-//           (kisah kiriman warga sering tidak punya titik, jadi tidak bisa dibatasi jarak).
+//   lokasi: [tempat kisah] atau [] (lihat tempatKisah), diberi jarak_km dari titik kisah kalau ada.
 //   lain:   tempat di sekitar titik kisah. Kalau kisah tidak punya titik, pakai titik
-//           lokasi kisah yang ketemu dari nama. Kalau itu pun tidak ada, pakai kecamatan yang sama.
+//           tempat kisah. Kalau itu pun tidak ada, pakai kecamatan yang sama.
 // Daftar kisah (Beranda) hanya punya ringkasan, jadi yang dicocokkan adalah summary.
-export function tempatUntukKisah(katalog, kisah, { radiusKm = 5, maksLokasi = 2, maksLain = 3 } = {}) {
-  const teks = `${kisah.title || ''} ${kisah.body || kisah.summary || ''}`;
+export function tempatUntukKisah(katalog, kisah, { radiusKm = 5, maksLain = 3 } = {}) {
   const titikKisah = kisah.location && kisah.location.lat != null ? kisah.location : null;
 
-  let lokasi = katalog.filter((t) => namaDisebut(t.nama, teks));
-  if (titikKisah) {
-    lokasi = lokasi
-      .map((t) => ({ ...t, jarak_km: jarakKm(titikKisah.lat, titikKisah.lon, t.lat, t.lon) }))
-      .sort((a, b) => a.jarak_km - b.jarak_km);
-  }
-  lokasi = lokasi.slice(0, maksLokasi);
+  const tepat = tempatKisah(katalog, kisah, titikKisah);
+  const lokasi = !tepat ? []
+    : [titikKisah ? { ...tepat, jarak_km: jarakKm(titikKisah.lat, titikKisah.lon, tepat.lat, tepat.lon) } : tepat];
   const idLokasi = new Set(lokasi.map((t) => t.id));
 
   const titik = titikKisah || (lokasi[0] ? { lat: lokasi[0].lat, lon: lokasi[0].lon } : null);
