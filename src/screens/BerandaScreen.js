@@ -27,13 +27,16 @@ function TombolBulat({ ikon, label, onPress, putih = false }) {
   );
 }
 
-function JudulBagian({ judul, aksi, onAksi }) {
+// Aksi di kanan judul dibuat chip berlatar es supaya jelas bisa diketuk, bukan sekadar teks kecil.
+function JudulBagian({ judul, aksi, onAksi, ikonAksi = 'chevron-right' }) {
   return (
     <View style={styles.judulBagian}>
       <Teks tebal="judul" ukuran={20}>{judul}</Teks>
       {aksi ? (
-        <Pressable onPress={onAksi} hitSlop={8}>
-          <Teks tebal="semibold" ukuran={12} warna={warna.primer}>{aksi}</Teks>
+        <Pressable onPress={onAksi} hitSlop={8} accessibilityRole="button" accessibilityLabel={aksi}
+          style={({ pressed }) => [styles.chipAksi, pressed && { backgroundColor: warna.biruMuda }]}>
+          <Teks tebal="bold" ukuran={12} warna={warna.primer}>{aksi}</Teks>
+          <Feather name={ikonAksi} size={14} color={warna.primer} />
         </Pressable>
       ) : null}
     </View>
@@ -138,7 +141,7 @@ export default function BerandaScreen({ navigation }) {
 
                 {sorotan.length > 0 ? (
                   <View style={{ gap: 12 }}>
-                    <JudulBagian judul="Sorotan Acara" aksi="Pasang acaramu" onAksi={pasangSorotan} />
+                    <JudulBagian judul="Sorotan Acara" aksi="Pasang acaramu" ikonAksi="plus" onAksi={pasangSorotan} />
                     <ScrollView horizontal showsHorizontalScrollIndicator={false}
                       style={{ marginHorizontal: -16 }} contentContainerStyle={{ gap: 12, paddingHorizontal: 16, paddingBottom: 6 }}>
                       {sorotan.map((a) => <KartuSorotan key={a.id} acara={a} onPress={() => bukaAcara(a.id)} />)}
@@ -178,6 +181,10 @@ const styles = StyleSheet.create({
   },
   tombolPutih: { backgroundColor: warna.putih, borderWidth: 1, borderColor: 'rgba(193,198,214,0.4)', ...bayangan.kecil },
   judulBagian: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
+  chipAksi: {
+    flexDirection: 'row', alignItems: 'center', gap: 4, backgroundColor: warna.es, borderRadius: 999,
+    paddingLeft: 12, paddingRight: 8, paddingVertical: 6,
+  },
   titik: { flexDirection: 'row', justifyContent: 'center', gap: 6 },
   satuTitik: { width: 6, height: 6, borderRadius: 3, backgroundColor: warna.garis },
   titikAktif: { width: 20, backgroundColor: warna.primer },
