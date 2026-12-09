@@ -4,7 +4,7 @@ import { useEffect, useState } from 'react';
 import { View, StyleSheet } from 'react-native';
 import Layar from '../components/Layar';
 import Teks from '../components/Teks';
-import Gambar from '../components/Gambar';
+import FotoProfil from '../components/FotoProfil';
 import BarisKisah from '../components/BarisKisah';
 import TombolKembali from '../components/TombolKembali';
 import { KartuEuy } from '../components/LencanaEuy';
@@ -41,7 +41,7 @@ export default function ProfilPenggunaScreen({ route, navigation }) {
     <Layar scroll>
       <TombolKembali />
       <View style={{ alignItems: 'center', gap: 6 }}>
-        <Gambar ukuran={80} bulat />
+        <FotoProfil url={profil.avatar_url} nama={profil.display_name} ukuran={80} />
         <Teks tebal="extrabold" ukuran={20}>{profil.display_name}</Teks>
         <Teks ukuran={12} warna={warna.redup}>
           {PERAN[profil.role] || profil.role}

@@ -1,4 +1,4 @@
-// Edit profil: ubah nama tampilan dan kecamatan asal (PATCH /api/me), serta ganti kata sandi
+// Edit profil: foto profil (dikompres di HP sampai <= 500 KB, PUT /api/me/avatar), ubah nama tampilan dan kecamatan asal (PATCH /api/me), serta ganti kata sandi
 // (POST /api/me/password; sesi di perangkat lain ikut keluar). Dua bagian ini disimpan terpisah.
 // Email dan peran tidak bisa diubah dari sini.
 import { useRef, useState } from 'react';
@@ -9,15 +9,19 @@ import Input from '../components/Input';
 import Tombol from '../components/Tombol';
 import TombolKembali from '../components/TombolKembali';
 import CariKecamatan from '../components/CariKecamatan';
+import FotoProfil from '../components/FotoProfil';
 import ApiService from '../services/ApiService';
 import { useAuth } from '../context/AuthContext';
-import { beriTahu } from '../utils/konfirmasi';
+import { beriTahu, konfirmasi } from '../utils/konfirmasi';
+import { kompresFoto, pilihFotoGaleri } from '../utils/fotoProfil';
 import { warna } from '../theme';
 
 const pesanError = (err) => (err.details?.length ? err.details.join('\n') : err.message);
 
 export default function EditProfilScreen({ navigation }) {
-  const { user, updateProfil, gantiKataSandi } = useAuth();
+  const { user, updateProfil, gantiKataSandi, refreshUser } = useAuth();
+  const [statusFoto, setStatusFoto] = useState(null); // teks proses: memilih, mengompres, mengunggah
+  const [errFoto, setErrFoto] = useState(null);
   const [nama, setNama] = useState(user?.display_name || '');
   const [wilayah, setWilayah] = useState(() => ApiService.wilayah(user?.home_region_code));
   const [errProfil, setErrProfil] = useState({});
@@ -55,6 +59,38 @@ export default function EditProfilScreen({ navigation }) {
     }
   }
 
+  async function gantiFoto() {
+    setErrFoto(null);
+    try {
+      const uri = await pilihFotoGaleri();
+      if (!uri) return; // dibatalkan
+      setStatusFoto('Mengecilkan foto...');
+      const foto = await kompresFoto(uri);
+      setStatusFoto(`Mengunggah foto (${Math.round(foto.ukuran / 1024)} KB)...`);
+      await ApiService.unggahFotoProfil(foto.base64);
+      await refreshUser();
+    } catch (err) {
+      setErrFoto(pesanError(err));
+    } finally {
+      setStatusFoto(null);
+    }
+  }
+
+  function hapusFoto() {
+    konfirmasi('Hapus foto profil?', 'Profilmu kembali memakai huruf depan nama.', 'Hapus', async () => {
+      setErrFoto(null);
+      setStatusFoto('Menghapus foto...');
+      try {
+        await ApiService.hapusFotoProfil();
+        await refreshUser();
+      } catch (err) {
+        setErrFoto(pesanError(err));
+      } finally {
+        setStatusFoto(null);
+      }
+    });
+  }
+
   async function simpanKataSandi() {
     const e = {};
     if (!sandi.lama) e.lama = 'Isi kata sandi yang sekarang';
@@ -80,6 +116,20 @@ export default function EditProfilScreen({ navigation }) {
       <TombolKembali label="Profil" />
       <Teks tebal="extrabold" ukuran={22}>Edit Profil</Teks>
       <Teks ukuran={13} warna={warna.redup}>{user?.email}</Teks>
+
+      <View style={styles.foto}>
+        <FotoProfil url={user?.avatar_url} nama={user?.display_name} ukuran={88} />
+        <View style={{ flex: 1, gap: 8 }}>
+          <Tombol label={user?.avatar_url ? 'Ganti Foto' : 'Pilih Foto'} ikon="camera" sekunder
+            onPress={gantiFoto} loading={!!statusFoto} />
+          {user?.avatar_url ? (
+            <Tombol label="Hapus Foto" ikon="trash-2" sekunder onPress={hapusFoto} disabled={!!statusFoto} />
+          ) : null}
+        </View>
+      </View>
+      <Teks ukuran={11} warna={errFoto ? warna.merah : warna.redup}>
+        {errFoto || statusFoto || 'Foto dipotong persegi dan otomatis dikecilkan sampai maksimal 500 KB. Lokasi foto tidak ikut terunggah.'}
+      </Teks>
 
       <Input label="Nama tampilan" ikon="user" placeholder="Nama kamu" value={nama} onChangeText={setNama}
         maxLength={60} autoComplete="name" textContentType="name" error={errProfil.nama} />
@@ -112,5 +162,6 @@ export default function EditProfilScreen({ navigation }) {
 }
 
 const styles = StyleSheet.create({
+  foto: { flexDirection: 'row', alignItems: 'center', gap: 16 },
   pemisah: { height: 1, backgroundColor: warna.garis, marginVertical: 8 },
 });

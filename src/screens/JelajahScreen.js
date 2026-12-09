@@ -9,6 +9,7 @@ import Teks from '../components/Teks';
 import TombolKembali from '../components/TombolKembali';
 import BarisKisah, { LABEL_SETEMPAT } from '../components/BarisKisah';
 import { LencanaEuy } from '../components/LencanaEuy';
+import FotoProfil from '../components/FotoProfil';
 import PilihWilayah from '../components/PilihWilayah';
 import { Memuat, PesanError, Kosong } from '../components/Status';
 import ApiService from '../services/ApiService';
@@ -155,9 +156,7 @@ export default function JelajahScreen({ navigation, route }) {
               <Pressable key={p.id} onPress={() => navigation.navigate('ProfilPengguna', { id: p.id })}
                 accessibilityRole="button" accessibilityLabel={`Profil ${p.display_name}, ${p.euy_points} Euy Points`}
                 style={({ pressed }) => [styles.kartuPenulis, pressed && { opacity: 0.7 }]}>
-                <View style={styles.avatarPenulis}>
-                  <Teks tebal="judul" ukuran={16} warna={warna.putih}>{(p.display_name || '?').charAt(0).toUpperCase()}</Teks>
-                </View>
+                <FotoProfil url={p.avatar_url} nama={p.display_name} ukuran={40} />
                 <Teks tebal="semibold" ukuran={13} numberOfLines={1}>{i + 1}. {p.display_name}</Teks>
                 <LencanaEuy poin={p.euy_points} trust={p.trust} />
               </Pressable>
@@ -204,9 +203,6 @@ const styles = StyleSheet.create({
   },
   kartuPenulis: {
     width: 140, alignItems: 'center', gap: 6, padding: 12, borderRadius: 14, backgroundColor: warna.abuMenu,
-  },
-  avatarPenulis: {
-    width: 40, height: 40, borderRadius: 20, backgroundColor: warna.aksen, alignItems: 'center', justifyContent: 'center',
   },
   barisJudul: { flexDirection: 'row', alignItems: 'center', gap: 12 },
   segmen: { flexDirection: 'row', padding: 3, borderRadius: 10, backgroundColor: warna.abuInput },

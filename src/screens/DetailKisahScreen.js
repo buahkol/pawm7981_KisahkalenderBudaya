@@ -19,6 +19,7 @@ import KartuTempat from '../components/KartuTempat';
 import { LABEL_SETEMPAT, KETERANGAN_SETEMPAT } from '../components/BarisKisah';
 import Input from '../components/Input';
 import { LencanaEuy } from '../components/LencanaEuy';
+import FotoProfil from '../components/FotoProfil';
 import { Memuat, PesanError } from '../components/Status';
 import ApiService from '../services/ApiService';
 import { useAuth } from '../context/AuthContext';
@@ -236,9 +237,8 @@ export default function DetailKisahScreen({ route, navigation }) {
           disabled={!kisah.author_id} accessibilityRole={kisah.author_id ? 'button' : undefined}
           accessibilityHint={kisah.author_id ? 'Buka profil penulis' : undefined}
           onPress={() => navigation.navigate('ProfilPengguna', { id: kisah.author_id })}>
-          <View style={styles.avatar}>
-            <Teks tebal="judul" ukuran={14} warna={warna.putih}>{(kisah.author_display || '?').charAt(0).toUpperCase()}</Teks>
-          </View>
+          {/* Foto dari profil publik penulis; kisah seed (tanpa akun) memakai huruf depan nama */}
+          <FotoProfil url={penulis?.avatar_url} nama={kisah.author_display} ukuran={38} />
           <View style={{ flex: 1 }}>
             <View style={{ flexDirection: 'row', alignItems: 'center', gap: 5 }}>
               <Teks tebal="judulSedang" ukuran={15} numberOfLines={1} style={{ flexShrink: 1 }}>{kisah.author_display}</Teks>
@@ -376,10 +376,6 @@ const styles = StyleSheet.create({
   tombolSuara: {
     width: 34, height: 34, borderRadius: 17, alignItems: 'center', justifyContent: 'center',
     backgroundColor: warna.putih,
-  },
-  avatar: {
-    width: 38, height: 38, borderRadius: 19, backgroundColor: warna.aksen,
-    alignItems: 'center', justifyContent: 'center',
   },
   sumber: { flexDirection: 'row', alignItems: 'flex-start', gap: 6 },
 });

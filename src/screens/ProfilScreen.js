@@ -4,7 +4,7 @@ import { Feather } from '@expo/vector-icons';
 import { useFocusEffect } from '@react-navigation/native';
 import Layar from '../components/Layar';
 import Teks from '../components/Teks';
-import Gambar from '../components/Gambar';
+import FotoProfil from '../components/FotoProfil';
 import Tombol from '../components/Tombol';
 import { KartuEuy } from '../components/LencanaEuy';
 import ApiService from '../services/ApiService';
@@ -68,7 +68,7 @@ export default function ProfilScreen({ navigation }) {
 
   return (
     <Layar scroll style={{ alignItems: 'center', paddingTop: 40 }}>
-      <Gambar ukuran={88} bulat />
+      <FotoProfil url={user?.avatar_url} nama={user?.display_name} ukuran={88} />
       <Teks tebal="extrabold" ukuran={20}>{user?.display_name}</Teks>
       <Teks ukuran={13} warna={warna.redup}>{user?.email}</Teks>
       <View style={styles.peran}>

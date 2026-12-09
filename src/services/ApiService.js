@@ -367,6 +367,22 @@ const ApiService = {
     return kkb('/api/me', { method: 'PATCH', body: data, auth: true });
   },
 
+  // Foto profil: base64 JPEG yang sudah dikompres <= 500 KB (utils/fotoProfil.js).
+  // Mengembalikan { avatar_url }. Backend: 413 kalau terlalu besar, 422 kalau bukan JPEG.
+  async unggahFotoProfil(base64) {
+    if (USE_MOCK) {
+      await jeda();
+      mockState.user = { ...mockState.user, avatar_url: `data:image/jpeg;base64,${base64}` };
+      return { avatar_url: mockState.user.avatar_url };
+    }
+    return kkb('/api/me/avatar', { method: 'PUT', body: { image_base64: base64 }, auth: true, timeout: 30000 });
+  },
+
+  async hapusFotoProfil() {
+    if (USE_MOCK) { await jeda(200); mockState.user = { ...mockState.user, avatar_url: null }; return { avatar_url: null }; }
+    return kkb('/api/me/avatar', { method: 'DELETE', auth: true });
+  },
+
   // Backend menjawab 403 kalau kata sandi lama salah. Kalau berhasil, semua sesi lama (perangkat lain)
   // dicabut dan balasannya { access_token } baru untuk perangkat ini; AuthContext yang menyimpannya.
   async gantiKataSandi(old_password, new_password) {
