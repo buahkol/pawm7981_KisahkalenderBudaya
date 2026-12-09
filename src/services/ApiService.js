@@ -51,9 +51,9 @@ function bacaPesanError(data, status) {
   // Jelajah Rute: { error, message }. Open-Meteo: { error: true, reason }
   if (data && typeof data.message === 'string') return { pesan: data.message, rincian: [] };
   if (data && typeof data.reason === 'string') return { pesan: data.reason, rincian: [] };
-  if (d && Array.isArray(d.errors)) return { pesan: d.errors[0], rincian: d.errors };
-  // Backend kita: { detail: { code, message } }, mis. account_too_new atau daily_limit
+  // Backend kita: { detail: { code, message } } (mis. daily_limit 429, duplicate_unresolved 422, account_too_new 403)
   if (d && typeof d.message === 'string') return { pesan: d.message, rincian: [] };
+  if (d && Array.isArray(d.errors)) return { pesan: d.errors[0], rincian: d.errors };
   if (Array.isArray(d)) {
     // Error validasi Pydantic: [{loc: [...], msg: '...'}]
     const rincian = d.map((e) => `${(e.loc || []).slice(-1)[0]}: ${e.msg}`);
@@ -207,6 +207,28 @@ const SOROTAN_MOCK_INFO = {
   payment: { bank: 'Bank Contoh (mode mock)', account_number: '0000000000', account_name: 'Tim KKB' },
 };
 const PESANAN_BERJALAN = ['awaiting_payment', 'awaiting_verification'];
+const SEHARI = 24 * 3600 * 1000;
+const selisihHari = (a, b) => Math.round((dariISO(b) - dariISO(a)) / SEHARI);
+
+// Sama dengan sorotan_window di backend (app/domain.py): Sorotan mulai hari ini, atau sehari setelah
+// Sorotan yang berjalan habis, dan tidak berguna melewati akhir acara. -> { max_weeks, event_end }
+function jendelaSorotan(e) {
+  const hariIni = keISO(new Date());
+  const mulai = e.featured ? keISO(tambahHari(dariISO(e.featured_until), 1)) : hariIni;
+  let akhir = e.end_date;
+  if (e.recurrence === 'annual' && akhir < mulai) akhir = keISO(tambahHari(dariISO(akhir), 365));
+  if (akhir < mulai) return { max_weeks: 0, event_end: null };
+  const minggu = Math.ceil((selisihHari(mulai, akhir) + 1) / 7);
+  return { max_weeks: Math.min(Math.max(minggu, 1), SOROTAN_MOCK_INFO.max_weeks), event_end: akhir };
+}
+
+// Sama dengan resume_feature di backend: sisa hari Sorotan saat dijeda dihitung lagi mulai hari ini
+function lanjutkanSorotan(until, sejak) {
+  const sisa = selisihHari(sejak, until) + 1;
+  if (sisa <= 0) return until;
+  const baru = keISO(tambahHari(new Date(), sisa - 1));
+  return baru > until ? baru : until;
+}
 
 function pesananMock(id) {
   const o = mockState.pesananSorotan.find((x) => x.id === id);
@@ -215,7 +237,8 @@ function pesananMock(id) {
   const e = eventsMock().find((x) => x.id === o.event_id);
   return {
     ...o,
-    event_name: e ? e.name : '-',
+    event_name: e ? e.name : o.event_name_saved || '-',
+    event_status: mockState.acaraDihapus.has(o.event_id) ? 'deleted' : (e?.status || 'published'),
     ...(o.status === 'awaiting_payment' ? { payment: SOROTAN_MOCK_INFO.payment } : {}),
   };
 }
@@ -255,7 +278,10 @@ function eventsMock() {
   return [...bawaan, ...mockState.acaraBaru]
     .filter((e) => !mockState.acaraDihapus.has(e.id))
     .map((e) => ({ status: 'published', ...e, ...(mockState.acaraDiubah[e.id] || {}) }))
-    .map((e) => ({ ...e, featured: !!e.featured_until && e.featured_until >= keISO(new Date()) }));
+    // Sorotan yang dijeda (acara sedang ditinjau ulang) tidak tampil
+    .map((e) => ({
+      ...e, featured: !!e.featured_until && e.featured_until >= keISO(new Date()) && !e.featured_paused_since,
+    }));
 }
 
 // Bentuk data form acara -> bentuk acara yang dikembalikan backend (untuk mode mock)
@@ -264,9 +290,18 @@ function acaraDariForm(data) {
   return { ...lain, location: { lat, lon } };
 }
 
+// Daftar kecamatan di data mock sama dengan app/seed/region_codes.json di backend (77 kecamatan),
+// jadi dipakai juga di mode sungguhan untuk menampilkan nama tanpa memanggil API.
 function namaWilayah(code) {
   const r = mock.region_codes.find((x) => x.code === code);
   return r ? r.name : code;
+}
+
+// Kode kecamatan -> { code, name, kabkota }, untuk menampilkan kecamatan yang sudah tersimpan
+function infoWilayah(code) {
+  if (!code) return null;
+  const r = mock.region_codes.find((x) => x.code === code);
+  return { code, name: r ? r.name : code, kabkota: r ? r.kabkota : '' };
 }
 
 // Mode mock: kode kecamatan -> id wilayah budaya, untuk filter cultural_region
@@ -305,15 +340,16 @@ const ApiService = {
     return kkb('/api/auth/login', { method: 'POST', body: { email, password } });
   },
 
-  async register({ email, password, display_name }) {
+  // home_region_code opsional: kecamatan asal penulis, dasar label "Penulis setempat" di kisahnya
+  async register({ email, password, display_name, home_region_code = null }) {
     if (USE_MOCK) {
       await jeda();
       mockState.user = {
-        id: 'usr_mock', email, display_name, role: 'contributor', home_region_code: null, published_count: 0,
+        id: 'usr_mock', email, display_name, role: 'contributor', home_region_code, published_count: 0,
       };
       return { access_token: 'token-mock', user: denganEuy(mockState.user) };
     }
-    return kkb('/api/auth/register', { method: 'POST', body: { email, password, display_name } });
+    return kkb('/api/auth/register', { method: 'POST', body: { email, password, display_name, home_region_code } });
   },
 
   async getMe() {
@@ -331,18 +367,20 @@ const ApiService = {
     return kkb('/api/me', { method: 'PATCH', body: data, auth: true });
   },
 
-  // Backend menjawab 403 kalau kata sandi lama salah. Token yang sedang dipakai tetap berlaku.
+  // Backend menjawab 403 kalau kata sandi lama salah. Kalau berhasil, semua sesi lama (perangkat lain)
+  // dicabut dan balasannya { access_token } baru untuk perangkat ini; AuthContext yang menyimpannya.
   async gantiKataSandi(old_password, new_password) {
     if (USE_MOCK) {
       await jeda();
       if (old_password.length < 8) throw new ApiError('Kata sandi lama salah', 403);
-      return null;
+      return { access_token: 'token-mock', token_type: 'bearer' };
     }
     return kkb('/api/me/password', { method: 'POST', body: { old_password, new_password }, auth: true });
   },
 
   // ---------- Kisah ----------
-  // params: { q, type, region_code, sort: 'popular' | 'latest', limit, offset }
+  // params: { q, type, cultural_region, sort: 'popular' | 'newest', limit, offset }
+  //   popular = skor populer (dibaca 7 hari + 3 × disimpan), newest = tanggal terbit terbaru
   async getStories(params = {}) {
     if (USE_MOCK) {
       await jeda();
@@ -353,9 +391,14 @@ const ApiService = {
         const q = params.q.toLowerCase();
         items = items.filter((s) => (s.title + s.summary).toLowerCase().includes(q));
       }
-      if (params.sort === 'top') items.sort((a, b) => b.score - a.score);
-      else items.sort((a, b) => b.popularity - a.popularity);
-      return { total: items.length, items };
+      if (params.sort === 'newest') {
+        items.sort((a, b) => (b.published_at || '').localeCompare(a.published_at || ''));
+      } else if (params.sort === 'top') {
+        items.sort((a, b) => b.score - a.score);
+      } else {
+        items.sort((a, b) => b.popularity - a.popularity);
+      }
+      return { total: items.length, items: params.limit ? items.slice(0, params.limit) : items };
     }
     return kkb('/api/stories', { params: { sort: 'popular', ...params } });
   },
@@ -365,7 +408,9 @@ const ApiService = {
       await jeda();
       const s = mock.stories.find((x) => x.id === id);
       if (!s) throw new ApiError('Kisah tidak ditemukan', 404);
-      return { ...kisahMock(s), saved_by_me: mockState.saved.has(id), my_vote: mockState.votes.get(id) || 0 };
+      const related = (s.related_story_ids || []).map((rid) => mock.stories.find((x) => x.id === rid))
+        .filter(Boolean).map((x) => ({ id: x.id, title: x.title, type: x.type }));
+      return { ...kisahMock(s), related, saved_by_me: mockState.saved.has(id), my_vote: mockState.votes.get(id) || 0 };
     }
     return kkb(`/api/stories/${id}`, { auth: true });
   },
@@ -422,7 +467,8 @@ const ApiService = {
   },
 
   // ---------- Kiriman (kontributor) ----------
-  // data: { region_code, type, title, body, sources: [{kind, url_or_ref}], oral_knowledge }
+  // data: { region_code, type, title, body, lat?, lon?, sources: [{kind, url_or_ref}], oral_knowledge,
+  //         image_url?, image_credit?, image_license? }
   async submitStory(data) {
     if (USE_MOCK) {
       await jeda(700);
@@ -447,7 +493,13 @@ const ApiService = {
       return s;
     }
     await kkb(`/api/submissions/${id}`, { method: 'PATCH', body: data, auth: true });
-    return kkb(`/api/submissions/${id}/submit`, { method: 'POST', auth: true });
+    try {
+      return await kkb(`/api/submissions/${id}/submit`, { method: 'POST', auth: true });
+    } catch (err) {
+      // PATCH sudah berhasil, jadi perubahan tersimpan dan kiriman kini berstatus draf
+      err.tersimpanSebagaiDraf = true;
+      throw err;
+    }
   },
 
   async getMySubmissions() {
@@ -465,6 +517,7 @@ const ApiService = {
   },
 
   regionName: namaWilayah,
+  wilayah: infoWilayah,
 
   // Wilayah budaya (mis. Bandung Kota, Bandung Barat) untuk filter "per wilayah" di Beranda dan Kalender
   async getRegions() {
@@ -520,8 +573,14 @@ const ApiService = {
   async updateEvent(id, data) {
     if (USE_MOCK) {
       await jeda(500);
-      // Perubahan dari penyelenggara (bukan kurator) dicek ulang kurator
-      const tinjauUlang = mockState.user?.role !== 'curator' ? { status: 'in_review', review_note: null } : {};
+      // Perubahan dari penyelenggara (bukan kurator) dicek ulang kurator; Sorotan yang berjalan dijeda
+      const lama = eventsMock().find((x) => x.id === id);
+      const tinjauUlang = mockState.user?.role !== 'curator' && lama?.status !== 'in_review'
+        ? {
+          status: 'in_review', review_note: null,
+          ...(lama?.status === 'published' && lama.featured ? { featured_paused_since: keISO(new Date()) } : {}),
+        }
+        : {};
       mockState.acaraDiubah[id] = { ...(mockState.acaraDiubah[id] || {}), ...acaraDariForm(data), ...tinjauUlang };
       return eventsMock().find((x) => x.id === id);
     }
@@ -529,7 +588,15 @@ const ApiService = {
   },
 
   async deleteEvent(id) {
-    if (USE_MOCK) { await jeda(300); mockState.acaraDihapus.add(id); return null; }
+    if (USE_MOCK) {
+      await jeda(300);
+      // Hapus lunak seperti backend: pesanan tetap tercatat, yang belum dibayar dibatalkan
+      mockState.acaraDihapus.add(id);
+      mockState.pesananSorotan
+        .filter((o) => o.event_id === id && o.status === 'awaiting_payment')
+        .forEach((o) => { o.status = 'cancelled'; });
+      return null;
+    }
     return kkb(`/api/events/${id}`, { method: 'DELETE', auth: true });
   },
 
@@ -554,6 +621,16 @@ const ApiService = {
     return kkb('/api/events/mine', { auth: true });
   },
 
+  // Semua pesanan Sorotan saya, termasuk untuk acara yang sudah dihapus kurator (event_status 'deleted'):
+  // acara itu tidak muncul lagi di daftar acara, jadi keputusan kurator dan refund-nya dibaca dari sini.
+  async getPesananSorotanSaya() {
+    if (USE_MOCK) {
+      await jeda(200);
+      return { items: mockState.pesananSorotan.map((o) => pesananMock(o.id)).reverse() };
+    }
+    return kkb('/api/me/sorotan-orders', { auth: true });
+  },
+
   // Kurator: acara ajuan pengguna yang menunggu keputusan
   async getEventQueue() {
     if (USE_MOCK) { await jeda(); return { items: eventsMock().filter((e) => e.status === 'in_review') }; }
@@ -568,6 +645,11 @@ const ApiService = {
         throw new ApiError('Alasan wajib diisi saat menolak', 422);
       }
       const perubahan = { status: keputusan.decision, review_note: keputusan.reason || null };
+      const e = eventsMock().find((x) => x.id === id);
+      if (keputusan.decision === 'published' && e?.featured_paused_since) {
+        perubahan.featured_until = lanjutkanSorotan(e.featured_until, e.featured_paused_since);
+        perubahan.featured_paused_since = null;
+      }
       if (keputusan.expected_attendance != null) perubahan.expected_attendance = keputusan.expected_attendance;
       mockState.acaraDiubah[id] = { ...(mockState.acaraDiubah[id] || {}), ...perubahan };
       return eventsMock().find((x) => x.id === id);
@@ -596,16 +678,19 @@ const ApiService = {
     return kkb('/api/sorotan/info');
   },
 
-  // Status Sorotan satu acara milik saya: { featured, featured_until, slot_available, open_order, history }
+  // Status Sorotan satu acara milik saya: { featured, featured_until, featured_paused_since,
+  //   max_weeks, event_end, slot_available, open_order, history }
   async getSorotanAcara(eventId) {
     if (USE_MOCK) {
       await jeda(300);
       const e = eventsMock().find((x) => x.id === eventId);
       if (!e) throw new ApiError('Acara tidak ditemukan', 404);
       const semua = mockState.pesananSorotan.filter((o) => o.event_id === eventId).map((o) => pesananMock(o.id)).reverse();
+      const aktif = !!e.featured_until && e.featured_until >= keISO(new Date());
       return {
         event_id: eventId, event_status: e.status, featured: e.featured,
-        featured_until: e.featured ? e.featured_until : null, slot_available: true,
+        featured_until: aktif ? e.featured_until : null, featured_paused_since: e.featured_paused_since || null,
+        ...jendelaSorotan(e), slot_available: true,
         open_order: semua.find((o) => PESANAN_BERJALAN.includes(o.status)) || null,
         history: semua.filter((o) => !PESANAN_BERJALAN.includes(o.status)),
       };
@@ -616,13 +701,20 @@ const ApiService = {
   async pesanSorotan(eventId, weeks) {
     if (USE_MOCK) {
       await jeda(500);
+      if (mockState.user?.role === 'curator') throw new ApiError('Kurator tidak bisa memesan Sorotan', 403);
+      const acara = eventsMock().find((x) => x.id === eventId) || {};
+      const { max_weeks, event_end } = jendelaSorotan(acara);
+      if (!max_weeks) throw new ApiError('Acara sudah selesai, Sorotan tidak bisa dipasang', 409);
+      if (weeks > max_weeks) {
+        throw new ApiError(`Acara selesai ${event_end}, jadi Sorotan paling lama ${max_weeks} minggu`, 422);
+      }
       const kode = 1 + Math.floor(Math.random() * 999);
       const sekarang = new Date();
       const o = {
         id: `srt_${Date.now()}`, event_id: eventId, weeks, price_per_week: SOROTAN_MOCK_INFO.price_per_week,
         unique_code: kode, amount: weeks * SOROTAN_MOCK_INFO.price_per_week + kode, status: 'awaiting_payment',
         sender_name: null, transfer_note: null, decision_note: null, featured_until: null,
-        user_display: mockState.user?.display_name || 'Penyelenggara',
+        user_display: mockState.user?.display_name || 'Penyelenggara', event_name_saved: acara.name,
         expires_at: new Date(sekarang.getTime() + 24 * 3600 * 1000).toISOString(), created_at: sekarang.toISOString(),
       };
       mockState.pesananSorotan.push(o);
@@ -670,6 +762,9 @@ const ApiService = {
         throw new ApiError('Alasan wajib diisi saat menolak (mis. dana belum masuk)', 422);
       }
       const o = mockState.pesananSorotan.find((x) => x.id === orderId);
+      if (keputusan.decision === 'approved' && mockState.acaraDihapus.has(o.event_id)) {
+        throw new ApiError('Acara sudah dihapus. Tolak pesanan ini dan kembalikan dananya.', 409);
+      }
       let until = null;
       if (keputusan.decision === 'approved') until = (await ApiService.featureEvent(o.event_id, o.weeks)).featured_until;
       Object.assign(o, { status: keputusan.decision, decision_note: keputusan.reason || null, featured_until: until });
@@ -721,7 +816,8 @@ const ApiService = {
       if (keputusan.decision !== 'published' && !keputusan.reason?.trim()) {
         throw new ApiError('Alasan wajib diisi untuk tolak atau minta revisi', 422);
       }
-      const decision = keputusan.duplicate_resolution?.kind === 'duplicate' ? 'rejected' : keputusan.decision;
+      const decision = keputusan.duplicate_resolution?.kind === 'duplicate' && keputusan.decision === 'published'
+        ? 'rejected' : keputusan.decision;
       s.status = decision;
       s.review = { decision, reason: keputusan.reason, decided_at: new Date().toISOString() };
       return s;

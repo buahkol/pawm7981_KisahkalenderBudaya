@@ -16,6 +16,7 @@ import Tombol from '../components/Tombol';
 import TombolKembali from '../components/TombolKembali';
 import Panel from '../components/Panel';
 import KartuTempat from '../components/KartuTempat';
+import { LABEL_SETEMPAT, KETERANGAN_SETEMPAT } from '../components/BarisKisah';
 import Input from '../components/Input';
 import { LencanaEuy } from '../components/LencanaEuy';
 import { Memuat, PesanError } from '../components/Status';
@@ -66,7 +67,7 @@ function TombolHero({ ikon, label, onPress, aktif = false, memuat = false }) {
 }
 
 const LABEL_SUMBER = {
-  wikipedia: 'Wikipedia', buku: 'Buku', wawancara_warga: 'Wawancara warga', artikel: 'Artikel',
+  wikipedia: 'Wikipedia', buku: 'Buku', wawancara_warga: 'Wawancara warga', artikel: 'Artikel', lainnya: 'Lainnya',
 };
 
 // Lisensi sumber (US-04). Kisah seed dari Wikipedia wajib berlisensi CC BY-SA (aturan bisnis 11),
@@ -197,6 +198,11 @@ export default function DetailKisahScreen({ route, navigation }) {
     <ScrollView style={styles.latar} contentContainerStyle={{ paddingBottom: 32 }} keyboardShouldPersistTaps="handled">
       {/* Foto hero penuh; tanpa foto tetap blok navy */}
       <View style={[styles.hero, { height: 320 + insets.top, paddingTop: insets.top + 8 }]}>
+        {/* Tanpa foto: ikon jenis samar di latar navy; tertutup sendiri kalau fotonya ada */}
+        <View pointerEvents="none" style={styles.ikonLatar}>
+          <Feather name={JENIS_KISAH.find((j) => j.value === kisah.type)?.ikon || 'book-open'} size={160}
+            color="rgba(255,255,255,0.1)" />
+        </View>
         <FotoAcara url={kisah.image_url} style={StyleSheet.absoluteFill} label={`Foto ${kisah.title}`} />
         <LinearGradient pointerEvents="none" colors={['rgba(22,42,69,0.35)', 'rgba(22,42,69,0.4)', warna.navy]}
           locations={[0, 0.45, 1]} style={StyleSheet.absoluteFill} />
@@ -237,10 +243,9 @@ export default function DetailKisahScreen({ route, navigation }) {
             <View style={{ flexDirection: 'row', alignItems: 'center', gap: 5 }}>
               <Teks tebal="judulSedang" ukuran={15} numberOfLines={1} style={{ flexShrink: 1 }}>{kisah.author_display}</Teks>
               <Feather name="check-circle" size={14} color={warna.primer} />
-              {/* Label warga lokal: wilayah kisah sama dengan wilayah asal kontributor */}
               {kisah.local_label ? (
                 <View style={styles.wargaLokal}>
-                  <Teks tebal="semibold" ukuran={10} warna={warna.primer}>Warga lokal</Teks>
+                  <Teks tebal="semibold" ukuran={10} warna={warna.primer}>{LABEL_SETEMPAT}</Teks>
                 </View>
               ) : null}
             </View>
@@ -248,6 +253,7 @@ export default function DetailKisahScreen({ route, navigation }) {
               {penulis ? <LencanaEuy poin={penulis.euy_points} trust={penulis.trust} /> : null}
               <Teks ukuran={11} warna={warna.redup}>Dikurasi tim kurator · {kisah.save_count ?? 0} menyimpan</Teks>
             </View>
+            {kisah.local_label ? <Teks ukuran={11} warna={warna.redup}>{KETERANGAN_SETEMPAT}</Teks> : null}
           </View>
           {kisah.author_id ? <Feather name="chevron-right" size={18} color={warna.redup} /> : null}
         </Pressable>
@@ -269,10 +275,12 @@ export default function DetailKisahScreen({ route, navigation }) {
         </View>
 
         {kisah.image_url && kisah.image_credit ? (
-          // Kredit wajib untuk lisensi CC: pembuat, lisensi, dan tautan ke halaman berkasnya
+          // Kredit foto: pembuat dan lisensi. Foto dari Wikimedia Commons (kisah seed) punya image_page,
+          // tautan ke halaman berkasnya; foto kiriman warga tidak.
           <Teks ukuran={11} warna={tautanAman(kisah.image_page) ? warna.primer : warna.redup}
             onPress={tautanAman(kisah.image_page) ? () => bukaTautan(kisah.image_page) : undefined}>
-            Foto sampul: {kisah.image_credit} · {kisah.image_license} · Wikimedia Commons
+            Foto sampul: {[kisah.image_credit, kisah.image_license, tautanAman(kisah.image_page) ? 'Wikimedia Commons' : null]
+              .filter(Boolean).join(' · ')}
           </Teks>
         ) : null}
 
@@ -299,6 +307,19 @@ export default function DetailKisahScreen({ route, navigation }) {
             </View>
           )}
         </Bagian>
+
+        {/* Versi lain dari kisah yang sama, ditautkan kurator saat menerbitkan (tautan dua arah) */}
+        {kisah.related?.length > 0 && (
+          <Bagian judul="Versi lain dari kisah ini">
+            {kisah.related.map((r) => (
+              <Pressable key={r.id} onPress={() => navigation.push('DetailKisah', { id: r.id })} accessibilityRole="link"
+                style={({ pressed }) => [styles.sumber, pressed && { opacity: 0.7 }]}>
+                <Feather name="book-open" size={15} color={warna.primer} style={{ marginTop: 2 }} />
+                <Teks ukuran={13} warna={warna.primer} style={{ flex: 1 }}>{r.title}</Teks>
+              </Pressable>
+            ))}
+          </Bagian>
+        )}
 
         {lokasi.length > 0 && (
           <Panel judul="Lokasi kisah ini" sumber={tempat.sumber}>
@@ -329,6 +350,7 @@ export default function DetailKisahScreen({ route, navigation }) {
 }
 
 const styles = StyleSheet.create({
+  ikonLatar: { position: 'absolute', right: 24, bottom: 96 },
   wargaLokal: { backgroundColor: warna.es, borderRadius: 999, paddingHorizontal: 8, paddingVertical: 2 },
   ringkasan: { backgroundColor: warna.es, borderRadius: 12, padding: 14, gap: 4 },
   latar: { flex: 1, backgroundColor: warna.putih },

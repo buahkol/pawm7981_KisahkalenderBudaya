@@ -7,6 +7,11 @@ import FotoKisah from './FotoKisah';
 import { warna, JENIS_KISAH } from '../theme';
 import { formatPendek } from '../utils/tanggal';
 
+// Penulis tinggal di wilayah budaya yang sama dengan tempat kisahnya (kecamatan asal di profil saat
+// kisah terbit). Ini pengakuan diri penulis, tidak diverifikasi, jadi tidak disebut "warga lokal".
+export const LABEL_SETEMPAT = 'Penulis setempat';
+export const KETERANGAN_SETEMPAT = 'Menurut profilnya, penulis tinggal di wilayah budaya tempat kisah ini berasal.';
+
 export function namaPenulis(kisah) {
   // Kisah seed ditulis tim, namanya panjang ("... (disusun dari Wikipedia)"): cukup bagian depannya di feed
   return (kisah.author_display || 'Anonim').replace(/\s*\(.*\)\s*$/, '');
@@ -37,6 +42,7 @@ export default function BarisKisah({ kisah, bisaDikunjungi = false, onPress }) {
           <Teks ukuran={12} warna={warna.redup} numberOfLines={1} style={{ flexShrink: 1 }}>
             {penulis}{kisah.published_at ? ` • ${formatPendek(kisah.published_at)}` : ''}
           </Teks>
+          {kisah.local_label ? <Teks tebal="semibold" ukuran={11} warna={warna.primer}>{LABEL_SETEMPAT}</Teks> : null}
           {/* Skor suara pembaca (naik - turun), hanya kalau sudah ada yang memberi suara */}
           {kisah.upvotes || kisah.downvotes ? (
             <View style={styles.skor}>

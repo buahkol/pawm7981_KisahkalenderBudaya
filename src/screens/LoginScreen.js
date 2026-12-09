@@ -43,7 +43,7 @@ export default function LoginScreen({ navigation }) {
         returnKeyType="next" onSubmitEditing={() => kolomSandi.current?.focus()} submitBehavior="submit"
         error={error.email} />
       <Input ref={kolomSandi} label="Kata sandi" ikon="lock" sandi placeholder="Minimal 8 karakter"
-        value={password} onChangeText={setPassword} autoComplete="current-password" textContentType="password"
+        value={password} onChangeText={setPassword} autoComplete="current-password" textContentType="password" maxLength={128}
         returnKeyType="go" onSubmitEditing={masuk} error={error.password} />
       <PesanGagal pesan={error.umum} />
       <Tombol label="Masuk" onPress={masuk} loading={loading} />

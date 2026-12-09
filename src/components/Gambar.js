@@ -1,10 +1,12 @@
-// Kotak biru muda dengan ikon gambar (placeholder saat foto tidak ada)
+// Kotak pengganti foto. Dengan jenis (legenda, sejarah, tradisi, kuliner), ikonnya ikon jenis itu
+// berwarna jenisnya, supaya kisah tanpa foto tetap bisa dikenali sekilas. Tanpa jenis: ikon gambar.
 import { View } from 'react-native';
 import { Feather } from '@expo/vector-icons';
-import { warna } from '../theme';
+import { warna, JENIS_KISAH } from '../theme';
 
-export default function Gambar({ ukuran = 72, tinggi, bulat = false, style }) {
+export default function Gambar({ ukuran = 72, tinggi, bulat = false, jenis, style }) {
   const h = tinggi || ukuran;
+  const j = jenis ? JENIS_KISAH.find((x) => x.value === jenis) : null;
   return (
     <View
       style={[{
@@ -12,7 +14,7 @@ export default function Gambar({ ukuran = 72, tinggi, bulat = false, style }) {
         borderRadius: bulat ? h / 2 : 12, alignItems: 'center', justifyContent: 'center',
       }, style]}
     >
-      <Feather name="image" size={Math.min(h, ukuran) * 0.38} color={warna.primer} />
+      <Feather name={j ? j.ikon : 'image'} size={Math.min(h, ukuran) * 0.38} color={j ? j.warna : warna.primer} />
     </View>
   );
 }

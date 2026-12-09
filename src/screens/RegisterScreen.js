@@ -1,6 +1,8 @@
 // Daftar: kerangka sama dengan Masuk (bagian atas navy lebih pendek + tombol kembali).
+// Kecamatan asal opsional: dasar label "Penulis setempat" di kisah yang ditulis tentang daerahnya sendiri.
 import { useRef, useState } from 'react';
 import Input from '../components/Input';
+import CariKecamatan from '../components/CariKecamatan';
 import Tombol from '../components/Tombol';
 import LayarAuth, { PesanGagal, TautanBawah } from '../components/LayarAuth';
 import { useAuth } from '../context/AuthContext';
@@ -9,7 +11,7 @@ const POLA_EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 export default function RegisterScreen({ navigation }) {
   const { register } = useAuth();
-  const [form, setForm] = useState({ display_name: '', email: '', password: '', ulang: '' });
+  const [form, setForm] = useState({ display_name: '', email: '', password: '', ulang: '', wilayah: null });
   const [error, setError] = useState({});
   const [loading, setLoading] = useState(false);
   const kolomEmail = useRef(null);
@@ -33,7 +35,10 @@ export default function RegisterScreen({ navigation }) {
     if (!validasi()) return;
     setLoading(true);
     try {
-      await register({ display_name: form.display_name.trim(), email: form.email.trim(), password: form.password });
+      await register({
+        display_name: form.display_name.trim(), email: form.email.trim(), password: form.password,
+        home_region_code: form.wilayah?.code || null,
+      });
     } catch (err) {
       setError({ umum: err.message });
       setLoading(false);
@@ -49,11 +54,14 @@ export default function RegisterScreen({ navigation }) {
         onChangeText={ubah('email')} keyboardType="email-address" autoCapitalize="none" autoComplete="email"
         textContentType="emailAddress" returnKeyType="next" submitBehavior="submit" onSubmitEditing={() => kolomSandi.current?.focus()} error={error.email} />
       <Input ref={kolomSandi} label="Kata sandi" ikon="lock" sandi placeholder="Minimal 8 karakter" value={form.password}
-        onChangeText={ubah('password')} autoComplete="new-password" textContentType="newPassword"
+        onChangeText={ubah('password')} autoComplete="new-password" maxLength={128} textContentType="newPassword"
         returnKeyType="next" submitBehavior="submit" onSubmitEditing={() => kolomUlang.current?.focus()} error={error.password} />
       <Input ref={kolomUlang} label="Ulangi kata sandi" ikon="lock" sandi placeholder="Ketik ulang" value={form.ulang}
-        onChangeText={ubah('ulang')} autoComplete="new-password" textContentType="newPassword"
+        onChangeText={ubah('ulang')} autoComplete="new-password" maxLength={128} textContentType="newPassword"
         returnKeyType="go" onSubmitEditing={daftar} error={error.ulang} />
+      <CariKecamatan label="Kecamatan asal (opsional)" ikon="home" labelHapus="Hapus kecamatan asal"
+        keterangan="Tempat tinggalmu. Bisa diisi nanti di Edit Profil."
+        nilai={form.wilayah} onUbah={ubah('wilayah')} />
       <PesanGagal pesan={error.umum} />
       <Tombol label="Daftar" onPress={daftar} loading={loading} />
       <TautanBawah teks="Sudah punya akun?" aksi="Masuk" onPress={() => navigation.goBack()} />

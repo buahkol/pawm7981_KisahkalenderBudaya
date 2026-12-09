@@ -52,6 +52,12 @@ function KartuTinjau({ acara, onSelesai, onBuka }) {
         {' · '}{ApiService.regionName(acara.region_code)} · {acara.setting === 'outdoor' ? 'Outdoor' : 'Indoor'}
       </Teks>
       {acara.description ? <Teks ukuran={13} numberOfLines={4}>{acara.description}</Teks> : null}
+      {acara.featured_paused_since ? (
+        <Teks tebal="semibold" ukuran={12} warna={warna.aksen}>
+          Perubahan dari acara bersorotan. Sorotannya dijeda selama ditinjau. Kalau disetujui, sisa harinya
+          dilanjutkan mulai hari ini; kalau ditolak, Sorotan berhenti sampai acaranya diajukan ulang dan disetujui.
+        </Teks>
+      ) : null}
       <Tombol label="Lihat detail" ikon="eye" sekunder onPress={onBuka} />
       <Input label="Perkiraan pengunjung (dipakai SIGAP)" ikon="users" value={pengunjung}
         onChangeText={setPengunjung} keyboardType="number-pad" />

@@ -53,3 +53,22 @@ export function formatPendek(s) {
   const b = BULAN_PENDEK[d.getMonth()];
   return `${d.getDate()} ${b.charAt(0)}${b.slice(1).toLowerCase()} ${d.getFullYear()}`;
 }
+
+// Tanggal kemunculan acara yang paling relevan untuk ditampilkan (sama dengan occurrences() di backend).
+// GET /api/events/{id} memberi tanggal dasar; acara tahunan diproyeksikan ke kemunculan yang belum selesai:
+// tahun ini kalau belum lewat, kalau sudah lewat tahun depan. Acara sekali tetap memakai tanggalnya.
+export function kemunculanBerikutnya(acara, hariIni = keISO(new Date())) {
+  const mulai = acara.start_date;
+  const selesai = acara.end_date || mulai;
+  if (acara.recurrence !== 'annual' || selesai >= hariIni) return { start_date: mulai, end_date: selesai };
+  const panjang = Math.round((dariISO(selesai) - dariISO(mulai)) / 86400000);
+  const geser = (tahun) => {
+    const d = dariISO(mulai);
+    const s = new Date(tahun, d.getMonth(), d.getDate());
+    if (s.getMonth() !== d.getMonth()) s.setDate(0); // 29 Feb di tahun biasa -> 28 Feb
+    return { start_date: keISO(s), end_date: keISO(tambahHari(s, panjang)) };
+  };
+  const tahunIni = Number(hariIni.slice(0, 4));
+  const ini = geser(tahunIni);
+  return ini.end_date >= hariIni ? ini : geser(tahunIni + 1);
+}

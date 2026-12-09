@@ -13,7 +13,7 @@ import { Memuat, PesanError, Kosong } from '../components/Status';
 import ApiService from '../services/ApiService';
 import { warna } from '../theme';
 import { konfirmasi } from '../utils/konfirmasi';
-import { formatWaktu } from '../utils/tanggal';
+import { formatWaktu, formatPanjang } from '../utils/tanggal';
 import { formatRupiah } from '../utils/uang';
 
 function Baris({ label, nilai, tebal = false }) {
@@ -26,6 +26,14 @@ function Baris({ label, nilai, tebal = false }) {
     </View>
   );
 }
+
+// Pesanan yang acaranya tidak sedang tampil tidak bisa diaktifkan; backend menolaknya dengan 409
+const ACARA_TERTAHAN = {
+  in_review: 'Acara sedang dicek ulang setelah diubah penyelenggara. Setujui acaranya dulu di Antrean Acara.',
+  rejected: 'Perubahan acara ditolak, jadi Sorotan belum bisa diaktifkan. Tunggu acaranya diajukan ulang dan '
+    + 'disetujui, atau tolak pesanan ini dan kembalikan dananya.',
+  deleted: 'Acara sudah dihapus. Tolak pesanan ini dan kembalikan dananya.',
+};
 
 function KartuVerifikasi({ order, onSelesai, onBuka }) {
   const [alasan, setAlasan] = useState('');
@@ -44,6 +52,10 @@ function KartuVerifikasi({ order, onSelesai, onBuka }) {
     }
   }
 
+  const tertahan = ACARA_TERTAHAN[order.event_status] || null;
+  const lewatAkhir = !!order.event_end && !!order.featured_until_if_approved
+    && order.featured_until_if_approved > order.event_end;
+
   function setujui() {
     konfirmasi('Dana sudah masuk?', `Pastikan ${formatRupiah(order.amount)} dari ${order.sender_name} sudah ada di mutasi rekening.`,
       'Ya, aktifkan', () => kirim('approved'));
@@ -60,11 +72,7 @@ function KartuVerifikasi({ order, onSelesai, onBuka }) {
       <Teks ukuran={12} warna={warna.redup}>
         Dipesan {order.user_display}{order.user_email ? ` (${order.user_email})` : ''}
       </Teks>
-      {order.event_status && order.event_status !== 'published' && (
-        <Teks tebal="semibold" ukuran={12} warna={warna.merah}>
-          Acara sedang dicek ulang setelah diubah penyelenggara. Setujui acaranya dulu di Antrean Acara.
-        </Teks>
-      )}
+      {tertahan ? <Teks tebal="semibold" ukuran={12} warna={warna.merah}>{tertahan}</Teks> : null}
       <View style={styles.garis} />
       <Baris label="Nominal yang harus masuk" nilai={formatRupiah(order.amount)} tebal />
       <Baris label="Kode unik" nilai={String(order.unique_code).padStart(3, '0')} />
@@ -72,7 +80,15 @@ function KartuVerifikasi({ order, onSelesai, onBuka }) {
       <Baris label="Durasi" nilai={`${order.weeks} minggu`} />
       {order.paid_at ? <Baris label="Dikonfirmasi" nilai={formatWaktu(order.paid_at)} /> : null}
       {order.transfer_note ? <Teks ukuran={12}>Catatan: {order.transfer_note}</Teks> : null}
-      <Tombol label="Lihat acara" ikon="eye" sekunder onPress={onBuka} />
+      {/* Masa tayang dihitung sejak diverifikasi, jadi verifikasi yang terlambat bisa melewati akhir acara */}
+      {!tertahan && order.featured_until_if_approved ? (
+        <Teks ukuran={12} tebal={lewatAkhir ? 'semibold' : 'regular'} warna={lewatAkhir ? warna.merah : warna.redup}>
+          Kalau diaktifkan sekarang, tayang sampai {formatPanjang(order.featured_until_if_approved)}
+          {order.event_end ? `; acara selesai ${formatPanjang(order.event_end)}` : ''}.
+          {lewatAkhir ? ' Sebagian masa tayang jatuh setelah acara selesai.' : ''}
+        </Teks>
+      ) : null}
+      {order.event_status !== 'deleted' && <Tombol label="Lihat acara" ikon="eye" sekunder onPress={onBuka} />}
       <Input label="Alasan (wajib jika ditolak)" placeholder="Contoh: dana belum masuk ke rekening" value={alasan}
         onChangeText={setAlasan} maxLength={500} />
       {error ? <Teks tebal="medium" ukuran={12} warna={warna.merah}>{error}</Teks> : null}
@@ -81,7 +97,8 @@ function KartuVerifikasi({ order, onSelesai, onBuka }) {
           <Tombol label="Tolak" ikon="x" sekunder loading={proses === 'rejected'} disabled={!!proses} onPress={tolak} />
         </View>
         <View style={{ flex: 1 }}>
-          <Tombol label="Aktifkan" ikon="star" loading={proses === 'approved'} disabled={!!proses} onPress={setujui} />
+          <Tombol label="Aktifkan" ikon="star" loading={proses === 'approved'} disabled={!!proses || !!tertahan}
+            onPress={setujui} />
         </View>
       </View>
     </View>
