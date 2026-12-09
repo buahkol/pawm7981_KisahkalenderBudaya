@@ -298,6 +298,26 @@ const ApiService = {
     return kkb('/api/me', { auth: true });
   },
 
+  // data: { display_name?, home_region_code? } (home_region_code null = hapus). Mengembalikan user terbaru.
+  async updateProfil(data) {
+    if (USE_MOCK) {
+      await jeda();
+      mockState.user = { ...mockState.user, ...data };
+      return mockState.user;
+    }
+    return kkb('/api/me', { method: 'PATCH', body: data, auth: true });
+  },
+
+  // Backend menjawab 403 kalau kata sandi lama salah. Token yang sedang dipakai tetap berlaku.
+  async gantiKataSandi(old_password, new_password) {
+    if (USE_MOCK) {
+      await jeda();
+      if (old_password.length < 8) throw new ApiError('Kata sandi lama salah', 403);
+      return null;
+    }
+    return kkb('/api/me/password', { method: 'POST', body: { old_password, new_password }, auth: true });
+  },
+
   // ---------- Kisah ----------
   // params: { q, type, region_code, sort: 'popular' | 'latest', limit, offset }
   async getStories(params = {}) {

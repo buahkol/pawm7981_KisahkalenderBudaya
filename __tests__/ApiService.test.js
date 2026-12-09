@@ -40,6 +40,30 @@ describe('menyusun request', () => {
   });
 });
 
+describe('profil', () => {
+  test('updateProfil mengirim PATCH /api/me dan mengembalikan user terbaru', async () => {
+    setAuthToken('t');
+    const user = { id: 'usr_1', display_name: 'Nama Baru', home_region_code: null };
+    fetch.mockResolvedValueOnce(balas(200, user));
+    expect(await ApiService.updateProfil({ display_name: 'Nama Baru', home_region_code: null })).toEqual(user);
+    const [url, opsi] = fetch.mock.calls[0];
+    expect(url).toBe(`${KKB_BASE_URL}/api/me`);
+    expect(opsi.method).toBe('PATCH');
+    expect(JSON.parse(opsi.body)).toEqual({ display_name: 'Nama Baru', home_region_code: null });
+  });
+
+  test('gantiKataSandi: 204 tanpa isi berhasil, 403 diteruskan sebagai error', async () => {
+    setAuthToken('t');
+    fetch.mockResolvedValueOnce(balas(204, ''));
+    await expect(ApiService.gantiKataSandi('lama-12345', 'baru-12345')).resolves.toBeNull();
+    expect(fetch.mock.calls[0][0]).toBe(`${KKB_BASE_URL}/api/me/password`);
+    expect(JSON.parse(fetch.mock.calls[0][1].body)).toEqual({ old_password: 'lama-12345', new_password: 'baru-12345' });
+
+    fetch.mockResolvedValueOnce(balas(403, { detail: 'Kata sandi lama salah' }));
+    await expect(ApiService.gantiKataSandi('salah-123', 'baru-12345')).rejects.toMatchObject({ status: 403 });
+  });
+});
+
 describe('menangani error', () => {
   test('error validasi 422 dari FastAPI jadi pesan yang bisa dibaca', async () => {
     setAuthToken('t');

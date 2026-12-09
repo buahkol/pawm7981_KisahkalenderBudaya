@@ -6,7 +6,7 @@
 //   BerandaTab  : Beranda -> Jelajah (cari & filter) -> DetailKisah, AcaraSaya -> DetailAcara, FormAcara, PesanSorotan (dari Sorotan)
 //   KalenderTab : Kalender -> DetailAcara -> PesanSorotan, FormAcara (kurator: tambah, lainnya: ajukan)
 //   KirimTab    : KirimKisah
-//   ProfilTab   : Profil -> Tersimpan, KirimanSaya -> RevisiKiriman, AcaraSaya -> DetailAcara, FormAcara,
+//   ProfilTab   : Profil -> EditProfil, Tersimpan, KirimanSaya -> RevisiKiriman, AcaraSaya -> DetailAcara, FormAcara,
 //                 PesanSorotan, AntreanKurasi -> TinjauKiriman, AntreanAcara, AntreanSorotan (kurator)
 // Beranda membuka acara Sorotan dan "Pasang acaramu" di stack-nya sendiri, supaya Kembali ke Beranda.
 // ============================================================
@@ -29,6 +29,7 @@ import KalenderScreen from '../screens/KalenderScreen';
 import DetailAcaraScreen from '../screens/DetailAcaraScreen';
 import KirimKisahScreen from '../screens/KirimKisahScreen';
 import ProfilScreen from '../screens/ProfilScreen';
+import EditProfilScreen from '../screens/EditProfilScreen';
 import TersimpanScreen from '../screens/TersimpanScreen';
 import KirimanSayaScreen from '../screens/KirimanSayaScreen';
 import AntreanKurasiScreen from '../screens/AntreanKurasiScreen';
@@ -73,6 +74,7 @@ function ProfilStack() {
   return (
     <Stack.Navigator screenOptions={tanpaHeader}>
       <Stack.Screen name="Profil" component={ProfilScreen} />
+      <Stack.Screen name="EditProfil" component={EditProfilScreen} />
       <Stack.Screen name="Tersimpan" component={TersimpanScreen} />
       <Stack.Screen name="KirimanSaya" component={KirimanSayaScreen} />
       <Stack.Screen name="RevisiKiriman" component={KirimKisahScreen} />
