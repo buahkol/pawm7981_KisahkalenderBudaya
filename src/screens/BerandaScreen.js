@@ -1,7 +1,8 @@
 // Beranda, tata letak mengikuti "News Home" di Stitch:
 //   header (Profil | Jelajah, Tersimpan) -> Populer Minggu Ini (carousel kartu foto + titik halaman)
-//   -> Sorotan Acara (listing berbayar) -> Rekomendasi (daftar baris kisah)
-// Pencarian dan filter jenis ada di layar Jelajah (pola "News Discover").
+//   -> Sorotan Acara (listing berbayar) -> Kisah Terbaru (daftar baris kisah, urut tanggal terbit)
+// Kisah Terbaru ada supaya kisah warga yang baru terbit (skor populernya masih 0) tetap terlihat.
+// Daftar lengkap, pencarian, filter jenis/wilayah, dan urutan Populer/Terbaru ada di layar Jelajah.
 import { useCallback, useEffect, useState } from 'react';
 import { View, ScrollView, RefreshControl, Pressable, StyleSheet, useWindowDimensions } from 'react-native';
 import { Feather } from '@expo/vector-icons';
@@ -16,6 +17,7 @@ import useWisata from '../utils/useWisata';
 import { warna, bayangan } from '../theme';
 
 const JUMLAH_POPULER = 5;
+const JUMLAH_TERBARU = 5;
 const JARAK_KARTU = 12;
 
 function TombolBulat({ ikon, label, onPress, putih = false }) {
@@ -47,7 +49,7 @@ export default function BerandaScreen({ navigation }) {
   const insets = useSafeAreaInsets();
   const { width } = useWindowDimensions();
   const lebarKartu = width - 32;
-  const [kisah, setKisah] = useState([]);
+  const [kisah, setKisah] = useState({ populer: [], terbaru: [] });
   const [memuat, setMemuat] = useState(true);
   const [error, setError] = useState(null);
   const [sorotan, setSorotan] = useState([]); // acara Sorotan (listing berbayar) yang sedang aktif
@@ -57,8 +59,11 @@ export default function BerandaScreen({ navigation }) {
   const [percobaan, setPercobaan] = useState(0); // naik 1 setiap tarik-segarkan atau "Coba lagi"
   useEffect(() => {
     let batal = false;
-    ApiService.getStories({ sort: 'popular', limit: 30 })
-      .then((hasil) => { if (!batal) { setKisah(hasil.items); setError(null); } })
+    Promise.all([
+      ApiService.getStories({ sort: 'popular', limit: JUMLAH_POPULER }),
+      ApiService.getStories({ sort: 'newest', limit: JUMLAH_TERBARU }),
+    ])
+      .then(([p, t]) => { if (!batal) { setKisah({ populer: p.items, terbaru: t.items }); setError(null); } })
       .catch((err) => { if (!batal) setError(err.message); })
       .finally(() => { if (!batal) setMemuat(false); });
     return () => { batal = true; };
@@ -78,15 +83,14 @@ export default function BerandaScreen({ navigation }) {
   // Dibuka di stack Beranda sendiri, jadi tombol Kembali langsung ke Beranda
   const bukaAcara = (id) => navigation.navigate('DetailAcara', { id });
   const pasangSorotan = () => navigation.navigate('AcaraSaya');
-  const bukaJelajah = () => navigation.navigate('Jelajah');
+  // urutan: 'popular' | 'newest', supaya "Lihat semua" membuka Jelajah dengan urutan bagian itu
+  const bukaJelajah = (urutan = 'popular') => navigation.navigate('Jelajah', { urutan });
   // Tersimpan ada di stack Profil; initial:false supaya Kembali dari sana ke Profil
   const bukaTersimpan = () => navigation.navigate('ProfilTab', { screen: 'Tersimpan', initial: false });
 
   // Populer Minggu Ini: murni kisah dengan skor tertinggi (dibaca 7 hari + 3 × disimpan), berfoto
-  // atau tidak. Kartu tanpa foto memakai ikon jenis di latar navy. Sisanya masuk Rekomendasi.
-  const populer = kisah.slice(0, JUMLAH_POPULER);
-  const idPopuler = new Set(populer.map((k) => k.id));
-  const rekomendasi = kisah.filter((k) => !idPopuler.has(k.id));
+  // atau tidak. Kartu tanpa foto memakai ikon jenis di latar navy.
+  const { populer, terbaru } = kisah;
 
   const gantiHalaman = (e) => {
     const x = e.nativeEvent.contentOffset.x;
@@ -102,19 +106,19 @@ export default function BerandaScreen({ navigation }) {
       <View style={styles.header}>
         <TombolBulat ikon="user" label="Profil" onPress={() => navigation.navigate('ProfilTab')} />
         <View style={{ flexDirection: 'row', gap: 8 }}>
-          <TombolBulat ikon="search" label="Cari kisah" onPress={bukaJelajah} />
+          <TombolBulat ikon="search" label="Cari kisah" onPress={() => bukaJelajah()} />
           <TombolBulat ikon="bookmark" label="Kisah tersimpan" onPress={bukaTersimpan} putih />
         </View>
       </View>
 
       {memuat ? <Memuat />
         : error ? <PesanError pesan={error} onCobaLagi={ambilData} />
-          : kisah.length === 0 ? <Kosong ikon="book-open" pesan="Belum ada kisah." />
+          : populer.length === 0 && terbaru.length === 0 ? <Kosong ikon="book-open" pesan="Belum ada kisah." />
             : (
               <>
                 {populer.length > 0 && (
                   <View style={{ gap: 12 }}>
-                    <JudulBagian judul="Populer Minggu Ini" aksi="Lihat semua" onAksi={bukaJelajah} />
+                    <JudulBagian judul="Populer Minggu Ini" aksi="Lihat semua" onAksi={() => bukaJelajah('popular')} />
                     <ScrollView
                       horizontal
                       showsHorizontalScrollIndicator={false}
@@ -157,10 +161,10 @@ export default function BerandaScreen({ navigation }) {
                   </Pressable>
                 )}
 
-                {rekomendasi.length > 0 && (
+                {terbaru.length > 0 && (
                   <View style={{ gap: 16 }}>
-                    <JudulBagian judul="Rekomendasi" aksi="Lihat semua" onAksi={bukaJelajah} />
-                    {rekomendasi.map((k) => (
+                    <JudulBagian judul="Kisah Terbaru" aksi="Lihat semua" onAksi={() => bukaJelajah('newest')} />
+                    {terbaru.map((k) => (
                       <BarisKisah key={k.id} kisah={k} bisaDikunjungi={bisaDikunjungi(k)} onPress={() => bukaKisah(k.id)} />
                     ))}
                   </View>

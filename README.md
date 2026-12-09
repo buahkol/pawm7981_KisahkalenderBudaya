@@ -8,8 +8,8 @@ Aplikasi React Native (Expo) untuk Tugas Besar II3140 PAWM. Aplikasi ini memakai
 |---|---|---|
 | Login | Stack (sebelum login) | Validasi email dan kata sandi, simpan token JWT |
 | Daftar Akun | Stack (sebelum login) | Form dengan validasi, akun baru jadi kontributor |
-| Beranda | Tab | Populer Minggu Ini, **Sorotan Acara** (acara berbayar, berlabel), rekomendasi kisah, penanda **"Ada wisata terdekat"** (Jelajah Rute) |
-| Jelajah | Stack di tab Beranda | Pencarian kisah, filter wilayah budaya, filter jenis |
+| Beranda | Tab | Populer Minggu Ini, **Sorotan Acara** (acara berbayar, berlabel), **Kisah Terbaru** (5 kisah terakhir terbit), penanda **"Ada wisata terdekat"** (Jelajah Rute) |
+| Jelajah | Stack di tab Beranda | Pencarian kisah, urutan Populer atau Terbaru, filter wilayah budaya, filter jenis |
 | Detail Kisah | Stack di tab Beranda | Ringkasan, isi kisah, sumber dan lisensi, kontributor dan label penulis setempat, jumlah dibaca dan disimpan, simpan atau hapus simpanan, **"Lokasi kisah ini"** dan **"Wisata lain di sekitar"** (Jelajah Rute) |
 | Kalender | Tab | Acara budaya per minggu dan per wilayah budaya, pilih hari, penanda Berlangsung/Hari ini/Selesai |
 | Detail Acara | Stack di tab Kalender | Info acara + **cuaca dari Open-Meteo** + **tempat menarik di sekitar dari Jelajah Rute** + **faskes terdekat dan rute aman ke faskes dari SIGAP** |

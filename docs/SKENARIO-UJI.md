@@ -68,9 +68,9 @@ Layar: `KirimKisahScreen.js`, `KirimanSayaScreen.js`, `TinjauKirimanScreen.js`. 
 | KS-03 | Saran AI tampil | Tunggu AI selesai (atau `ai-retry` oleh kurator), buka Kiriman Saya. | Ringkasan dan "Perlu dicek: ..." tampil kalau ada. Tanpa AI: status menunggu AI, kiriman tetap masuk antrean. |
 | KS-04 | Validasi form | Kirim form kosong. Lalu: kecamatan diketik tanpa dipilih; isi 149 karakter; sumber kosong dan saklar mati. | Pesan per kolom: judul wajib, pilih jenis, kecamatan wajib dipilih dari daftar, "Isi kisah 150 sampai 3000 karakter (sekarang N)", sumber atau pengetahuan lisan. Tidak ada request. |
 | KS-05 | Spasi di ujung isi | Isi 148 huruf + 5 spasi di akhir. | Dihitung 148 (di-trim), ditolak lokal. Sama dengan backend. |
-| KS-06 | Kurator menerbitkan | K1: Profil > Antrean Kurasi > buka kiriman KS-01 > Terbitkan (coba juga "pakai versi rapi AI"). | W: status "Terbit". Kisah muncul di Jelajah dan Rekomendasi Beranda. `published_count` W naik 1. Detail Kisah menampilkan nama W dan sumbernya. |
+| KS-06 | Kurator menerbitkan | K1: Profil > Antrean Kurasi > buka kiriman KS-01 > Terbitkan (coba juga "pakai versi rapi AI"). | W: status "Terbit". Kisah muncul di Jelajah dan paling atas di Kisah Terbaru Beranda. `published_count` W naik 1. Detail Kisah menampilkan nama W dan sumbernya. |
 | KS-07 | Foto kisah warga **[Temuan T1]** | W tulis kisah dengan link foto https. Coba kirim tanpa pemilik foto, lalu isi pemilik "Dede Suhendar" dan lisensi "Foto sendiri". K1 buka Tinjau Kiriman lalu terbitkan. Buka Detail Kisah. | Tanpa pemilik foto: "Tulis siapa yang memotret atau pemilik foto", tidak ada request. Pratinjau foto tampil di form dan di Tinjau Kiriman (dengan pemilik dan lisensinya). Detail Kisah memakai foto itu sebagai sampul dengan kredit "Foto sampul: Dede Suhendar · Foto sendiri" (tanpa "Wikimedia Commons"). |
-| KS-07b | Populer murni skor **[Temuan T1]** | Kisah tanpa foto (kisah W dari KS-01) dibaca dan disimpan dari beberapa akun sampai skornya masuk 5 teratas. Buka Beranda. | Kisah W masuk carousel "Populer Minggu Ini" sesuai skornya. Kartunya berlatar navy dengan ikon jenis kisah besar. Baris kisah tanpa foto di Rekomendasi memakai kotak berikon jenis. Sebelum perbaikan: hanya kisah berfoto yang masuk Populer. |
+| KS-07b | Populer murni skor **[Temuan T1]** | Kisah tanpa foto (kisah W dari KS-01) dibaca dan disimpan dari beberapa akun sampai skornya masuk 5 teratas. Buka Beranda. | Kisah W masuk carousel "Populer Minggu Ini" sesuai skornya. Kartunya berlatar navy dengan ikon jenis kisah besar. Baris kisah tanpa foto di Kisah Terbaru dan Jelajah memakai kotak berikon jenis. Sebelum perbaikan: hanya kisah berfoto yang masuk Populer. |
 | KS-08 | Minta revisi | K1 pilih Minta revisi dengan alasan. W buka Kiriman Saya > "Revisi dan kirim ulang". | Form "Revisi Kisah" terisi (judul, jenis, kecamatan dengan kabupaten/kota, isi, semua sumber dengan jenisnya, titik lokasi, foto) dan menampilkan catatan kurator. Kirim Revisi: status kembali "Dicek kurator". |
 | KS-09 | Tolak tanpa alasan | K1 pilih Tolak dengan alasan kosong. | Ditolak validasi. Dengan alasan: W melihat "Ditolak" dan alasannya, kartu tidak bisa direvisi. |
 | KS-10 | Kurator dan kirimannya sendiri | K1 menulis kisah lalu membuka antrean. | K1 tidak bisa memutuskan (403, pesan terbaca). K2 bisa. |
@@ -131,7 +131,7 @@ Layar: `PesanSorotanScreen.js`, `AntreanSorotanScreen.js`, `DetailAcaraScreen.js
 3. W tulis kisah di Coblong dengan foto, titik lokasi, dan dua sumber (KS-01, KS-07, KS-14, KS-15). K1 minta revisi (KS-08). W revisi. K1 terbitkan (KS-06). Kisah berlabel "Penulis setempat".
 4. P ajukan acara dengan pemilih tanggal (AC-01, AC-13). K1 setujui (AC-05).
 5. P pasang Sorotan 2 minggu, transfer, K1 verifikasi (SR-01).
-6. W buka Beranda: Sorotan Acara menampilkan acara P; kisah W ada di Populer kalau skornya masuk 5 teratas, kalau tidak di Rekomendasi (KS-07b).
+6. W buka Beranda: Sorotan Acara menampilkan acara P; kisah W ada di Kisah Terbaru, dan di Populer kalau skornya masuk 5 teratas (KS-07b).
 
 ## 8. Temuan ketidakkonsistenan
 

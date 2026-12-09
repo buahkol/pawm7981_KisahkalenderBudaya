@@ -357,7 +357,8 @@ const ApiService = {
   },
 
   // ---------- Kisah ----------
-  // params: { q, type, region_code, sort: 'popular' | 'latest', limit, offset }
+  // params: { q, type, cultural_region, sort: 'popular' | 'newest', limit, offset }
+  //   popular = skor populer (dibaca 7 hari + 3 × disimpan), newest = tanggal terbit terbaru
   async getStories(params = {}) {
     if (USE_MOCK) {
       await jeda();
@@ -368,8 +369,12 @@ const ApiService = {
         const q = params.q.toLowerCase();
         items = items.filter((s) => (s.title + s.summary).toLowerCase().includes(q));
       }
-      items.sort((a, b) => b.popularity - a.popularity);
-      return { total: items.length, items };
+      if (params.sort === 'newest') {
+        items.sort((a, b) => (b.published_at || '').localeCompare(a.published_at || ''));
+      } else {
+        items.sort((a, b) => b.popularity - a.popularity);
+      }
+      return { total: items.length, items: params.limit ? items.slice(0, params.limit) : items };
     }
     return kkb('/api/stories', { params: { sort: 'popular', ...params } });
   },

@@ -1,5 +1,6 @@
 // Jelajah: cari dan saring kisah (pola "News Discover" di Stitch).
-// Judul besar -> kolom cari berbentuk pil -> pil wilayah budaya -> chip jenis -> daftar baris kisah.
+// Judul besar + pilihan urutan (Populer | Terbaru) -> kolom cari berbentuk pil -> pil wilayah budaya
+// -> chip jenis -> daftar baris kisah. Urutan awal dari route.params.urutan ("Lihat semua" di Beranda).
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { View, FlatList, ScrollView, Pressable, TextInput, StyleSheet } from 'react-native';
 import { Feather } from '@expo/vector-icons';
@@ -11,12 +12,21 @@ import PilihWilayah from '../components/PilihWilayah';
 import { Memuat, PesanError, Kosong } from '../components/Status';
 import ApiService from '../services/ApiService';
 import useWisata from '../utils/useWisata';
-import { warna, font, JENIS_KISAH } from '../theme';
+import { warna, font, bayangan, JENIS_KISAH } from '../theme';
 
 const FILTER = [{ value: '', label: 'Semua' }, ...JENIS_KISAH];
+const URUTAN = [{ value: 'popular', label: 'Populer' }, { value: 'newest', label: 'Terbaru' }];
 
-export default function JelajahScreen({ navigation }) {
+export default function JelajahScreen({ navigation, route }) {
   const insets = useSafeAreaInsets();
+  const urutanDiminta = route?.params?.urutan === 'newest' ? 'newest' : 'popular';
+  const [urutan, setUrutan] = useState(urutanDiminta);
+  // Dibuka lagi dari Beranda dengan "Lihat semua" yang lain: ikuti urutan bagian itu
+  const [urutanTerakhir, setUrutanTerakhir] = useState(urutanDiminta);
+  if (urutanDiminta !== urutanTerakhir) {
+    setUrutanTerakhir(urutanDiminta);
+    setUrutan(urutanDiminta);
+  }
   const [cari, setCari] = useState('');
   const [jenis, setJenis] = useState('');
   const [wilayah, setWilayah] = useState(''); // id wilayah budaya, '' = semua (US-05)
@@ -34,7 +44,7 @@ export default function JelajahScreen({ navigation }) {
     setError(null);
     try {
       const hasil = await ApiService.getStories({
-        q: cari.trim(), type: jenis, cultural_region: wilayah, sort: 'popular', limit: 50,
+        q: cari.trim(), type: jenis, cultural_region: wilayah, sort: urutan, limit: 50,
       });
       if (nomor === permintaanTerakhir.current) setKisah(hasil.items);
     } catch (err) {
@@ -42,7 +52,7 @@ export default function JelajahScreen({ navigation }) {
     } finally {
       if (nomor === permintaanTerakhir.current) setMemuat(false);
     }
-  }, [cari, jenis, wilayah]);
+  }, [cari, jenis, wilayah, urutan]);
 
   // Ambil ulang data 400 ms setelah user berhenti mengetik (debounce)
   useEffect(() => {
@@ -53,13 +63,28 @@ export default function JelajahScreen({ navigation }) {
   const ubahCari = (teks) => { setCari(teks); setMemuat(true); };
   const ubahJenis = (nilai) => { setJenis(nilai); setMemuat(true); };
   const ubahWilayah = (nilai) => { setWilayah(nilai); setMemuat(true); };
+  const ubahUrutan = (nilai) => { if (nilai !== urutan) { setUrutan(nilai); setMemuat(true); } };
 
   const header = (
     <View style={{ gap: 16, paddingBottom: 16 }}>
       <TombolKembali label="Beranda" />
-      <View style={{ gap: 2 }}>
-        <Teks tebal="judul" ukuran={28}>Jelajah</Teks>
-        <Teks ukuran={12} warna={warna.redup}>Kisah budaya dari seluruh Bandung Raya</Teks>
+      <View style={styles.barisJudul}>
+        <View style={{ gap: 2, flex: 1 }}>
+          <Teks tebal="judul" ukuran={28}>Jelajah</Teks>
+          <Teks ukuran={12} warna={warna.redup}>Kisah budaya dari seluruh Bandung Raya</Teks>
+        </View>
+        {/* Urutan dibuat segmen dua pilihan supaya tidak tertukar dengan pil filter di bawahnya */}
+        <View style={styles.segmen} accessibilityRole="radiogroup" accessibilityLabel="Urutkan kisah">
+          {URUTAN.map((u) => {
+            const aktif = urutan === u.value;
+            return (
+              <Pressable key={u.value} onPress={() => ubahUrutan(u.value)} accessibilityRole="radio"
+                accessibilityState={{ selected: aktif }} style={[styles.segmenItem, aktif && styles.segmenAktif]}>
+                <Teks tebal="semibold" ukuran={12} warna={aktif ? warna.gelap : warna.redup}>{u.label}</Teks>
+              </Pressable>
+            );
+          })}
+        </View>
       </View>
       <View style={styles.cari}>
         <Feather name="search" size={19} color={warna.redup} />
@@ -125,4 +150,8 @@ const styles = StyleSheet.create({
   },
   input: { flex: 1, paddingVertical: 8, fontFamily: font.regular, fontSize: 14, color: warna.gelap },
   pil: { paddingHorizontal: 14, paddingVertical: 7, borderRadius: 999, backgroundColor: warna.abuInput },
+  barisJudul: { flexDirection: 'row', alignItems: 'center', gap: 12 },
+  segmen: { flexDirection: 'row', padding: 3, borderRadius: 10, backgroundColor: warna.abuInput },
+  segmenItem: { paddingHorizontal: 12, paddingVertical: 6, borderRadius: 8 },
+  segmenAktif: { backgroundColor: warna.putih, ...bayangan.kecil },
 });
