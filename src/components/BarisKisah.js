@@ -37,6 +37,14 @@ export default function BarisKisah({ kisah, bisaDikunjungi = false, onPress }) {
           <Teks ukuran={12} warna={warna.redup} numberOfLines={1} style={{ flexShrink: 1 }}>
             {penulis}{kisah.published_at ? ` • ${formatPendek(kisah.published_at)}` : ''}
           </Teks>
+          {/* Skor suara pembaca (naik - turun), hanya kalau sudah ada yang memberi suara */}
+          {kisah.upvotes || kisah.downvotes ? (
+            <View style={styles.skor}>
+              <Feather name={kisah.score < 0 ? 'arrow-down' : 'arrow-up'} size={11}
+                color={kisah.score < 0 ? warna.merah : warna.primer} />
+              <Teks tebal="semibold" ukuran={11} warna={kisah.score < 0 ? warna.merah : warna.primer}>{kisah.score}</Teks>
+            </View>
+          ) : null}
         </View>
       </View>
     </Pressable>
@@ -52,6 +60,7 @@ const styles = StyleSheet.create({
     backgroundColor: '#DCFCE7', borderRadius: 999, paddingHorizontal: 6, paddingVertical: 1,
   },
   meta: { flexDirection: 'row', alignItems: 'center', gap: 6 },
+  skor: { flexDirection: 'row', alignItems: 'center', gap: 1 },
   avatar: {
     width: 16, height: 16, borderRadius: 8, backgroundColor: warna.biruMuda,
     alignItems: 'center', justifyContent: 'center',

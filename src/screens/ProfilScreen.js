@@ -6,6 +6,7 @@ import Layar from '../components/Layar';
 import Teks from '../components/Teks';
 import Gambar from '../components/Gambar';
 import Tombol from '../components/Tombol';
+import { KartuEuy } from '../components/LencanaEuy';
 import ApiService from '../services/ApiService';
 import { useAuth } from '../context/AuthContext';
 import { warna } from '../theme';
@@ -82,6 +83,9 @@ export default function ProfilScreen({ navigation }) {
           </View>
         ))}
       </View>
+
+      {/* Tingkat kepercayaan: dari kisah terbit dan suara pembaca. Orang lain melihat angka yang sama di profil publik. */}
+      <KartuEuy data={user} />
 
       <View style={{ alignSelf: 'stretch', gap: 12 }}>
         <Menu ikon="edit-2" label="Edit Profil" onPress={() => navigation.navigate('EditProfil')} />

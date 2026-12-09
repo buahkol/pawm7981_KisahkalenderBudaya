@@ -17,6 +17,7 @@ import TombolKembali from '../components/TombolKembali';
 import Panel from '../components/Panel';
 import KartuTempat from '../components/KartuTempat';
 import Input from '../components/Input';
+import { LencanaEuy } from '../components/LencanaEuy';
 import { Memuat, PesanError } from '../components/Status';
 import ApiService from '../services/ApiService';
 import { useAuth } from '../context/AuthContext';
@@ -24,6 +25,32 @@ import { konfirmasi, beriTahu } from '../utils/konfirmasi';
 import { bukaTautan, tautanAman } from '../utils/tautan';
 import { warna, JENIS_KISAH } from '../theme';
 import { keISO, formatPendek } from '../utils/tanggal';
+import { suaraBaru, terapkanSuara } from '../utils/euy';
+
+// Suara naik/turun ala forum: tekan lagi tombol yang sama untuk mencabut suara
+function BarisSuara({ kisah, milikSendiri, memuat, onSuara }) {
+  const v = kisah.my_vote || 0;
+  const skor = kisah.score ?? (kisah.upvotes || 0) - (kisah.downvotes || 0);
+  return (
+    <View style={styles.suara}>
+      <Pressable onPress={() => onSuara(1)} disabled={milikSendiri || memuat} hitSlop={6}
+        accessibilityRole="button" accessibilityLabel="Suara naik" accessibilityState={{ selected: v === 1, disabled: milikSendiri }}
+        style={({ pressed }) => [styles.tombolSuara, v === 1 && { backgroundColor: warna.primer }, pressed && { opacity: 0.7 }]}>
+        <Feather name="arrow-up" size={18} color={v === 1 ? warna.putih : milikSendiri ? warna.garis : warna.primer} />
+      </Pressable>
+      <Teks tebal="extrabold" ukuran={15} warna={v === 1 ? warna.primer : v === -1 ? warna.merah : warna.gelap}
+        style={{ minWidth: 24, textAlign: 'center' }}>{skor}</Teks>
+      <Pressable onPress={() => onSuara(-1)} disabled={milikSendiri || memuat} hitSlop={6}
+        accessibilityRole="button" accessibilityLabel="Suara turun" accessibilityState={{ selected: v === -1, disabled: milikSendiri }}
+        style={({ pressed }) => [styles.tombolSuara, v === -1 && { backgroundColor: warna.merah }, pressed && { opacity: 0.7 }]}>
+        <Feather name="arrow-down" size={18} color={v === -1 ? warna.putih : milikSendiri ? warna.garis : warna.merah} />
+      </Pressable>
+      <Teks ukuran={11} warna={warna.redup} style={{ flex: 1 }}>
+        {milikSendiri ? 'Kisahmu sendiri, tidak bisa diberi suara' : `▲ ${kisah.upvotes ?? 0} · ▼ ${kisah.downvotes ?? 0} · suara memengaruhi Euy Points penulis`}
+      </Teks>
+    </View>
+  );
+}
 
 // Tombol bulat transparan di atas foto hero
 function TombolHero({ ikon, label, onPress, aktif = false, memuat = false }) {
@@ -60,6 +87,8 @@ export default function DetailKisahScreen({ route, navigation }) {
   const kurator = user?.role === 'curator';
   const [alasanTurun, setAlasanTurun] = useState('');
   const [menurunkan, setMenurunkan] = useState(false);
+  const [bersuara, setBersuara] = useState(false);
+  const [penulis, setPenulis] = useState(null); // profil publik penulis (Euy Points), kalau ada
 
   const [percobaan, setPercobaan] = useState(0); // naik 1 setiap tombol "Coba lagi" ditekan
 
@@ -71,6 +100,12 @@ export default function DetailKisahScreen({ route, navigation }) {
         if (batal) return;
         setKisah(hasil);
         setError(null);
+        // Euy Points penulis untuk lencana; kalau gagal, lencana saja yang tidak tampil
+        if (hasil.author_id) {
+          ApiService.getUserProfile(hasil.author_id)
+            .then((p) => { if (!batal) setPenulis(p); })
+            .catch(() => {});
+        }
         // Tempat yang berkaitan dengan kisah ini. Kalau Jelajah Rute gagal, kisah tetap tampil.
         try {
           const t = await ApiService.getTempatKisah(hasil);
@@ -101,6 +136,23 @@ export default function DetailKisahScreen({ route, navigation }) {
       setError(err.message);
     } finally {
       setMenyimpan(false);
+    }
+  }
+
+  // Pembaruan optimistis: angka langsung berubah, dikembalikan kalau backend menolak
+  async function beriSuara(ditekan) {
+    const lama = kisah;
+    const nilai = suaraBaru(kisah.my_vote || 0, ditekan);
+    setKisah(terapkanSuara(kisah, nilai));
+    setBersuara(true);
+    try {
+      const hasil = await ApiService.voteStory(id, nilai);
+      setKisah((k) => ({ ...k, ...hasil }));
+    } catch (err) {
+      setKisah(lama);
+      setError(err.message);
+    } finally {
+      setBersuara(false);
     }
   }
 
@@ -169,7 +221,11 @@ export default function DetailKisahScreen({ route, navigation }) {
 
       {/* Lembar artikel yang menumpuk di atas foto */}
       <View style={styles.lembar}>
-        <View style={styles.penulis}>
+        {/* Penulis komunitas bisa diketuk untuk melihat Euy Points dan tingkat kepercayaannya */}
+        <Pressable style={({ pressed }) => [styles.penulis, pressed && kisah.author_id && { opacity: 0.7 }]}
+          disabled={!kisah.author_id} accessibilityRole={kisah.author_id ? 'button' : undefined}
+          accessibilityHint={kisah.author_id ? 'Buka profil penulis' : undefined}
+          onPress={() => navigation.navigate('ProfilPengguna', { id: kisah.author_id })}>
           <View style={styles.avatar}>
             <Teks tebal="judul" ukuran={14} warna={warna.putih}>{(kisah.author_display || '?').charAt(0).toUpperCase()}</Teks>
           </View>
@@ -184,9 +240,16 @@ export default function DetailKisahScreen({ route, navigation }) {
                 </View>
               ) : null}
             </View>
-            <Teks ukuran={11} warna={warna.redup}>Dikurasi tim kurator · {kisah.save_count ?? 0} menyimpan</Teks>
+            <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6, flexWrap: 'wrap' }}>
+              {penulis ? <LencanaEuy poin={penulis.euy_points} trust={penulis.trust} /> : null}
+              <Teks ukuran={11} warna={warna.redup}>Dikurasi tim kurator · {kisah.save_count ?? 0} menyimpan</Teks>
+            </View>
           </View>
-        </View>
+          {kisah.author_id ? <Feather name="chevron-right" size={18} color={warna.redup} /> : null}
+        </Pressable>
+
+        <BarisSuara kisah={kisah} memuat={bersuara} onSuara={beriSuara}
+          milikSendiri={!!kisah.author_id && kisah.author_id === user?.id} />
 
         {kisah.summary ? (
           <View style={styles.ringkasan}>
@@ -280,6 +343,14 @@ const styles = StyleSheet.create({
     paddingHorizontal: 16, paddingTop: 24, gap: 18,
   },
   penulis: { flexDirection: 'row', alignItems: 'center', gap: 10 },
+  suara: {
+    flexDirection: 'row', alignItems: 'center', gap: 8, backgroundColor: warna.abuMenu,
+    borderRadius: 14, paddingHorizontal: 10, paddingVertical: 8,
+  },
+  tombolSuara: {
+    width: 34, height: 34, borderRadius: 17, alignItems: 'center', justifyContent: 'center',
+    backgroundColor: warna.putih,
+  },
   avatar: {
     width: 38, height: 38, borderRadius: 19, backgroundColor: warna.aksen,
     alignItems: 'center', justifyContent: 'center',

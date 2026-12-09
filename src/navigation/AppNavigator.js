@@ -3,7 +3,7 @@
 //
 // Belum login  -> Stack: Login, Register
 // Sudah login  -> Tab bawah (4 tab), dan beberapa tab punya Stack sendiri:
-//   BerandaTab  : Beranda -> Jelajah (cari & filter) -> DetailKisah, AcaraSaya -> DetailAcara, FormAcara, PesanSorotan (dari Sorotan)
+//   BerandaTab  : Beranda -> Jelajah (cari & filter) -> DetailKisah -> ProfilPengguna (Euy Points penulis), AcaraSaya -> DetailAcara, FormAcara, PesanSorotan (dari Sorotan)
 //   KalenderTab : Kalender -> DetailAcara -> PesanSorotan, FormAcara (kurator: tambah, lainnya: ajukan)
 //   KirimTab    : KirimKisah
 //   ProfilTab   : Profil -> EditProfil, Tersimpan, KirimanSaya -> RevisiKiriman, AcaraSaya -> DetailAcara, FormAcara,
@@ -39,6 +39,7 @@ import AcaraSayaScreen from '../screens/AcaraSayaScreen';
 import AntreanAcaraScreen from '../screens/AntreanAcaraScreen';
 import PesanSorotanScreen from '../screens/PesanSorotanScreen';
 import AntreanSorotanScreen from '../screens/AntreanSorotanScreen';
+import ProfilPenggunaScreen from '../screens/ProfilPenggunaScreen';
 
 const Stack = createNativeStackNavigator();
 const Tab = createBottomTabNavigator();
@@ -50,6 +51,7 @@ function BerandaStack() {
       <Stack.Screen name="Beranda" component={BerandaScreen} />
       <Stack.Screen name="Jelajah" component={JelajahScreen} />
       <Stack.Screen name="DetailKisah" component={DetailKisahScreen} />
+      <Stack.Screen name="ProfilPengguna" component={ProfilPenggunaScreen} />
       {/* Sorotan membuka layar ini dari Beranda, jadi Kembali kembali ke Beranda */}
       <Stack.Screen name="AcaraSaya" component={AcaraSayaScreen} />
       <Stack.Screen name="DetailAcara" component={DetailAcaraScreen} />
