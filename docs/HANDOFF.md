@@ -8,7 +8,7 @@ Branch ini berangkat dari `main` (tema Stitch) dan membawa perbaikan dari `exp/g
 - Kartu acara: penanda Berlangsung / Hari ini / Selesai.
 - Alur PRD/DDD: Detail Kisah (ringkasan, sumber dan lisensi, label warga lokal), filter wilayah di Jelajah (US-05), saran AI di Kiriman Saya (US-02), tab "Tulis".
 - Ketahanan: GET diulang 1 kali (jaringan, 502/503/504), timeout 5 detik untuk layanan lain, cache wilayah dan faskes SIGAP.
-- Jest + RNTL: 35 test (`npm test`), ikon dan splash kawung palet Stitch, `eas.json` profil `release` (APK).
+- Jest + RNTL: 41 test (`npm test`), ikon dan splash kawung palet Stitch, `eas.json` profil `release` (APK).
 
 ## Belum
 1. Commit build (test, ikon, splash, eas.json) mungkin belum masuk: cek `git status`.

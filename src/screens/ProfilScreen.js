@@ -84,6 +84,7 @@ export default function ProfilScreen({ navigation }) {
       </View>
 
       <View style={{ alignSelf: 'stretch', gap: 12 }}>
+        <Menu ikon="edit-2" label="Edit Profil" onPress={() => navigation.navigate('EditProfil')} />
         <Menu ikon="bookmark" label="Kisah Tersimpan" onPress={() => navigation.navigate('Tersimpan')} />
         <Menu ikon="file-text" label="Kiriman Saya" onPress={() => navigation.navigate('KirimanSaya')} />
         <Menu ikon="calendar" label="Acara Saya" onPress={() => navigation.navigate('AcaraSaya')} />

@@ -15,6 +15,7 @@ Aplikasi React Native (Expo) untuk Tugas Besar II3140 PAWM. Aplikasi ini memakai
 | Detail Acara | Stack di tab Kalender | Info acara + **cuaca dari Open-Meteo** + **tempat menarik di sekitar dari Jelajah Rute** + **faskes terdekat dan rute aman ke faskes dari SIGAP** |
 | Tulis Kisah | Tab Tulis | Form dengan validasi (judul, jenis, kecamatan, isi 150 sampai 3000 karakter, sumber) |
 | Profil | Tab | Data akun, statistik, keluar |
+| Edit Profil | Stack di tab Profil | Ubah nama tampilan dan kecamatan asal, ganti kata sandi |
 | Kisah Tersimpan | Stack di tab Profil | Daftar kisah yang disimpan |
 | Kiriman Saya | Stack di tab Profil | Status kiriman (dicek kurator, terbit, ditolak, perlu revisi), saran AI (ringkasan, hal yang perlu dicek), revisi |
 | Ajukan Acara | Tombol + di Kalender, atau Acara Saya | Penyelenggara mengajukan acara (gratis), tampil setelah disetujui kurator |
@@ -175,7 +176,7 @@ src/
     AppNavigator.js        Tab + Stack
     TabBarPil.js           tab bar pil melengkung
   hooks/useUkuranNavbar.js lebar, lengkung, dan posisi navbar sesuai perangkat
-  screens/                 18 layar
+  screens/                 19 layar
   components/              komponen UI yang dipakai ulang
   mock/data.json           data contoh (disalin dari seed backend)
   utils/tanggal.js         fungsi bantu tanggal
