@@ -5,6 +5,7 @@ import { useFocusEffect } from '@react-navigation/native';
 import Layar from '../components/Layar';
 import Teks from '../components/Teks';
 import KartuAcara from '../components/KartuAcara';
+import PilihWilayah from '../components/PilihWilayah';
 import { Memuat, PesanError, Kosong } from '../components/Status';
 import ApiService from '../services/ApiService';
 import { useAuth } from '../context/AuthContext';
@@ -15,6 +16,7 @@ export default function KalenderScreen({ navigation }) {
   const { user } = useAuth();
   const [senin, setSenin] = useState(awalMinggu(new Date()));
   const [dipilih, setDipilih] = useState(null); // 'YYYY-MM-DD' atau null = semua hari
+  const [wilayah, setWilayah] = useState(''); // id wilayah budaya, '' = semua (US-06)
   const [acara, setAcara] = useState([]);
   const [memuat, setMemuat] = useState(true);
   const [error, setError] = useState(null);
@@ -32,7 +34,7 @@ export default function KalenderScreen({ navigation }) {
     void percobaan; // tombol "Coba lagi" menaikkan angka ini supaya data dimuat ulang
     (async () => {
       try {
-        const hasil = await ApiService.getEvents({ from, to });
+        const hasil = await ApiService.getEvents({ from, to, cultural_region: wilayah });
         if (!batal) { setAcara(hasil.items); setError(null); }
       } catch (err) {
         if (!batal) setError(err.message);
@@ -41,7 +43,7 @@ export default function KalenderScreen({ navigation }) {
       }
     })();
     return () => { batal = true; };
-  }, [from, to, percobaan]));
+  }, [from, to, wilayah, percobaan]));
 
   const gantiMinggu = (selisih) => {
     setSenin(tambahHari(senin, selisih));
@@ -49,12 +51,18 @@ export default function KalenderScreen({ navigation }) {
     setError(null);
     setMemuat(true);
   };
+  const ubahWilayah = (nilai) => { setWilayah(nilai); setError(null); setMemuat(true); };
   const cobaLagi = () => { setError(null); setMemuat(true); setPercobaan((n) => n + 1); };
 
-  const diHari = dipilih ? acara.filter((a) => a.start_date <= dipilih && a.end_date >= dipilih) : acara;
+  const hariIni = keISO(new Date());
+  const mingguIni = from <= hariIni && hariIni <= to;
+  // Daftar minggu berjalan hanya memuat acara yang belum selesai. Acara yang sudah lewat
+  // tetap bisa dilihat dengan mengetuk harinya, atau dengan menggeser ke minggu sebelumnya.
+  const diHari = dipilih ? acara.filter((a) => a.start_date <= dipilih && a.end_date >= dipilih)
+    : mingguIni ? acara.filter((a) => a.end_date >= hariIni)
+      : acara;
   // Sorotan ditaruh paling atas (sort stabil, jadi urutan tanggal di dalam tiap kelompok tetap)
   const tampil = [...diHari].sort((a, b) => Number(!!b.featured) - Number(!!a.featured));
-  const hariIni = keISO(new Date());
   const tengah = hari[3]; // judul bulan diambil dari hari Kamis
 
   return (
@@ -70,6 +78,8 @@ export default function KalenderScreen({ navigation }) {
           <Feather name="plus" size={20} color={warna.putih} />
         </Pressable>
       </View>
+
+      <PilihWilayah nilai={wilayah} onUbah={ubahWilayah} />
 
       <View style={styles.bulan}>
         <Pressable onPress={() => gantiMinggu(-7)} hitSlop={10}>
@@ -98,13 +108,15 @@ export default function KalenderScreen({ navigation }) {
       </View>
 
       <View style={styles.judulBagian}>
-        <Teks tebal="bold" ukuran={15}>{dipilih ? 'Acara di hari ini' : 'Acara minggu ini'}</Teks>
+        <Teks tebal="bold" ukuran={15}>{dipilih ? 'Acara di hari ini' : mingguIni ? 'Acara mendatang minggu ini' : 'Acara minggu ini'}</Teks>
         <Teks tebal="semibold" ukuran={12} warna={warna.aksen}>{tampil.length} acara</Teks>
       </View>
 
       {memuat ? <Memuat />
         : error ? <PesanError pesan={error} onCobaLagi={cobaLagi} />
-          : tampil.length === 0 ? <Kosong ikon="calendar" pesan="Belum ada acara. Coba geser ke minggu lain." />
+          : tampil.length === 0 ? <Kosong ikon="calendar" pesan={mingguIni && !dipilih && acara.length > 0
+              ? 'Acara minggu ini sudah lewat semua. Ketuk harinya untuk melihat, atau geser ke minggu depan.'
+              : 'Belum ada acara. Coba geser ke minggu lain.'} />
             : tampil.map((a) => (
               <KartuAcara key={`${a.id}-${a.start_date}`} acara={a}
                 onPress={() => navigation.navigate('DetailAcara', { id: a.id, start_date: a.start_date, end_date: a.end_date })} />

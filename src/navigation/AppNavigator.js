@@ -98,7 +98,7 @@ function MainTabs() {
     >
       <Tab.Screen name="BerandaTab" component={BerandaStack} options={{ title: 'Beranda' }} />
       <Tab.Screen name="KalenderTab" component={KalenderStack} options={{ title: 'Kalender' }} />
-      <Tab.Screen name="KirimTab" component={KirimKisahScreen} options={{ title: 'Kirim' }} />
+      <Tab.Screen name="KirimTab" component={KirimKisahScreen} options={{ title: 'Tulis' }} />
       <Tab.Screen name="ProfilTab" component={ProfilStack} options={{ title: 'Profil' }} />
     </Tab.Navigator>
   );

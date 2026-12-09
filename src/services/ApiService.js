@@ -14,6 +14,7 @@
 // ============================================================
 import {
   USE_MOCK, KKB_BASE_URL, JELAJAH_RUTE_BASE_URL, OPEN_METEO_BASE_URL, SIGAP_BASE_URL, REQUEST_TIMEOUT,
+  TIMEOUT_LAYANAN_LAIN,
 } from '../config';
 import mock from '../mock/data.json';
 import { dariISO, keISO, tambahHari } from '../utils/tanggal';
@@ -66,7 +67,25 @@ function pesanHttp(status) {
 }
 
 // 1. Helper request umum
-async function request(baseUrl, path, { method = 'GET', body, params, auth = false } = {}) {
+// Status yang layak dicoba sekali lagi: jaringan putus/timeout (0) dan gateway/server sedang bermasalah.
+const BISA_DIULANG = new Set([0, 502, 503, 504]);
+const JEDA_ULANG = 600; // ms sebelum mencoba lagi
+
+// GET dicoba ulang 1 kali kalau gagal karena jaringan atau server (aturan ketahanan PRD:
+// timeout, retry 1 kali, lalu pesan). POST/PATCH/DELETE tidak diulang supaya tidak tercatat dua kali.
+async function request(baseUrl, path, opts = {}) {
+  const { method = 'GET', ulang = method === 'GET' ? 1 : 0 } = opts;
+  for (let sisa = ulang; ; sisa -= 1) {
+    try {
+      return await requestSekali(baseUrl, path, opts);
+    } catch (err) {
+      if (sisa <= 0 || !(err instanceof ApiError) || !BISA_DIULANG.has(err.status)) throw err;
+      await new Promise((r) => setTimeout(r, JEDA_ULANG));
+    }
+  }
+}
+
+async function requestSekali(baseUrl, path, { method = 'GET', body, params, auth = false, timeout = REQUEST_TIMEOUT } = {}) {
   let url = baseUrl + path;
   if (params) {
     const qs = Object.entries(params)
@@ -82,7 +101,8 @@ async function request(baseUrl, path, { method = 'GET', body, params, auth = fal
 
   // AbortController untuk membatalkan request yang terlalu lama
   const controller = new AbortController();
-  const timer = setTimeout(() => controller.abort(), REQUEST_TIMEOUT);
+  let habisWaktu = false;
+  const timer = setTimeout(() => { habisWaktu = true; controller.abort(); }, timeout);
 
   let res;
   try {
@@ -93,7 +113,9 @@ async function request(baseUrl, path, { method = 'GET', body, params, auth = fal
       signal: controller.signal,
     });
   } catch {
-    throw new ApiError('Tidak bisa terhubung ke server. Cek internet atau alamat API.', 0);
+    throw new ApiError(habisWaktu
+      ? 'Server terlalu lama menjawab. Coba lagi sebentar lagi.'
+      : 'Tidak bisa terhubung ke server. Cek internet atau alamat API.', 0);
   } finally {
     clearTimeout(timer);
   }
@@ -119,6 +141,9 @@ async function request(baseUrl, path, { method = 'GET', body, params, auth = fal
 }
 
 const kkb = (path, opts) => request(KKB_BASE_URL, path, opts);
+// Layanan kelompok lain dan Open-Meteo: batas waktu lebih pendek (PRD: 5 detik), supaya layar
+// tidak lama menunggu data pelengkap. Bagian terkait disembunyikan atau diberi keterangan kalau gagal.
+const luar = (base, path, opts = {}) => request(base, path, { timeout: TIMEOUT_LAYANAN_LAIN, ...opts });
 
 // Pura-pura menunggu jaringan di mode mock, supaya loading terlihat
 const jeda = (ms = 400) => new Promise((r) => setTimeout(r, ms));
@@ -221,6 +246,23 @@ function namaWilayah(code) {
   return r ? r.name : code;
 }
 
+// Mode mock: kode kecamatan -> id wilayah budaya, untuk filter cultural_region
+const wilayahBudayaDari = (code) => mock.region_codes.find((x) => x.code === code)?.cultural_region_id;
+
+// Direktori Faskes SIGAP jarang berubah: disimpan 5 menit, supaya membuka beberapa acara
+// tidak memanggil SIGAP berulang kali.
+let cacheFaskes = null; // { waktu, data }
+async function faskesSigap() {
+  if (cacheFaskes && Date.now() - cacheFaskes.waktu < 5 * 60 * 1000) return cacheFaskes.data;
+  const data = await luar(SIGAP_BASE_URL, '/faskes');
+  cacheFaskes = { waktu: Date.now(), data };
+  return data;
+}
+
+// Wilayah budaya adalah data rujukan yang jarang berubah: disimpan 5 menit (standar ekosistem)
+let cacheWilayah = null; // { waktu, items }
+const UMUR_CACHE_WILAYAH = 5 * 60 * 1000;
+
 // ============================================================
 // 2. API Kisah & Kalender Budaya
 // ============================================================
@@ -263,6 +305,7 @@ const ApiService = {
       await jeda();
       let items = mock.stories.map(({ body, sources, related_story_ids, ...ringkas }) => ringkas);
       if (params.type) items = items.filter((s) => s.type === params.type);
+      if (params.cultural_region) items = items.filter((s) => wilayahBudayaDari(s.region_code) === params.cultural_region);
       if (params.q) {
         const q = params.q.toLowerCase();
         items = items.filter((s) => (s.title + s.summary).toLowerCase().includes(q));
@@ -353,17 +396,27 @@ const ApiService = {
 
   regionName: namaWilayah,
 
+  // Wilayah budaya (mis. Bandung Kota, Bandung Barat) untuk filter "per wilayah" di Beranda dan Kalender
+  async getRegions() {
+    if (USE_MOCK) return { items: mock.cultural_regions };
+    if (cacheWilayah && Date.now() - cacheWilayah.waktu < UMUR_CACHE_WILAYAH) return { items: cacheWilayah.items };
+    const data = await kkb('/api/regions');
+    cacheWilayah = { waktu: Date.now(), items: data.items || [] };
+    return { items: cacheWilayah.items };
+  },
+
   // ---------- Kalender acara ----------
-  // from, to: 'YYYY-MM-DD'
-  async getEvents({ from, to }) {
+  // from, to: 'YYYY-MM-DD'; cultural_region: id wilayah budaya (opsional)
+  async getEvents({ from, to, cultural_region }) {
     if (USE_MOCK) {
       await jeda();
       const items = eventsMock()
         .filter((e) => e.status === 'published' && e.end_date >= from && e.start_date <= to)
+        .filter((e) => !cultural_region || wilayahBudayaDari(e.region_code) === cultural_region)
         .sort((a, b) => a.start_date.localeCompare(b.start_date));
       return { from, to, items };
     }
-    const data = await kkb('/api/events', { params: { from, to } });
+    const data = await kkb('/api/events', { params: { from, to, cultural_region } });
     // Backend bisa mengirim acara yang sama dua kali kalau rentang melintasi
     // pergantian tahun, jadi buang id ganda supaya key di daftar tetap unik.
     const items = [...new Map((data.items || []).map((e) => [e.id, e])).values()];
@@ -622,7 +675,7 @@ const ApiService = {
       await jeda(300);
       return { ...mock.cuaca, sumber: 'contoh' };
     }
-    const data = await request(OPEN_METEO_BASE_URL, '/forecast', {
+    const data = await luar(OPEN_METEO_BASE_URL, '/forecast', {
       params: {
         latitude: lat,
         longitude: lon,
@@ -673,7 +726,7 @@ const ApiService = {
       await jeda(300);
       mentah = mock.faskes;
     } else {
-      const data = await request(SIGAP_BASE_URL, '/faskes');
+      const data = await faskesSigap();
       mentah = (data && data.data) || [];
     }
     const items = mentah
@@ -701,7 +754,7 @@ const ApiService = {
         sumber: 'contoh',
       };
     }
-    const data = await request(SIGAP_BASE_URL, '/rute-aman/hitung', {
+    const data = await luar(SIGAP_BASE_URL, '/rute-aman/hitung', {
       method: 'POST',
       body: { faskesId, userLat: lat, userLng: lon },
     });
@@ -730,7 +783,7 @@ async function ambilKatalogTempat() {
   // Maksimal 100 tempat per halaman, jadi ambil halaman berikutnya kalau masih ada
   const semua = [];
   for (let page = 1; page <= 5; page += 1) {
-    const data = await request(JELAJAH_RUTE_BASE_URL, '/places', { params: { limit: 100, page } });
+    const data = await luar(JELAJAH_RUTE_BASE_URL, '/places', { params: { limit: 100, page } });
     const isi = (data && data.data) || [];
     semua.push(...isi);
     if (isi.length === 0 || semua.length >= (data.total ?? 0)) break;
