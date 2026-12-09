@@ -14,12 +14,14 @@ import ApiService from '../services/ApiService';
 import { useAuth } from '../context/AuthContext';
 import { warna, m3, halaman, JENIS_KISAH } from '../theme';
 import { tempatUntukKisah } from '../utils/lokasi';
+import useUkuranNavbar from '../hooks/useUkuranNavbar';
 
 const FILTER = [{ value: '', label: 'Semua' }, ...JENIS_KISAH];
 
 export default function BerandaScreen({ navigation }) {
   const { user } = useAuth();
   const insets = useSafeAreaInsets();
+  const { ruangBawah } = useUkuranNavbar();
   const [cari, setCari] = useState('');
   const [jenis, setJenis] = useState('');
   const [kisah, setKisah] = useState([]);
@@ -128,7 +130,7 @@ export default function BerandaScreen({ navigation }) {
     <LatarKaca>
     <FlatList
       style={styles.latar}
-      contentContainerStyle={{ paddingHorizontal: halaman.pinggir, paddingTop: insets.top + 8, paddingBottom: 110, width: '100%', maxWidth: halaman.lebarMaks, alignSelf: 'center' }}
+      contentContainerStyle={{ paddingHorizontal: halaman.pinggir, paddingTop: insets.top + 8, paddingBottom: ruangBawah, width: '100%', maxWidth: halaman.lebarMaks, alignSelf: 'center' }}
       data={memuat || error ? [] : kisah}
       keyExtractor={(item) => item.id}
       ListHeaderComponent={header}

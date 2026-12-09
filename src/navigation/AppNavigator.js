@@ -10,14 +10,14 @@
 //                 PesanSorotan, AntreanKurasi -> TinjauKiriman, AntreanAcara, AntreanSorotan (kurator)
 // Beranda membuka acara Sorotan dan "Pasang acaramu" di stack-nya sendiri, supaya Kembali ke Beranda.
 // ============================================================
-import { View, ActivityIndicator, StyleSheet } from 'react-native';
+import { View, ActivityIndicator } from 'react-native';
 import { NavigationContainer, DefaultTheme } from '@react-navigation/native';
-import { BlurView } from 'expo-blur';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
 import { Feather } from '@expo/vector-icons';
 import { useAuth } from '../context/AuthContext';
 import { font, m3 } from '../theme';
+import useUkuranNavbar from '../hooks/useUkuranNavbar';
 
 import LoginScreen from '../screens/LoginScreen';
 import RegisterScreen from '../screens/RegisterScreen';
@@ -90,6 +90,7 @@ function ProfilStack() {
 const IKON_TAB = { BerandaTab: 'home', KalenderTab: 'calendar', KirimTab: 'edit-3', ProfilTab: 'user' };
 
 function MainTabs() {
+  const nav = useUkuranNavbar();
   return (
     <Tab.Navigator
       screenOptions={({ route }) => ({
@@ -98,13 +99,16 @@ function MainTabs() {
         tabBarActiveTintColor: m3.warna.onSurface,
         tabBarInactiveTintColor: m3.warna.onSurfaceVariant,
         tabBarLabelStyle: { fontFamily: font.semibold, fontSize: 12 },
-        tabBarBackground: () => (
-          <View style={{ flex: 1, borderRadius: 32, overflow: 'hidden', borderWidth: 1, borderColor: 'rgba(255,255,255,0.95)' }}>
-            <BlurView intensity={100} tint="light" style={{ flex: 1 }} />
-            <View style={{ ...StyleSheet.absoluteFillObject, backgroundColor: 'rgba(255,252,246,0.82)' }} />
-          </View>
-        ),
-        tabBarStyle: { position: 'absolute', left: 16, right: 16, bottom: 12, height: 68, borderRadius: 32, borderTopWidth: 0, backgroundColor: 'transparent', elevation: 0, paddingTop: 6, paddingBottom: 6 },
+        // Navbar padat (tidak tembus pandang), lebar & lengkungnya mengikuti perangkat
+        tabBarStyle: {
+          // pakai start/end, bukan left/right: style bawaan tab bar memasang start: 0, end: 0
+          // dan di React Native start/end selalu mengalahkan left/right
+          position: 'absolute', start: nav.kiri, end: nav.kiri, bottom: nav.bawah,
+          height: nav.tinggi, borderRadius: nav.radius, paddingTop: 6, paddingBottom: 6,
+          backgroundColor: m3.warna.surfaceContainerLowest,
+          borderTopWidth: 1, borderWidth: 1, borderColor: m3.warna.outlineVariant,
+          ...m3.elevasi[3],
+        },
         tabBarIcon: ({ focused }) => (
           <View style={{ width: 64, height: 32, borderRadius: 16, alignItems: 'center', justifyContent: 'center',
             backgroundColor: focused ? m3.warna.secondaryContainer : 'transparent' }}>
