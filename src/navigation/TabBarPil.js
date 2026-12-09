@@ -1,15 +1,19 @@
 // Bilah tab bawah ala Stitch (News Home): tab aktif = pil biru berisi ikon + label,
 // tab lain = ikon saja. Dipasang lewat prop tabBar di Tab.Navigator.
+// Bilahnya padat (tidak tembus pandang) dan mengambang dengan sudut melengkung; lebar, lengkung,
+// dan jaraknya ke tepi mengikuti perangkat (useUkuranNavbar). Bilah tetap di dalam alur layout,
+// jadi isi layar berakhir di atasnya dan tidak pernah tertutup.
 import { View, Pressable, StyleSheet } from 'react-native';
 import { Feather } from '@expo/vector-icons';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Teks from '../components/Teks';
-import { warna } from '../theme';
+import { warna, bayangan } from '../theme';
+import useUkuranNavbar from '../hooks/useUkuranNavbar';
 
 export default function TabBarPil({ state, descriptors, navigation, ikon }) {
-  const insets = useSafeAreaInsets();
+  const nav = useUkuranNavbar();
   return (
-    <View style={[styles.bilah, { paddingBottom: Math.max(insets.bottom, 8) }]}>
+    <View style={[styles.wadah, { paddingBottom: nav.bawah }]}>
+    <View style={[styles.bilah, { width: nav.lebar, height: nav.tinggi, borderRadius: nav.radius }]}>
       {state.routes.map((route, i) => {
         const aktif = state.index === i;
         const { options } = descriptors[route.key];
@@ -35,14 +39,17 @@ export default function TabBarPil({ state, descriptors, navigation, ikon }) {
         );
       })}
     </View>
+    </View>
   );
 }
 
 const styles = StyleSheet.create({
+  // Area di bawah konten: latar sama dengan layar, bilah di tengahnya
+  wadah: { alignItems: 'center', paddingTop: 8, backgroundColor: warna.putih },
   bilah: {
     flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between',
-    paddingHorizontal: 16, paddingTop: 8, backgroundColor: 'rgba(255,255,255,0.97)',
-    borderTopWidth: 1, borderTopColor: 'rgba(193,198,214,0.3)',
+    paddingHorizontal: 10, backgroundColor: warna.putih,
+    borderWidth: 1, borderColor: warna.garis, ...bayangan.sedang,
   },
   tab: { height: 40, minWidth: 40, borderRadius: 999, alignItems: 'center', justifyContent: 'center' },
   tabAktif: { flexDirection: 'row', gap: 6, paddingHorizontal: 14, backgroundColor: warna.primer },
