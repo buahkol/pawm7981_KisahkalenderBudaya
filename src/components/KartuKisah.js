@@ -3,14 +3,14 @@
 import { Pressable, View, StyleSheet } from 'react-native';
 import { Feather } from '@expo/vector-icons';
 import Teks from './Teks';
-import Gambar from './Gambar';
+import FotoKisah from './FotoKisah';
 import LabelJenis from './LabelJenis';
 import { warna } from '../theme';
 
 export default function KartuKisah({ kisah, bisaDikunjungi = false, onPress }) {
   return (
     <Pressable onPress={onPress} style={({ pressed }) => [styles.kartu, pressed && { opacity: 0.8 }]}>
-      <Gambar />
+      <FotoKisah kisah={kisah} />
       <View style={styles.isi}>
         <LabelJenis jenis={kisah.type} />
         <Teks tebal="bold" ukuran={14} numberOfLines={2}>{kisah.title}</Teks>

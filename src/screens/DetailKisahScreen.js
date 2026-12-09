@@ -3,7 +3,7 @@ import { View } from 'react-native';
 import { Feather } from '@expo/vector-icons';
 import Layar from '../components/Layar';
 import Teks from '../components/Teks';
-import Gambar from '../components/Gambar';
+import FotoKisah from '../components/FotoKisah';
 import LabelJenis from '../components/LabelJenis';
 import Tombol from '../components/Tombol';
 import TombolKembali from '../components/TombolKembali';
@@ -99,7 +99,14 @@ export default function DetailKisahScreen({ route, navigation }) {
   return (
     <Layar scroll>
       <TombolKembali />
-      <Gambar tinggi={180} />
+      <FotoKisah kisah={kisah} tinggi={180} />
+      {kisah.image_url && kisah.image_credit ? (
+        // Kredit wajib untuk lisensi CC: pembuat, lisensi, dan tautan ke halaman berkasnya
+        <Teks ukuran={10} warna={tautanAman(kisah.image_page) ? warna.cokelat : warna.redup} numberOfLines={2}
+          onPress={tautanAman(kisah.image_page) ? () => bukaTautan(kisah.image_page) : undefined}>
+          Foto: {kisah.image_credit} · {kisah.image_license} · Wikimedia Commons
+        </Teks>
+      ) : null}
       <LabelJenis jenis={kisah.type} />
       <Teks tebal="extrabold" ukuran={20}>{kisah.title}</Teks>
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4, flexWrap: 'wrap' }}>
