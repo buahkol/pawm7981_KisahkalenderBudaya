@@ -183,7 +183,7 @@ const styles = StyleSheet.create({
   judulBagian: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
   chipAksi: {
     flexDirection: 'row', alignItems: 'center', gap: 4, backgroundColor: warna.es, borderRadius: 999,
-    paddingLeft: 12, paddingRight: 8, paddingVertical: 6,
+    borderWidth: 1, borderColor: warna.primer, paddingLeft: 12, paddingRight: 8, paddingVertical: 5,
   },
   titik: { flexDirection: 'row', justifyContent: 'center', gap: 6 },
   satuTitik: { width: 6, height: 6, borderRadius: 3, backgroundColor: warna.garis },
