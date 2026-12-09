@@ -6,6 +6,7 @@ import Teks from '../components/Teks';
 import Input from '../components/Input';
 import Chip from '../components/Chip';
 import BarisGulir from '../components/BarisGulir';
+import PilihWilayah from '../components/PilihWilayah';
 import LatarKaca from '../components/LatarKaca';
 import KartuKisah from '../components/KartuKisah';
 import KartuSorotan from '../components/KartuSorotan';
@@ -24,6 +25,7 @@ export default function BerandaScreen({ navigation }) {
   const { ruangBawah } = useUkuranNavbar();
   const [cari, setCari] = useState('');
   const [jenis, setJenis] = useState('');
+  const [wilayah, setWilayah] = useState(''); // id wilayah budaya, '' = semua
   const [kisah, setKisah] = useState([]);
   const [memuat, setMemuat] = useState(true);
   const [error, setError] = useState(null);
@@ -39,14 +41,16 @@ export default function BerandaScreen({ navigation }) {
     const nomor = ++permintaanTerakhir.current;
     setError(null);
     try {
-      const hasil = await ApiService.getStories({ q: cari.trim(), type: jenis, sort: 'popular', limit: 30 });
+      const hasil = await ApiService.getStories({
+        q: cari.trim(), type: jenis, cultural_region: wilayah, sort: 'popular', limit: 30,
+      });
       if (nomor === permintaanTerakhir.current) setKisah(hasil.items);
     } catch (err) {
       if (nomor === permintaanTerakhir.current) setError(err.message);
     } finally {
       if (nomor === permintaanTerakhir.current) setMemuat(false);
     }
-  }, [cari, jenis]);
+  }, [cari, jenis, wilayah]);
 
   // Katalog Tempat Jelajah Rute diambil sekali. Kalau gagal, penandanya tidak muncul
   // dan daftar kisah tetap tampil seperti biasa.
@@ -81,6 +85,7 @@ export default function BerandaScreen({ navigation }) {
 
   const ubahCari = (teks) => { setCari(teks); setMemuat(true); };
   const ubahJenis = (nilai) => { setJenis(nilai); setMemuat(true); };
+  const ubahWilayah = (nilai) => { setWilayah(nilai); setMemuat(true); };
 
   // Ambil ulang data 400 ms setelah user berhenti mengetik (debounce)
   useEffect(() => {
@@ -117,6 +122,8 @@ export default function BerandaScreen({ navigation }) {
           <Feather name="chevron-right" size={16} color={warna.cokelat} />
         </Pressable>
       )}
+      {/* Kisah per wilayah budaya (US-05), lalu per jenis */}
+      <PilihWilayah nilai={wilayah} onUbah={ubahWilayah} />
       <BarisGulir gap={8}>
         {FILTER.map((f) => (
           <Chip key={f.value} label={f.label} aktif={jenis === f.value} onPress={() => ubahJenis(f.value)} />

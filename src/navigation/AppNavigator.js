@@ -5,7 +5,7 @@
 // Sudah login  -> Tab bawah (4 tab), dan beberapa tab punya Stack sendiri:
 //   BerandaTab  : Beranda -> DetailKisah, AcaraSaya -> DetailAcara, FormAcara, PesanSorotan (dari Sorotan)
 //   KalenderTab : Kalender -> DetailAcara -> PesanSorotan, FormAcara (kurator: tambah, lainnya: ajukan)
-//   KirimTab    : KirimKisah
+//   KirimTab    : KirimKisah (label tab "Tulis", sesuai PRD/DDD)
 //   ProfilTab   : Profil -> Tersimpan, KirimanSaya -> RevisiKiriman, AcaraSaya -> DetailAcara, FormAcara,
 //                 PesanSorotan, AntreanKurasi -> TinjauKiriman, AntreanAcara, AntreanSorotan (kurator)
 // Beranda membuka acara Sorotan dan "Pasang acaramu" di stack-nya sendiri, supaya Kembali ke Beranda.
@@ -120,7 +120,7 @@ function MainTabs() {
     >
       <Tab.Screen name="BerandaTab" component={BerandaStack} options={{ title: 'Beranda' }} />
       <Tab.Screen name="KalenderTab" component={KalenderStack} options={{ title: 'Kalender' }} />
-      <Tab.Screen name="KirimTab" component={KirimKisahScreen} options={{ title: 'Kirim' }} />
+      <Tab.Screen name="KirimTab" component={KirimKisahScreen} options={{ title: 'Tulis' }} />
       <Tab.Screen name="ProfilTab" component={ProfilStack} options={{ title: 'Profil' }} />
     </Tab.Navigator>
   );

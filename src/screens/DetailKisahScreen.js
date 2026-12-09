@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { View } from 'react-native';
+import { View, StyleSheet } from 'react-native';
 import { Feather } from '@expo/vector-icons';
 import Layar from '../components/Layar';
 import Teks from '../components/Teks';
@@ -15,8 +15,20 @@ import ApiService from '../services/ApiService';
 import { useAuth } from '../context/AuthContext';
 import { konfirmasi, beriTahu } from '../utils/konfirmasi';
 import { bukaTautan, tautanAman } from '../utils/tautan';
-import { warna } from '../theme';
+import { warna, m3 } from '../theme';
 import { keISO } from '../utils/tanggal';
+
+const LABEL_SUMBER = {
+  wikipedia: 'Wikipedia', buku: 'Buku', wawancara_warga: 'Wawancara warga', artikel: 'Artikel', lainnya: 'Sumber',
+};
+
+// Lisensi sumber (US-04). Kisah seed dari Wikipedia wajib berlisensi CC BY-SA (aturan bisnis 11),
+// jadi kalau datanya tidak membawa lisensi, CC BY-SA tetap ditampilkan untuk seed Wikipedia.
+function lisensiSumber(sumber, kisah) {
+  if (sumber.license) return sumber.license;
+  if (kisah.origin === 'seed_ai' && sumber.kind === 'wikipedia') return 'CC BY-SA';
+  return null;
+}
 
 export default function DetailKisahScreen({ route, navigation }) {
   const { id } = route.params; // id dikirim dari Beranda lewat navigation.navigate
@@ -107,24 +119,54 @@ export default function DetailKisahScreen({ route, navigation }) {
         <Teks tebal="medium" ukuran={12} warna={warna.redup}>{ApiService.regionName(kisah.region_code)}</Teks>
         <View style={{ width: 8 }} />
         <Feather name="eye" size={13} color={warna.redup} />
-        <Teks tebal="medium" ukuran={12} warna={warna.redup}>{kisah.read_count_7d}</Teks>
+        <Teks tebal="medium" ukuran={12} warna={warna.redup}>{kisah.read_count_7d} dibaca 7 hari terakhir</Teks>
         <View style={{ width: 8 }} />
         <Feather name="bookmark" size={13} color={warna.redup} />
-        <Teks tebal="medium" ukuran={12} warna={warna.redup}>{kisah.save_count}</Teks>
+        <Teks tebal="medium" ukuran={12} warna={warna.redup}>{kisah.save_count} kali disimpan</Teks>
       </View>
-      <Teks gaya="bodyLarge" style={{ lineHeight: 26 }}>{kisah.body}</Teks>
-      {kisah.sources?.length ? (
-        <View style={{ gap: 4 }}>
-          <Teks tebal="semibold" ukuran={12} warna={warna.redup}>Sumber</Teks>
-          {kisah.sources.map((s, i) => (
-            <Teks key={i} ukuran={12} warna={tautanAman(s.url_or_ref) ? warna.cokelat : warna.gelap}
-              onPress={tautanAman(s.url_or_ref) ? () => bukaTautan(s.url_or_ref) : undefined}>
-              {s.url_or_ref}
-            </Teks>
-          ))}
+
+      {/* Kontributor dan label warga lokal (wilayah kisah = wilayah asal kontributor) */}
+      <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
+        <Teks ukuran={12} warna={warna.redup}>
+          Ditulis oleh{' '}
+          <Teks tebal="semibold" ukuran={12}>{kisah.author_display}</Teks>
+        </Teks>
+        {kisah.local_label && (
+          <View style={styles.wargaLokal}>
+            <Feather name="home" size={11} color={m3.warna.onSecondaryContainer} />
+            <Teks tebal="bold" ukuran={10} warna={m3.warna.onSecondaryContainer}>WARGA LOKAL</Teks>
+          </View>
+        )}
+      </View>
+
+      {kisah.summary ? (
+        <View style={styles.ringkasan}>
+          <Teks gaya="labelMedium" warna={m3.warna.onSurfaceVariant}>RINGKASAN</Teks>
+          <Teks ukuran={14} style={{ lineHeight: 21 }}>{kisah.summary}</Teks>
         </View>
       ) : null}
-      <Teks ukuran={11} warna={warna.redup}>Ditulis oleh {kisah.author_display}</Teks>
+
+      <Teks gaya="bodyLarge" style={{ lineHeight: 26 }}>{kisah.body}</Teks>
+
+      <View style={{ gap: 6 }}>
+        <Teks tebal="semibold" ukuran={12} warna={warna.redup}>Sumber dan lisensi</Teks>
+        {kisah.sources?.length ? kisah.sources.map((s, i) => {
+          const tautan = tautanAman(s.url_or_ref);
+          const lisensi = lisensiSumber(s, kisah);
+          return (
+            <View key={i} style={{ gap: 2 }}>
+              <Teks ukuran={12} warna={tautan ? warna.cokelat : warna.gelap}
+                onPress={tautan ? () => bukaTautan(s.url_or_ref) : undefined}>
+                {LABEL_SUMBER[s.kind] || 'Sumber'}: {s.url_or_ref}
+              </Teks>
+              {lisensi ? <Teks ukuran={11} warna={warna.redup}>Lisensi {lisensi}</Teks> : null}
+            </View>
+          );
+        }) : (
+          <Teks ukuran={12} warna={warna.redup}>Pengetahuan lisan warga, tanpa sumber tertulis.</Teks>
+        )}
+      </View>
+
       {lokasi.length > 0 && (
         <Panel judul="Lokasi kisah ini" sumber={tempat.sumber}>
           {lokasi.map((x) => (
@@ -158,3 +200,11 @@ export default function DetailKisahScreen({ route, navigation }) {
     </Layar>
   );
 }
+
+const styles = StyleSheet.create({
+  wargaLokal: {
+    flexDirection: 'row', alignItems: 'center', gap: 4, backgroundColor: m3.warna.secondaryContainer,
+    borderRadius: m3.bentuk.sm, paddingHorizontal: 8, paddingVertical: 2,
+  },
+  ringkasan: { backgroundColor: m3.warna.surfaceContainerLow, borderRadius: m3.bentuk.md, padding: 12, gap: 4 },
+});

@@ -5,6 +5,7 @@ import { useFocusEffect } from '@react-navigation/native';
 import Layar from '../components/Layar';
 import Teks from '../components/Teks';
 import KartuAcara from '../components/KartuAcara';
+import PilihWilayah from '../components/PilihWilayah';
 import { Memuat, PesanError, Kosong } from '../components/Status';
 import ApiService from '../services/ApiService';
 import { useAuth } from '../context/AuthContext';
@@ -15,6 +16,7 @@ export default function KalenderScreen({ navigation }) {
   const { user } = useAuth();
   const [senin, setSenin] = useState(awalMinggu(new Date()));
   const [dipilih, setDipilih] = useState(null); // 'YYYY-MM-DD' atau null = semua hari
+  const [wilayah, setWilayah] = useState(''); // id wilayah budaya, '' = semua (US-06)
   const [acara, setAcara] = useState([]);
   const [memuat, setMemuat] = useState(true);
   const [error, setError] = useState(null);
@@ -32,7 +34,7 @@ export default function KalenderScreen({ navigation }) {
     void percobaan; // tombol "Coba lagi" menaikkan angka ini supaya data dimuat ulang
     (async () => {
       try {
-        const hasil = await ApiService.getEvents({ from, to });
+        const hasil = await ApiService.getEvents({ from, to, cultural_region: wilayah });
         if (!batal) { setAcara(hasil.items); setError(null); }
       } catch (err) {
         if (!batal) setError(err.message);
@@ -41,7 +43,7 @@ export default function KalenderScreen({ navigation }) {
       }
     })();
     return () => { batal = true; };
-  }, [from, to, percobaan]));
+  }, [from, to, wilayah, percobaan]));
 
   const gantiMinggu = (selisih) => {
     setSenin(tambahHari(senin, selisih));
@@ -49,6 +51,7 @@ export default function KalenderScreen({ navigation }) {
     setError(null);
     setMemuat(true);
   };
+  const ubahWilayah = (nilai) => { setWilayah(nilai); setError(null); setMemuat(true); };
   const cobaLagi = () => { setError(null); setMemuat(true); setPercobaan((n) => n + 1); };
 
   const hariIni = keISO(new Date());
@@ -75,6 +78,8 @@ export default function KalenderScreen({ navigation }) {
           <Feather name="plus" size={24} color={m3.warna.onPrimaryContainer} />
         </Pressable>
       </View>
+
+      <PilihWilayah nilai={wilayah} onUbah={ubahWilayah} />
 
       <View style={styles.bulan}>
         <Pressable onPress={() => gantiMinggu(-7)} hitSlop={10}>

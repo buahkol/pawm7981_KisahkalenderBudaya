@@ -58,6 +58,22 @@ export default function KirimanSayaScreen({ navigation }) {
                     <Teks ukuran={11} warna={warna.redup}>{ApiService.regionName(s.region_code)}</Teks>
                   </View>
                   {s.review?.reason ? <Teks ukuran={12} warna={warna.redup}>Catatan kurator: {s.review.reason}</Teks> : null}
+                  {/* Saran AI untuk penulis (US-02): ringkasan dan hal yang perlu dicek.
+                      Kandidat duplikat dan perbandingan ejaan hanya untuk kurator. */}
+                  {s.status !== 'published' && (s.ai_assist?.summary || s.ai_assist?.flags?.length > 0) ? (
+                    <View style={styles.saranAi}>
+                      <View style={styles.baris}>
+                        <Feather name="cpu" size={12} color={m3.warna.onSurfaceVariant} />
+                        <Teks gaya="labelMedium" warna={m3.warna.onSurfaceVariant}>SARAN AI (BUKAN KEPUTUSAN)</Teks>
+                      </View>
+                      {s.ai_assist.summary ? <Teks ukuran={12}>Ringkasan: {s.ai_assist.summary}</Teks> : null}
+                      {s.ai_assist.flags?.length > 0 ? (
+                        <Teks tebal="semibold" ukuran={12} warna={warna.merah}>Perlu dicek: {s.ai_assist.flags.join(', ')}</Teks>
+                      ) : null}
+                    </View>
+                  ) : s.status === 'in_review' && ['queued', 'running'].includes(s.ai_status) ? (
+                    <Teks ukuran={12} warna={warna.redup}>AI sedang menyiapkan saran untuk kurator.</Teks>
+                  ) : null}
                   {bisaRevisi && (
                     <View style={styles.aksi}>
                       <Teks tebal="semibold" ukuran={12} warna={warna.cokelat}>Revisi dan kirim ulang</Teks>
@@ -75,5 +91,6 @@ const styles = StyleSheet.create({
   kartu: { backgroundColor: m3.warna.surfaceContainerLow, borderWidth: 1, borderColor: m3.warna.outlineVariant, borderRadius: m3.bentuk.lg, padding: 14, gap: 6 },
   baris: { flexDirection: 'row', alignItems: 'center', gap: 8 },
   status: { borderRadius: m3.bentuk.sm, paddingHorizontal: 8, paddingVertical: 3 },
+  saranAi: { backgroundColor: m3.warna.surfaceContainerLowest, borderRadius: m3.bentuk.md, padding: 10, gap: 4 },
   aksi: { flexDirection: 'row', alignItems: 'center', alignSelf: 'flex-end', gap: 2 },
 });
