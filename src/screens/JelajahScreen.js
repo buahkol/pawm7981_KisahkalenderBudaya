@@ -1,5 +1,5 @@
 // Jelajah: cari dan saring kisah (pola "News Discover" di Stitch).
-// Judul besar -> kolom cari berbentuk pil -> chip jenis -> daftar baris kisah.
+// Judul besar -> kolom cari berbentuk pil -> pil wilayah budaya -> chip jenis -> daftar baris kisah.
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { View, FlatList, ScrollView, Pressable, TextInput, StyleSheet } from 'react-native';
 import { Feather } from '@expo/vector-icons';
@@ -7,6 +7,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Teks from '../components/Teks';
 import TombolKembali from '../components/TombolKembali';
 import BarisKisah from '../components/BarisKisah';
+import PilihWilayah from '../components/PilihWilayah';
 import { Memuat, PesanError, Kosong } from '../components/Status';
 import ApiService from '../services/ApiService';
 import useWisata from '../utils/useWisata';
@@ -18,6 +19,7 @@ export default function JelajahScreen({ navigation }) {
   const insets = useSafeAreaInsets();
   const [cari, setCari] = useState('');
   const [jenis, setJenis] = useState('');
+  const [wilayah, setWilayah] = useState(''); // id wilayah budaya, '' = semua (US-05)
   const [kisah, setKisah] = useState([]);
   const [memuat, setMemuat] = useState(true);
   const [error, setError] = useState(null);
@@ -31,14 +33,16 @@ export default function JelajahScreen({ navigation }) {
     const nomor = ++permintaanTerakhir.current;
     setError(null);
     try {
-      const hasil = await ApiService.getStories({ q: cari.trim(), type: jenis, sort: 'popular', limit: 50 });
+      const hasil = await ApiService.getStories({
+        q: cari.trim(), type: jenis, cultural_region: wilayah, sort: 'popular', limit: 50,
+      });
       if (nomor === permintaanTerakhir.current) setKisah(hasil.items);
     } catch (err) {
       if (nomor === permintaanTerakhir.current) setError(err.message);
     } finally {
       if (nomor === permintaanTerakhir.current) setMemuat(false);
     }
-  }, [cari, jenis]);
+  }, [cari, jenis, wilayah]);
 
   // Ambil ulang data 400 ms setelah user berhenti mengetik (debounce)
   useEffect(() => {
@@ -48,6 +52,7 @@ export default function JelajahScreen({ navigation }) {
 
   const ubahCari = (teks) => { setCari(teks); setMemuat(true); };
   const ubahJenis = (nilai) => { setJenis(nilai); setMemuat(true); };
+  const ubahWilayah = (nilai) => { setWilayah(nilai); setMemuat(true); };
 
   const header = (
     <View style={{ gap: 16, paddingBottom: 16 }}>
@@ -73,6 +78,7 @@ export default function JelajahScreen({ navigation }) {
           </Pressable>
         ) : null}
       </View>
+      <PilihWilayah nilai={wilayah} onUbah={ubahWilayah} />
       <ScrollView horizontal showsHorizontalScrollIndicator={false}
         style={{ marginHorizontal: -16 }} contentContainerStyle={{ gap: 8, paddingHorizontal: 16 }}>
         {FILTER.map((f) => {

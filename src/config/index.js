@@ -26,8 +26,10 @@ export const OPEN_METEO_BASE_URL = 'https://api.open-meteo.com/v1';
 // Alamat asli mereka: https://coffee.stei.fun/api/faskes, jadi URL di sini diakhiri /api
 export const SIGAP_BASE_URL = 'https://coffee.stei.fun/api';
 
-// Batas waktu request (ms) sebelum dianggap gagal
+// Batas waktu request (ms) sebelum dianggap gagal. GET yang gagal dicoba ulang 1 kali.
+// Backend kita di STB diberi waktu lebih longgar; layanan lain mengikuti PRD (5 detik).
 export const REQUEST_TIMEOUT = 10000;
+export const TIMEOUT_LAYANAN_LAIN = 5000;
 
 // Sorotan (listing acara berbayar): harga dan rekening tujuan diatur di backend
 // (SOROTAN_* di .env server) dan diambil lewat GET /api/sorotan/info.

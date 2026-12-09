@@ -58,6 +58,22 @@ export default function KirimanSayaScreen({ navigation }) {
                     <Teks ukuran={11} warna={warna.redup}>{ApiService.regionName(s.region_code)}</Teks>
                   </View>
                   {s.review?.reason ? <Teks ukuran={12} warna={warna.redup}>Catatan kurator: {s.review.reason}</Teks> : null}
+                  {/* Saran AI untuk penulis (US-02): ringkasan dan hal yang perlu dicek.
+                      Kandidat duplikat dan perbandingan ejaan hanya untuk kurator. */}
+                  {s.status !== 'published' && (s.ai_assist?.summary || s.ai_assist?.flags?.length > 0) ? (
+                    <View style={styles.saranAi}>
+                      <View style={styles.baris}>
+                        <Feather name="cpu" size={12} color={warna.primer} />
+                        <Teks tebal="semibold" ukuran={11} warna={warna.primer}>SARAN AI (BUKAN KEPUTUSAN)</Teks>
+                      </View>
+                      {s.ai_assist.summary ? <Teks ukuran={12}>Ringkasan: {s.ai_assist.summary}</Teks> : null}
+                      {s.ai_assist.flags?.length > 0 ? (
+                        <Teks tebal="semibold" ukuran={12} warna={warna.merah}>Perlu dicek: {s.ai_assist.flags.join(', ')}</Teks>
+                      ) : null}
+                    </View>
+                  ) : s.status === 'in_review' && ['queued', 'running'].includes(s.ai_status) ? (
+                    <Teks ukuran={12} warna={warna.redup}>AI sedang menyiapkan saran untuk kurator.</Teks>
+                  ) : null}
                   {bisaRevisi && (
                     <View style={styles.aksi}>
                       <Teks tebal="semibold" ukuran={12} warna={warna.primer}>Revisi dan kirim ulang</Teks>
@@ -75,5 +91,6 @@ const styles = StyleSheet.create({
   kartu: { backgroundColor: warna.es, borderRadius: 14, padding: 14, gap: 6 },
   baris: { flexDirection: 'row', alignItems: 'center', gap: 8 },
   status: { borderRadius: 6, paddingHorizontal: 8, paddingVertical: 3 },
+  saranAi: { backgroundColor: warna.putih, borderRadius: 10, padding: 10, gap: 4 },
   aksi: { flexDirection: 'row', alignItems: 'center', alignSelf: 'flex-end', gap: 2 },
 });

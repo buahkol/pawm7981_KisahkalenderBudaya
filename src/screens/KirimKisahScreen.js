@@ -111,7 +111,7 @@ export default function KirimKisahScreen({ navigation, route }) {
   return (
     <Layar scroll>
       {modeRevisi && <TombolKembali label="Kiriman Saya" />}
-      <Teks tebal="extrabold" ukuran={22}>{modeRevisi ? 'Revisi Kisah' : 'Kirim Kisah'}</Teks>
+      <Teks tebal="extrabold" ukuran={22}>{modeRevisi ? 'Revisi Kisah' : 'Tulis Kisah'}</Teks>
       <Teks ukuran={13} warna={warna.redup}>Kisahmu akan dirapikan AI lalu dicek kurator</Teks>
       {kirimanLama?.review?.reason ? (
         <View style={styles.catatan}>
