@@ -387,6 +387,9 @@ const ApiService = {
       let items = mock.stories.map(({ body, sources, related_story_ids, ...ringkas }) => kisahMock(ringkas));
       if (params.type) items = items.filter((s) => s.type === params.type);
       if (params.cultural_region) items = items.filter((s) => wilayahBudayaDari(s.region_code) === params.cultural_region);
+      if (params.origin === 'community') items = items.filter((s) => s.origin === 'community');
+      if (params.origin === 'seed') items = items.filter((s) => s.origin !== 'community');
+      if (params.local_only) items = items.filter((s) => s.local_label);
       if (params.q) {
         const q = params.q.toLowerCase();
         items = items.filter((s) => (s.title + s.summary).toLowerCase().includes(q));
@@ -440,6 +443,12 @@ const ApiService = {
   },
 
   // Profil publik penulis: Euy Points, tingkat kepercayaan, dan kisah terbitnya (tanpa email)
+  // Penulis dengan Euy Points tertinggi: [{ id, display_name, role, euy_points, trust, published_stories }]
+  async getTopAuthors(limit = 10) {
+    if (USE_MOCK) { await jeda(200); return { items: [] }; } // kisah mock tidak punya akun penulis
+    return kkb('/api/users/top', { params: { limit } });
+  },
+
   async getUserProfile(id) {
     if (USE_MOCK) {
       await jeda();

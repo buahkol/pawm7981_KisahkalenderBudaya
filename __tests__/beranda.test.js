@@ -11,7 +11,7 @@ const mockPeran = { current: 'contributor' };
 jest.mock('../src/context/AuthContext', () => ({ useAuth: () => ({ user: { id: 'usr_1', role: mockPeran.current } }) }));
 jest.mock('../src/services/ApiService', () => ({
   __esModule: true,
-  default: { getStories: jest.fn(), getAcaraSorotan: jest.fn(), getRegions: jest.fn() },
+  default: { getStories: jest.fn(), getAcaraSorotan: jest.fn(), getRegions: jest.fn(), getTopAuthors: jest.fn() },
 }));
 
 const kisah = (id, title, extra = {}) => ({
@@ -25,6 +25,7 @@ beforeEach(() => {
   ApiService.getStories.mockImplementation(async ({ sort }) => ({ items: sort === 'newest' ? TERBARU : POPULER }));
   ApiService.getAcaraSorotan.mockResolvedValue({ items: [] });
   ApiService.getRegions.mockResolvedValue({ items: [] });
+  ApiService.getTopAuthors.mockResolvedValue({ items: [] });
 });
 
 describe('<BerandaScreen />', () => {
@@ -114,5 +115,47 @@ describe('<JelajahScreen /> urutan Populer | Terbaru', () => {
     await waitFor(() => expect(sortTerakhir()).toBe('popular'), { timeout: 2000 });
     await rerender(<JelajahScreen navigation={navigation} route={{ params: { urutan: 'newest' } }} />);
     await waitFor(() => expect(sortTerakhir()).toBe('newest'), { timeout: 2000 });
+  });
+});
+
+describe('<JelajahScreen /> Teratas, saringan, dan Penulis teratas', () => {
+  const navigation = { navigate: jest.fn() };
+  const panggilanTerakhir = () => ApiService.getStories.mock.calls.at(-1)[0];
+
+  test('urutan Teratas mengirim sort=top', async () => {
+    await render(<JelajahScreen navigation={navigation} route={{}} />);
+    await waitFor(() => expect(ApiService.getStories).toHaveBeenCalled(), { timeout: 2000 });
+    await fireEvent.press(screen.getByText('Teratas'));
+    await waitFor(() => expect(panggilanTerakhir().sort).toBe('top'), { timeout: 2000 });
+  });
+
+  test('saringan tulisan warga dan penulis setempat bisa dinyalakan dan dimatikan', async () => {
+    await render(<JelajahScreen navigation={navigation} route={{}} />);
+    await waitFor(() => expect(ApiService.getStories).toHaveBeenCalled(), { timeout: 2000 });
+    expect(panggilanTerakhir().origin).toBeUndefined();
+    await fireEvent.press(screen.getByText('Tulisan warga'));
+    await waitFor(() => expect(panggilanTerakhir().origin).toBe('community'), { timeout: 2000 });
+    await fireEvent.press(screen.getByText('Penulis setempat'));
+    await waitFor(() => expect(panggilanTerakhir().local_only).toBe(true), { timeout: 2000 });
+    await fireEvent.press(screen.getByText('Tulisan warga'));
+    await waitFor(() => expect(panggilanTerakhir().origin).toBeUndefined(), { timeout: 2000 });
+    expect(panggilanTerakhir().local_only).toBe(true);
+  });
+
+  test('Penulis teratas tampil dan membuka profil publik', async () => {
+    ApiService.getTopAuthors.mockResolvedValue({ items: [
+      { id: 'usr_9', display_name: 'Usagi', euy_points: 62, trust: { level: 3, name: 'Penutur', next_at: 150 } },
+    ] });
+    await render(<JelajahScreen navigation={navigation} route={{}} />);
+    await fireEvent.press(await screen.findByText('1. Usagi'));
+    expect(navigation.navigate).toHaveBeenCalledWith('ProfilPengguna', { id: 'usr_9' });
+    expect(screen.getByText('Penutur · 62 EP')).toBeTruthy();
+  });
+
+  test('Penulis teratas gagal dimuat (backend lama): bagiannya disembunyikan', async () => {
+    ApiService.getTopAuthors.mockRejectedValue(new Error('404'));
+    await render(<JelajahScreen navigation={navigation} route={{}} />);
+    await waitFor(() => expect(ApiService.getStories).toHaveBeenCalled(), { timeout: 2000 });
+    expect(screen.queryByText('Penulis teratas')).toBeNull();
   });
 });

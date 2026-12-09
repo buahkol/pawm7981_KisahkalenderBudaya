@@ -89,6 +89,9 @@ export default function ProfilScreen({ navigation }) {
 
       <View style={{ alignSelf: 'stretch', gap: 12 }}>
         <Menu ikon="edit-2" label="Edit Profil" onPress={() => navigation.navigate('EditProfil')} />
+        {/* Profil publik ada di stack Beranda (sama dengan Detail Kisah), jadi pindah tab dulu */}
+        <Menu ikon="eye" label="Lihat Profil Publik" onPress={() => user?.id
+          && navigation.navigate('BerandaTab', { screen: 'ProfilPengguna', params: { id: user.id } })} />
         <Menu ikon="bookmark" label="Kisah Tersimpan" onPress={() => navigation.navigate('Tersimpan')} />
         <Menu ikon="file-text" label="Kiriman Saya" onPress={() => navigation.navigate('KirimanSaya')} />
         <Menu ikon="calendar" label="Acara Saya" onPress={() => navigation.navigate('AcaraSaya')} />
