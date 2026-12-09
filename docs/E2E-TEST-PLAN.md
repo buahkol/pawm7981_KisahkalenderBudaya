@@ -50,7 +50,7 @@ Semua P0 lulus di Android; P0 B/C/D/E/F juga lulus di web. Nol crash/layar putih
 - Hampir tidak ada `testID` (hanya 2 `accessibilityLabel` di seluruh `src/`). Otomasi UI akan rapuh berbasis teks. Tambahkan `testID` ke tombol Login, field form, tab, dan kartu.
 - `konfirmasi.js` memakai `window.confirm` di web dan `Alert` di native; otomasi harus menangani keduanya.
 - `react-native-web`/`react-dom` belum ada di `package.json`, jadi `expo start --web` perlu `npx expo install react-native-web react-dom @expo/metro-runtime` dulu.
-- Tidak ada `adb`, emulator, Maestro, maupun library tes (jest/RNTL) di mesin ini.
+- Tidak ada `adb`, emulator, maupun Maestro di mesin ini. Jest dan React Native Testing Library sudah terpasang (`npm test`, 35 unit test, lihat README bagian Testing).
 
 ## 5. Saran otomasi
 | Opsi | Cakupan | Bisa saya jalankan? | Catatan |
@@ -58,7 +58,7 @@ Semua P0 lulus di Android; P0 B/C/D/E/F juga lulus di web. Nol crash/layar putih
 | **Backend contract test** (`tests/e2e_live.py`, sudah ada) | semua API yang dipakai app | **Ya, sekarang** | Fondasi: kalau ini hijau, kegagalan UI hampir pasti di sisi app |
 | **Web build + Claude in Chrome** | B, C, D, E, F via UI nyata (viewport 390×844) | **Ya**, setelah pasang `react-native-web` | Paling cepat; tak butuh emulator. Tidak menguji perilaku native (keyboard, Alert, AsyncStorage native) |
 | **Maestro** (YAML flow) | Android/iOS asli | **Ya, jika** ada emulator/HP via `adb` | Terbaik untuk mobile; flow mudah dibaca. Perlu `testID` |
-| **Jest + React Native Testing Library** | logika layar, validasi form, utils (`diffKata`, `tanggal`, `uang`) dengan ApiService di-mock | **Ya** | Cepat, cocok CI; bukan E2E sungguhan |
+| **Jest + React Native Testing Library** | logika layar, validasi form, utils (`diffKata`, `tanggal`, `uang`) dengan ApiService di-mock | **Sudah dipasang** (`__tests__/`) | Cepat, cocok CI; bukan E2E sungguhan |
 | Detox | native | Berat | Tidak disarankan untuk Expo managed |
 | Manual | G1–G4, ikon/layout | Tidak | Tetap perlu 1 putaran di HP asli |
 
