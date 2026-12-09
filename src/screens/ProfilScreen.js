@@ -6,6 +6,7 @@ import Layar from '../components/Layar';
 import Teks from '../components/Teks';
 import Gambar from '../components/Gambar';
 import Tombol from '../components/Tombol';
+import { KartuEuy } from '../components/LencanaEuy';
 import ApiService from '../services/ApiService';
 import { useAuth } from '../context/AuthContext';
 import { warna } from '../theme';
@@ -83,8 +84,14 @@ export default function ProfilScreen({ navigation }) {
         ))}
       </View>
 
+      {/* Tingkat kepercayaan: dari kisah terbit dan suara pembaca. Orang lain melihat angka yang sama di profil publik. */}
+      <KartuEuy data={user} />
+
       <View style={{ alignSelf: 'stretch', gap: 12 }}>
         <Menu ikon="edit-2" label="Edit Profil" onPress={() => navigation.navigate('EditProfil')} />
+        {/* Profil publik ada di stack Beranda (sama dengan Detail Kisah), jadi pindah tab dulu */}
+        <Menu ikon="eye" label="Lihat Profil Publik" onPress={() => user?.id
+          && navigation.navigate('BerandaTab', { screen: 'ProfilPengguna', params: { id: user.id } })} />
         <Menu ikon="bookmark" label="Kisah Tersimpan" onPress={() => navigation.navigate('Tersimpan')} />
         <Menu ikon="file-text" label="Kiriman Saya" onPress={() => navigation.navigate('KirimanSaya')} />
         <Menu ikon="calendar" label="Acara Saya" onPress={() => navigation.navigate('AcaraSaya')} />

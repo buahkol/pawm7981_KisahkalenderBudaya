@@ -19,6 +19,7 @@ import {
 import mock from '../mock/data.json';
 import { dariISO, keISO, tambahHari } from '../utils/tanggal';
 import { jarakKm, tempatTerdekat, tempatUntukKisah } from '../utils/lokasi';
+import { POIN_PER_KISAH, tingkatKepercayaan } from '../utils/euy';
 
 // Token disimpan di sini oleh AuthContext setelah login,
 // supaya setiap request ke backend otomatis membawa header Authorization.
@@ -50,7 +51,7 @@ function bacaPesanError(data, status) {
   // Jelajah Rute: { error, message }. Open-Meteo: { error: true, reason }
   if (data && typeof data.message === 'string') return { pesan: data.message, rincian: [] };
   if (data && typeof data.reason === 'string') return { pesan: data.reason, rincian: [] };
-  // Backend kita: { detail: { code, message } } (mis. daily_limit 429, duplicate_unresolved 422)
+  // Backend kita: { detail: { code, message } } (mis. daily_limit 429, duplicate_unresolved 422, account_too_new 403)
   if (d && typeof d.message === 'string') return { pesan: d.message, rincian: [] };
   if (d && Array.isArray(d.errors)) return { pesan: d.errors[0], rincian: d.errors };
   if (Array.isArray(d)) {
@@ -155,6 +156,7 @@ const jeda = (ms = 400) => new Promise((r) => setTimeout(r, ms));
 // ============================================================
 const mockState = {
   saved: new Set(['sty_seed01']),
+  votes: new Map(), // story_id -> 1 | -1 (suara user mock)
   submissions: [],
   user: null,
   // Untuk mencoba fitur kurator tanpa backend: login dengan email yang mengandung "kurator"
@@ -241,6 +243,25 @@ function pesananMock(id) {
   };
 }
 
+// Kisah mock dengan suara: data.json tidak menyimpan suara, jadi suara user mock ditambahkan di sini
+function kisahMock(s) {
+  const v = mockState.votes.get(s.id) || 0;
+  const upvotes = (s.upvotes || 0) + (v === 1 ? 1 : 0);
+  const downvotes = (s.downvotes || 0) + (v === -1 ? 1 : 0);
+  return { author_id: null, ...s, upvotes, downvotes, score: upvotes - downvotes };
+}
+
+// Euy Points user mock: 10 per kisah terbit (published_count), tanpa suara karena kisahnya fiktif
+function denganEuy(user) {
+  if (!user) return user;
+  const poin = POIN_PER_KISAH * (user.published_count || 0);
+  return {
+    ...user, euy_points: poin, trust: tingkatKepercayaan(poin),
+    published_stories: user.published_count || 0, upvotes_received: 0, downvotes_received: 0,
+    can_vote: true, // mode mock: aturan umur akun 14 hari tidak disimulasikan
+  };
+}
+
 // Tanggal acara mock dihitung dari hari ini supaya kalender selalu ada isinya
 function eventsMock() {
   const hariIni = new Date();
@@ -314,7 +335,7 @@ const ApiService = {
         role: email.includes('kurator') ? 'curator' : 'contributor',
         home_region_code: null, published_count: 1,
       };
-      return { access_token: 'token-mock', user: mockState.user };
+      return { access_token: 'token-mock', user: denganEuy(mockState.user) };
     }
     return kkb('/api/auth/login', { method: 'POST', body: { email, password } });
   },
@@ -326,13 +347,13 @@ const ApiService = {
       mockState.user = {
         id: 'usr_mock', email, display_name, role: 'contributor', home_region_code, published_count: 0,
       };
-      return { access_token: 'token-mock', user: mockState.user };
+      return { access_token: 'token-mock', user: denganEuy(mockState.user) };
     }
     return kkb('/api/auth/register', { method: 'POST', body: { email, password, display_name, home_region_code } });
   },
 
   async getMe() {
-    if (USE_MOCK) return mockState.user;
+    if (USE_MOCK) return denganEuy(mockState.user);
     return kkb('/api/me', { auth: true });
   },
 
@@ -341,7 +362,7 @@ const ApiService = {
     if (USE_MOCK) {
       await jeda();
       mockState.user = { ...mockState.user, ...data };
-      return mockState.user;
+      return denganEuy(mockState.user);
     }
     return kkb('/api/me', { method: 'PATCH', body: data, auth: true });
   },
@@ -363,15 +384,20 @@ const ApiService = {
   async getStories(params = {}) {
     if (USE_MOCK) {
       await jeda();
-      let items = mock.stories.map(({ body, sources, related_story_ids, ...ringkas }) => ringkas);
+      let items = mock.stories.map(({ body, sources, related_story_ids, ...ringkas }) => kisahMock(ringkas));
       if (params.type) items = items.filter((s) => s.type === params.type);
       if (params.cultural_region) items = items.filter((s) => wilayahBudayaDari(s.region_code) === params.cultural_region);
+      if (params.origin === 'community') items = items.filter((s) => s.origin === 'community');
+      if (params.origin === 'seed') items = items.filter((s) => s.origin !== 'community');
+      if (params.local_only) items = items.filter((s) => s.local_label);
       if (params.q) {
         const q = params.q.toLowerCase();
         items = items.filter((s) => (s.title + s.summary).toLowerCase().includes(q));
       }
       if (params.sort === 'newest') {
         items.sort((a, b) => (b.published_at || '').localeCompare(a.published_at || ''));
+      } else if (params.sort === 'top') {
+        items.sort((a, b) => b.score - a.score);
       } else {
         items.sort((a, b) => b.popularity - a.popularity);
       }
@@ -387,7 +413,7 @@ const ApiService = {
       if (!s) throw new ApiError('Kisah tidak ditemukan', 404);
       const related = (s.related_story_ids || []).map((rid) => mock.stories.find((x) => x.id === rid))
         .filter(Boolean).map((x) => ({ id: x.id, title: x.title, type: x.type }));
-      return { ...s, related, saved_by_me: mockState.saved.has(id) };
+      return { ...kisahMock(s), related, saved_by_me: mockState.saved.has(id), my_vote: mockState.votes.get(id) || 0 };
     }
     return kkb(`/api/stories/${id}`, { auth: true });
   },
@@ -402,10 +428,42 @@ const ApiService = {
     return kkb(`/api/stories/${id}/save`, { method: 'DELETE', auth: true });
   },
 
+  // Suara pembaca: value 1 (naik), -1 (turun), 0 (cabut). Backend menolak (403) suara pada kisah sendiri.
+  // Mengembalikan { story_id, my_vote, upvotes, downvotes, score }.
+  async voteStory(id, value) {
+    if (USE_MOCK) {
+      await jeda(200);
+      const s = mock.stories.find((x) => x.id === id);
+      if (!s) throw new ApiError('Kisah tidak ditemukan', 404);
+      if (value === 0) mockState.votes.delete(id); else mockState.votes.set(id, value);
+      const k = kisahMock(s);
+      return { story_id: id, my_vote: value, upvotes: k.upvotes, downvotes: k.downvotes, score: k.score };
+    }
+    return kkb(`/api/stories/${id}/vote`, { method: 'PUT', body: { value }, auth: true });
+  },
+
+  // Profil publik penulis: Euy Points, tingkat kepercayaan, dan kisah terbitnya (tanpa email)
+  // Penulis dengan Euy Points tertinggi: [{ id, display_name, role, euy_points, trust, published_stories }]
+  async getTopAuthors(limit = 10) {
+    if (USE_MOCK) { await jeda(200); return { items: [] }; } // kisah mock tidak punya akun penulis
+    return kkb('/api/users/top', { params: { limit } });
+  },
+
+  async getUserProfile(id) {
+    if (USE_MOCK) {
+      await jeda();
+      const u = mockState.user && mockState.user.id === id ? mockState.user : null;
+      if (!u) throw new ApiError('Pengguna tidak ditemukan', 404);
+      const { email, ...publik } = denganEuy(u);
+      return { ...publik, joined_at: new Date().toISOString(), stories: [] };
+    }
+    return kkb(`/api/users/${encodeURIComponent(id)}`);
+  },
+
   async getSavedStories() {
     if (USE_MOCK) {
       await jeda();
-      const items = mock.stories.filter((s) => mockState.saved.has(s.id));
+      const items = mock.stories.filter((s) => mockState.saved.has(s.id)).map(kisahMock);
       return { items };
     }
     return kkb('/api/me/saved', { auth: true });
