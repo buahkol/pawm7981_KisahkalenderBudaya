@@ -46,3 +46,10 @@ export function formatWaktu(iso) {
   const jam = `${String(d.getHours()).padStart(2, '0')}.${String(d.getMinutes()).padStart(2, '0')}`;
   return `${d.getDate()} ${BULAN[d.getMonth()]} ${d.getFullYear()} pukul ${jam}`;
 }
+
+// 'YYYY-MM-DD' atau waktu ISO -> '20 Nov 2026' (untuk baris feed yang sempit)
+export function formatPendek(s) {
+  const d = dariISO(s);
+  const b = BULAN_PENDEK[d.getMonth()];
+  return `${d.getDate()} ${b.charAt(0)}${b.slice(1).toLowerCase()} ${d.getFullYear()}`;
+}

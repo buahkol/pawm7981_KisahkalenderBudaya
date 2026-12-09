@@ -13,7 +13,7 @@ import Teks from '../components/Teks';
 import Tombol from '../components/Tombol';
 import TombolKembali from '../components/TombolKembali';
 import Panel from '../components/Panel';
-import FotoAcara from '../components/FotoAcara';
+import { HeaderDetail, FotoHero, TombolPil, Bagian, GridInfo, tautanPeta } from '../components/Detail';
 import KartuTempat from '../components/KartuTempat';
 import KartuFaskes from '../components/KartuFaskes';
 import { Memuat, PesanError } from '../components/Status';
@@ -21,7 +21,7 @@ import ApiService from '../services/ApiService';
 import { useAuth } from '../context/AuthContext';
 import { konfirmasi, beriTahu } from '../utils/konfirmasi';
 import { warna } from '../theme';
-import { formatPanjang, formatRentang, keISO, tambahHari } from '../utils/tanggal';
+import { formatPanjang, formatRentang, keISO, tambahHari, dariISO, BULAN_PENDEK } from '../utils/tanggal';
 import { bukaTautan, tautanAman } from '../utils/tautan';
 
 // Prakiraan cuaca Open-Meteo hanya ada untuk hari ini s.d. ~15 hari ke depan.
@@ -39,7 +39,7 @@ const RADIUS_TEMPAT_KM = 5;
 function Baris({ ikon, children }) {
   return (
     <View style={styles.baris}>
-      <Feather name={ikon} size={15} color={warna.cokelat} />
+      <Feather name={ikon} size={15} color={warna.primer} />
       <Teks ukuran={13} style={{ flex: 1 }}>{children}</Teks>
     </View>
   );
@@ -147,35 +147,79 @@ export default function DetailAcaraScreen({ route, navigation }) {
     });
   }
 
-  if (error) return <Layar><TombolKembali label="Kembali" /><PesanError pesan={error} onCobaLagi={cobaLagi} /></Layar>;
-  if (!acara) return <Layar><TombolKembali label="Kembali" /><Memuat /></Layar>;
+  if (error) return <Layar><TombolKembali /><PesanError pesan={error} onCobaLagi={cobaLagi} /></Layar>;
+  if (!acara) return <Layar><TombolKembali /><Memuat /></Layar>;
 
   const ramai = acara.expected_attendance >= 5000;
   const kunjungan = tanggalKunjungan(mulaiKalender || acara.start_date, selesaiKalender || acara.end_date);
   const milikSaya = !kurator && !!user && acara.created_by === user.id;
 
+  const mulai = mulaiKalender || acara.start_date;
+  const selesai = selesaiKalender || acara.end_date || mulai;
+  const durasi = Math.round((dariISO(selesai) - dariISO(mulai)) / 86400000) + 1;
+  const tglMulai = dariISO(mulai);
+
+  // Tanpa foto: blok navy dengan tanggal besar, supaya hero tetap ada
+  const heroTanggal = (
+    <View style={styles.heroTanggal}>
+      <Feather name="calendar" size={18} color="rgba(255,255,255,0.75)" />
+      <Teks tebal="judul" ukuran={44} warna={warna.putih}>{String(tglMulai.getDate()).padStart(2, '0')}</Teks>
+      <Teks tebal="semibold" ukuran={13} warna="rgba(255,255,255,0.8)">
+        {BULAN_PENDEK[tglMulai.getMonth()]} {tglMulai.getFullYear()}
+      </Teks>
+    </View>
+  );
+
   return (
-    <Layar scroll>
-      <TombolKembali label="Kembali" />
-      <FotoAcara url={acara.image_url} style={styles.foto} label={`Foto ${acara.name}`} />
-      {acara.featured && (
-        <View style={styles.sorotan}>
-          <Feather name="star" size={12} color={warna.putih} />
-          <Teks tebal="bold" ukuran={11} warna={warna.putih}>SOROTAN · BERBAYAR</Teks>
+    <Layar scroll style={{ gap: 20 }}>
+      <HeaderDetail judul={acara.name} />
+      <FotoHero url={acara.image_url} label={`Foto ${acara.name}`} cadangan={heroTanggal} />
+
+      <View style={{ gap: 8 }}>
+        {(acara.featured || (acara.status && acara.status !== 'published')) && (
+          <View style={styles.baris}>
+            {acara.featured && (
+              <View style={styles.sorotan}>
+                <Feather name="star" size={11} color={warna.amber} />
+                <Teks tebal="semibold" ukuran={10} warna={warna.gelap}>SOROTAN · BERBAYAR</Teks>
+              </View>
+            )}
+            {acara.status && acara.status !== 'published' && (
+              <Teks tebal="semibold" ukuran={12} warna={warna.merah} style={{ flex: 1 }}>
+                {acara.status === 'in_review' ? 'Menunggu tinjauan kurator, belum tampil di Kalender.' : 'Acara ditolak kurator.'}
+              </Teks>
+            )}
+          </View>
+        )}
+        <Teks tebal="judul" ukuran={26} style={{ lineHeight: 32 }}>{acara.name}</Teks>
+        <View style={styles.barisAntara}>
+          <View style={[styles.baris, { flex: 1 }]}>
+            <Feather name="calendar" size={16} color={warna.navy} />
+            <Teks tebal="semibold" ukuran={14} style={{ flex: 1 }}>{formatRentang(mulai, selesai)}</Teks>
+          </View>
+          <TombolPil label="Arah" ikon="navigation"
+            onPress={() => bukaTautan(tautanPeta(acara.location.lat, acara.location.lon))} />
         </View>
-      )}
-      {acara.status && acara.status !== 'published' && (
-        <Teks tebal="semibold" ukuran={12} warna={warna.merah}>
-          {acara.status === 'in_review' ? 'Menunggu tinjauan kurator, belum tampil di Kalender.' : 'Acara ditolak kurator.'}
-        </Teks>
-      )}
-      <Teks tebal="extrabold" ukuran={20}>{acara.name}</Teks>
-      <Baris ikon="calendar">{formatRentang(mulaiKalender || acara.start_date, selesaiKalender || acara.end_date)}</Baris>
-      <Baris ikon="map-pin">{acara.location_text}</Baris>
-      <Baris ikon="users">
-        {acara.setting === 'outdoor' ? 'Outdoor' : 'Indoor'} · perkiraan ±{Number(acara.expected_attendance).toLocaleString('id-ID')} pengunjung
-      </Baris>
-      {acara.description ? <Teks ukuran={14} style={{ lineHeight: 22 }}>{acara.description}</Teks> : null}
+        <View style={[styles.baris, { alignItems: 'flex-start' }]}>
+          <Feather name="map-pin" size={15} color={warna.primer} style={{ marginTop: 1 }} />
+          <Teks ukuran={13} warna={warna.redup} style={{ flex: 1 }}>{acara.location_text}</Teks>
+        </View>
+      </View>
+
+      <GridInfo items={[
+        { ikon: acara.setting === 'outdoor' ? 'sun' : 'home', warna: warna.amber, label: 'Tempat',
+          nilai: acara.setting === 'outdoor' ? 'Outdoor' : 'Indoor' },
+        { ikon: 'users', warna: warna.primer, label: 'Pengunjung',
+          nilai: `±${Number(acara.expected_attendance || 0).toLocaleString('id-ID')}` },
+        { ikon: 'clock', warna: '#E53935', label: 'Durasi', nilai: `${durasi} hari` },
+        { ikon: 'repeat', warna: warna.hijau, label: 'Jadwal', nilai: acara.recurrence === 'annual' ? 'Tahunan' : 'Sekali' },
+      ]} />
+
+      {acara.description ? (
+        <Bagian judul="Tentang acara">
+          <Teks ukuran={15} style={{ lineHeight: 24 }}>{acara.description}</Teks>
+        </Bagian>
+      ) : null}
 
       <Panel judul="Prakiraan cuaca" sumber={cuaca?.sumber || 'Open-Meteo'}>
         {!cuaca ? <Memuat />
@@ -203,7 +247,7 @@ export default function DetailAcaraScreen({ route, navigation }) {
       </Panel>
 
       <Panel judul="Faskes terdekat" sumber={faskes?.sumber || 'SIGAP'}>
-        {ramai && <Teks tebal="semibold" ukuran={12} warna={warna.cokelat}>Acara ramai. Kenali faskes terdekat sebelum berangkat.</Teks>}
+        {ramai && <Teks tebal="semibold" ukuran={12} warna={warna.primer}>Acara ramai. Kenali faskes terdekat sebelum berangkat.</Teks>}
         {!faskes ? <Memuat />
           : faskes.gagal || faskes.items.length === 0 ? <Teks ukuran={12} warna={warna.redup}>Data faskes belum tersedia.</Teks>
             : faskes.items.map((f) => (
@@ -248,12 +292,15 @@ export default function DetailAcaraScreen({ route, navigation }) {
 }
 
 const styles = StyleSheet.create({
-  foto: { width: '100%', aspectRatio: 16 / 9, borderRadius: 16, backgroundColor: warna.abuMenu },
   baris: { flexDirection: 'row', alignItems: 'center', gap: 8 },
+  barisAntara: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 10 },
+  heroTanggal: {
+    height: 150, borderRadius: 20, backgroundColor: warna.navy, alignItems: 'center', justifyContent: 'center', gap: 2,
+  },
   kurator: { gap: 8, marginTop: 8 },
   sorotan: {
     flexDirection: 'row', alignItems: 'center', gap: 4, alignSelf: 'flex-start',
-    backgroundColor: warna.tan, borderRadius: 6, paddingHorizontal: 8, paddingVertical: 3,
+    backgroundColor: '#FEF3C7', borderRadius: 999, paddingHorizontal: 8, paddingVertical: 4,
   },
   duaTombol: { flexDirection: 'row', gap: 10 },
 });

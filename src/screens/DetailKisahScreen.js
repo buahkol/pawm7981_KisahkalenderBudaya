@@ -1,10 +1,17 @@
-import { useEffect, useState } from 'react';
-import { View } from 'react-native';
+// Detail kisah, tata letak mengikuti "News Article Detail" di Stitch: foto hero penuh sampai atas layar
+// (tombol kembali, peta, simpan di atas foto; jenis + judul di bawahnya), lalu lembar putih yang
+// menumpuk di atas foto berisi penulis, isi kisah, sumber, dan tempat terkait (Jelajah Rute).
+import { useCallback, useEffect, useState } from 'react';
+import { View, ScrollView, Pressable, ActivityIndicator, StyleSheet } from 'react-native';
 import { Feather } from '@expo/vector-icons';
+import { LinearGradient } from 'expo-linear-gradient';
+import { setStatusBarStyle } from 'expo-status-bar';
+import { useFocusEffect } from '@react-navigation/native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Layar from '../components/Layar';
 import Teks from '../components/Teks';
-import FotoKisah from '../components/FotoKisah';
-import LabelJenis from '../components/LabelJenis';
+import FotoAcara from '../components/FotoAcara';
+import { Bagian, tautanPeta } from '../components/Detail';
 import Tombol from '../components/Tombol';
 import TombolKembali from '../components/TombolKembali';
 import Panel from '../components/Panel';
@@ -15,11 +22,23 @@ import ApiService from '../services/ApiService';
 import { useAuth } from '../context/AuthContext';
 import { konfirmasi, beriTahu } from '../utils/konfirmasi';
 import { bukaTautan, tautanAman } from '../utils/tautan';
-import { warna } from '../theme';
-import { keISO } from '../utils/tanggal';
+import { warna, JENIS_KISAH } from '../theme';
+import { keISO, formatPendek } from '../utils/tanggal';
+
+// Tombol bulat transparan di atas foto hero
+function TombolHero({ ikon, label, onPress, aktif = false, memuat = false }) {
+  return (
+    <Pressable onPress={onPress} disabled={memuat} accessibilityRole="button" accessibilityLabel={label} hitSlop={4}
+      style={({ pressed }) => [styles.tombolHero, (pressed || aktif) && { backgroundColor: 'rgba(22,42,69,0.7)' }]}>
+      {memuat ? <ActivityIndicator size="small" color={warna.putih} />
+        : <Feather name={ikon} size={19} color={aktif ? '#FFB4AB' : warna.putih} />}
+    </Pressable>
+  );
+}
 
 export default function DetailKisahScreen({ route, navigation }) {
   const { id } = route.params; // id dikirim dari Beranda lewat navigation.navigate
+  const insets = useSafeAreaInsets();
   const [kisah, setKisah] = useState(null);
   const [error, setError] = useState(null);
   const [menyimpan, setMenyimpan] = useState(false);
@@ -93,75 +112,140 @@ export default function DetailKisahScreen({ route, navigation }) {
     });
   }
 
+  // Ikon status bar putih selama layar ini tampil (hero gelap), kembali gelap saat pindah layar
+  useFocusEffect(useCallback(() => {
+    setStatusBarStyle('light');
+    return () => setStatusBarStyle('dark');
+  }, []));
+
   if (error && !kisah) return <Layar><TombolKembali /><PesanError pesan={error} onCobaLagi={cobaLagi} /></Layar>;
   if (!kisah) return <Layar><TombolKembali /><Memuat /></Layar>;
 
+  const jenis = JENIS_KISAH.find((j) => j.value === kisah.type);
+  const tersimpan = !!kisah.saved_by_me;
+  const paragraf = (kisah.body || '').split(/\n\s*\n/).map((x) => x.trim()).filter(Boolean);
+
   return (
-    <Layar scroll>
-      <TombolKembali />
-      <FotoKisah kisah={kisah} tinggi={180} />
-      {kisah.image_url && kisah.image_credit ? (
-        // Kredit wajib untuk lisensi CC: pembuat, lisensi, dan tautan ke halaman berkasnya
-        <Teks ukuran={10} warna={tautanAman(kisah.image_page) ? warna.cokelat : warna.redup} numberOfLines={2}
-          onPress={tautanAman(kisah.image_page) ? () => bukaTautan(kisah.image_page) : undefined}>
-          Foto: {kisah.image_credit} · {kisah.image_license} · Wikimedia Commons
-        </Teks>
-      ) : null}
-      <LabelJenis jenis={kisah.type} />
-      <Teks tebal="extrabold" ukuran={20}>{kisah.title}</Teks>
-      <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4, flexWrap: 'wrap' }}>
-        <Feather name="map-pin" size={13} color={warna.redup} />
-        <Teks tebal="medium" ukuran={12} warna={warna.redup}>{ApiService.regionName(kisah.region_code)}</Teks>
-        <View style={{ width: 8 }} />
-        <Feather name="eye" size={13} color={warna.redup} />
-        <Teks tebal="medium" ukuran={12} warna={warna.redup}>{kisah.read_count_7d}</Teks>
-        <View style={{ width: 8 }} />
-        <Feather name="bookmark" size={13} color={warna.redup} />
-        <Teks tebal="medium" ukuran={12} warna={warna.redup}>{kisah.save_count}</Teks>
+    <ScrollView style={styles.latar} contentContainerStyle={{ paddingBottom: 32 }} keyboardShouldPersistTaps="handled">
+      {/* Foto hero penuh; tanpa foto tetap blok navy */}
+      <View style={[styles.hero, { height: 320 + insets.top, paddingTop: insets.top + 8 }]}>
+        <FotoAcara url={kisah.image_url} style={StyleSheet.absoluteFill} label={`Foto ${kisah.title}`} />
+        <LinearGradient pointerEvents="none" colors={['rgba(22,42,69,0.35)', 'rgba(22,42,69,0.4)', warna.navy]}
+          locations={[0, 0.45, 1]} style={StyleSheet.absoluteFill} />
+        <View style={styles.barisHero}>
+          <TombolHero ikon="chevron-left" label="Kembali" onPress={() => navigation.goBack()} />
+          <View style={{ flexDirection: 'row', gap: 8 }}>
+            {kisah.location ? (
+              <TombolHero ikon="map" label="Lihat di peta"
+                onPress={() => bukaTautan(tautanPeta(kisah.location.lat, kisah.location.lon))} />
+            ) : null}
+            <TombolHero ikon="bookmark" label={tersimpan ? 'Hapus dari Tersimpan' : 'Simpan kisah'}
+              aktif={tersimpan} memuat={menyimpan} onPress={toggleSimpan} />
+          </View>
+        </View>
+        <View style={{ gap: 8, alignItems: 'flex-start' }}>
+          <View style={styles.pilJenis}>
+            <Teks tebal="semibold" ukuran={11} warna={warna.putih}>{jenis?.label || kisah.type}</Teks>
+          </View>
+          <Teks tebal="judul" ukuran={24} warna={warna.putih} style={{ lineHeight: 30 }}>{kisah.title}</Teks>
+          <Teks tebal="medium" ukuran={12} warna="rgba(255,255,255,0.8)">
+            {ApiService.regionName(kisah.region_code)} • {kisah.read_count_7d ?? 0} dibaca minggu ini
+            {kisah.published_at ? ` • ${formatPendek(kisah.published_at)}` : ''}
+          </Teks>
+        </View>
       </View>
-      <Teks ukuran={14} style={{ lineHeight: 22 }}>{kisah.body}</Teks>
-      {kisah.sources?.length ? (
-        <View style={{ gap: 4 }}>
-          <Teks tebal="semibold" ukuran={12} warna={warna.redup}>Sumber</Teks>
-          {kisah.sources.map((s, i) => (
-            <Teks key={i} ukuran={12} warna={tautanAman(s.url_or_ref) ? warna.cokelat : warna.gelap}
-              onPress={tautanAman(s.url_or_ref) ? () => bukaTautan(s.url_or_ref) : undefined}>
-              {s.url_or_ref}
-            </Teks>
+
+      {/* Lembar artikel yang menumpuk di atas foto */}
+      <View style={styles.lembar}>
+        <View style={styles.penulis}>
+          <View style={styles.avatar}>
+            <Teks tebal="judul" ukuran={14} warna={warna.putih}>{(kisah.author_display || '?').charAt(0).toUpperCase()}</Teks>
+          </View>
+          <View style={{ flex: 1 }}>
+            <View style={{ flexDirection: 'row', alignItems: 'center', gap: 5 }}>
+              <Teks tebal="judulSedang" ukuran={15} numberOfLines={1} style={{ flexShrink: 1 }}>{kisah.author_display}</Teks>
+              <Feather name="check-circle" size={14} color={warna.primer} />
+            </View>
+            <Teks ukuran={11} warna={warna.redup}>Dikurasi tim kurator · {kisah.save_count ?? 0} menyimpan</Teks>
+          </View>
+        </View>
+
+        <View style={{ gap: 12 }}>
+          {paragraf.map((t, i) => (
+            <Teks key={i} ukuran={15} warna={warna.redup} style={{ lineHeight: 25 }}>{t}</Teks>
           ))}
         </View>
-      ) : null}
-      <Teks ukuran={11} warna={warna.redup}>Ditulis oleh {kisah.author_display}</Teks>
-      {lokasi.length > 0 && (
-        <Panel judul="Lokasi kisah ini" sumber={tempat.sumber}>
-          {lokasi.map((x) => (
-            <KartuTempat key={x.id} tempat={x} tanggal={hariIni} keteranganHari="hari ini" />
-          ))}
-        </Panel>
-      )}
-      {lain.length > 0 && (
-        <Panel judul={tempat.judulLain} sumber={tempat.sumber}>
-          {lain.map((x) => (
-            <KartuTempat key={x.id} tempat={x} tanggal={hariIni} keteranganHari="hari ini" />
-          ))}
-        </Panel>
-      )}
-      {error ? <Teks ukuran={12} warna={warna.merah}>{error}</Teks> : null}
-      <Tombol
-        label={kisah.saved_by_me ? 'Hapus dari Tersimpan' : 'Simpan Kisah'}
-        ikon="bookmark"
-        sekunder={kisah.saved_by_me}
-        loading={menyimpan}
-        onPress={toggleSimpan}
-      />
-      {kurator && (
-        <View style={{ gap: 8, marginTop: 8 }}>
-          <Teks tebal="bold" ukuran={13} warna={warna.redup}>MENU KURATOR</Teks>
-          <Input label="Alasan menurunkan kisah" placeholder="Contoh: memuat alamat rumah warga"
-            value={alasanTurun} onChangeText={setAlasanTurun} maxLength={1000} />
-          <Tombol label="Turunkan kisah" ikon="eye-off" sekunder loading={menurunkan} onPress={turunkan} />
-        </View>
-      )}
-    </Layar>
+
+        {kisah.image_url && kisah.image_credit ? (
+          // Kredit wajib untuk lisensi CC: pembuat, lisensi, dan tautan ke halaman berkasnya
+          <Teks ukuran={11} warna={tautanAman(kisah.image_page) ? warna.primer : warna.redup}
+            onPress={tautanAman(kisah.image_page) ? () => bukaTautan(kisah.image_page) : undefined}>
+            Foto sampul: {kisah.image_credit} · {kisah.image_license} · Wikimedia Commons
+          </Teks>
+        ) : null}
+
+        {kisah.sources?.length ? (
+          <Bagian judul="Sumber">
+            {kisah.sources.map((s, i) => (
+              <View key={i} style={styles.sumber}>
+                <Feather name="link-2" size={15} color={warna.primer} style={{ marginTop: 2 }} />
+                <Teks ukuran={13} style={{ flex: 1 }} warna={tautanAman(s.url_or_ref) ? warna.primer : warna.redup}
+                  onPress={tautanAman(s.url_or_ref) ? () => bukaTautan(s.url_or_ref) : undefined}>
+                  {s.url_or_ref}
+                </Teks>
+              </View>
+            ))}
+          </Bagian>
+        ) : null}
+
+        {lokasi.length > 0 && (
+          <Panel judul="Lokasi kisah ini" sumber={tempat.sumber}>
+            {lokasi.map((x) => (
+              <KartuTempat key={x.id} tempat={x} tanggal={hariIni} keteranganHari="hari ini" />
+            ))}
+          </Panel>
+        )}
+        {lain.length > 0 && (
+          <Panel judul={tempat.judulLain} sumber={tempat.sumber}>
+            {lain.map((x) => (
+              <KartuTempat key={x.id} tempat={x} tanggal={hariIni} keteranganHari="hari ini" />
+            ))}
+          </Panel>
+        )}
+        {error ? <Teks ukuran={12} warna={warna.merah}>{error}</Teks> : null}
+        {kurator && (
+          <View style={{ gap: 8, marginTop: 8 }}>
+            <Teks tebal="bold" ukuran={13} warna={warna.redup}>MENU KURATOR</Teks>
+            <Input label="Alasan menurunkan kisah" placeholder="Contoh: memuat alamat rumah warga"
+              value={alasanTurun} onChangeText={setAlasanTurun} maxLength={1000} />
+            <Tombol label="Turunkan kisah" ikon="eye-off" sekunder loading={menurunkan} onPress={turunkan} />
+          </View>
+        )}
+      </View>
+    </ScrollView>
   );
 }
+
+const styles = StyleSheet.create({
+  latar: { flex: 1, backgroundColor: warna.putih },
+  hero: {
+    backgroundColor: warna.navy, overflow: 'hidden', paddingHorizontal: 16, paddingBottom: 40,
+    justifyContent: 'space-between',
+  },
+  barisHero: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
+  tombolHero: {
+    width: 40, height: 40, borderRadius: 20, backgroundColor: 'rgba(22,42,69,0.45)',
+    alignItems: 'center', justifyContent: 'center',
+  },
+  pilJenis: { backgroundColor: warna.primer, borderRadius: 999, paddingHorizontal: 12, paddingVertical: 4 },
+  lembar: {
+    marginTop: -20, borderTopLeftRadius: 24, borderTopRightRadius: 24, backgroundColor: warna.putih,
+    paddingHorizontal: 16, paddingTop: 24, gap: 18,
+  },
+  penulis: { flexDirection: 'row', alignItems: 'center', gap: 10 },
+  avatar: {
+    width: 38, height: 38, borderRadius: 19, backgroundColor: warna.aksen,
+    alignItems: 'center', justifyContent: 'center',
+  },
+  sumber: { flexDirection: 'row', alignItems: 'flex-start', gap: 6 },
+});
