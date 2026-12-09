@@ -10,13 +10,15 @@
 //                 PesanSorotan, AntreanKurasi -> TinjauKiriman, AntreanAcara, AntreanSorotan (kurator)
 // Beranda membuka acara Sorotan dan "Pasang acaramu" di stack-nya sendiri, supaya Kembali ke Beranda.
 // ============================================================
-import { View, ActivityIndicator } from 'react-native';
+import { useCallback, useState } from 'react';
+import { View } from 'react-native';
 import { NavigationContainer } from '@react-navigation/native';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
 import { useAuth } from '../context/AuthContext';
 import { warna } from '../theme';
 import TabBarPil from './TabBarPil';
+import SplashLayar from '../components/SplashLayar';
 
 import LoginScreen from '../screens/LoginScreen';
 import RegisterScreen from '../screens/RegisterScreen';
@@ -104,27 +106,27 @@ function MainTabs() {
 
 export default function AppNavigator() {
   const { token, memuat } = useAuth();
-
-  if (memuat) {
-    return (
-      <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center', backgroundColor: warna.putih }}>
-        <ActivityIndicator size="large" color={warna.primer} />
-      </View>
-    );
-  }
+  // Layar pembuka tampil di atas navigasi sampai sesi login selesai dibaca, lalu memudar
+  const [pembukaSelesai, setPembukaSelesai] = useState(false);
+  const selesaiPembuka = useCallback(() => setPembukaSelesai(true), []);
 
   return (
-    <NavigationContainer>
-      <Stack.Navigator screenOptions={tanpaHeader}>
-        {token ? (
-          <Stack.Screen name="Main" component={MainTabs} />
-        ) : (
-          <>
-            <Stack.Screen name="Login" component={LoginScreen} />
-            <Stack.Screen name="Register" component={RegisterScreen} />
-          </>
-        )}
-      </Stack.Navigator>
-    </NavigationContainer>
+    <View style={{ flex: 1, backgroundColor: warna.navy }}>
+      {!memuat && (
+        <NavigationContainer>
+          <Stack.Navigator screenOptions={tanpaHeader}>
+            {token ? (
+              <Stack.Screen name="Main" component={MainTabs} />
+            ) : (
+              <>
+                <Stack.Screen name="Login" component={LoginScreen} />
+                <Stack.Screen name="Register" component={RegisterScreen} />
+              </>
+            )}
+          </Stack.Navigator>
+        </NavigationContainer>
+      )}
+      {!pembukaSelesai && <SplashLayar siap={!memuat} onSelesai={selesaiPembuka} />}
+    </View>
   );
 }
