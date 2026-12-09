@@ -148,6 +148,8 @@ export default function DetailKisahScreen({ route, navigation }) {
     try {
       const hasil = await ApiService.voteStory(id, nilai);
       setKisah((k) => ({ ...k, ...hasil }));
+      // Euy Points penulis ikut berubah: segarkan lencananya
+      if (kisah.author_id) ApiService.getUserProfile(kisah.author_id).then(setPenulis).catch(() => {});
     } catch (err) {
       setKisah(lama);
       setError(err.message);
