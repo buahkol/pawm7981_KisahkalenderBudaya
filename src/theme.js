@@ -17,10 +17,6 @@ export const warna = {
   putih: '#FFFFFF',
   merah: '#BA1A1A',
   hijau: '#16A34A',
-  // Nama lama (palet cokelat), sementara sampai semua layar memakai nama baru
-  cokelat: '#005AB5',
-  tan: '#BE5600',
-  krem: '#EAF3FF',
 };
 
 export const font = {

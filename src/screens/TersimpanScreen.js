@@ -2,7 +2,7 @@ import { useCallback, useState } from 'react';
 import { useFocusEffect } from '@react-navigation/native';
 import Layar from '../components/Layar';
 import Teks from '../components/Teks';
-import KartuKisah from '../components/KartuKisah';
+import BarisKisah from '../components/BarisKisah';
 import TombolKembali from '../components/TombolKembali';
 import { Memuat, PesanError, Kosong } from '../components/Status';
 import ApiService from '../services/ApiService';
@@ -35,7 +35,7 @@ export default function TersimpanScreen({ navigation }) {
           : kisah.length === 0 ? <Kosong ikon="bookmark" pesan="Belum ada kisah tersimpan." />
             : kisah.map((k) => (
               // Detail kisah ada di stack Beranda, jadi pindah tab dulu
-              <KartuKisah key={k.id} kisah={k}
+              <BarisKisah key={k.id} kisah={k}
                 onPress={() => navigation.navigate('BerandaTab', { screen: 'DetailKisah', params: { id: k.id } })} />
             ))}
     </Layar>

@@ -1,58 +1,66 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
-import { View, FlatList, ScrollView, RefreshControl, Pressable, StyleSheet } from 'react-native';
+// Beranda, tata letak mengikuti "News Home" di Stitch:
+//   header (Profil | Jelajah, Tersimpan) -> Populer Minggu Ini (carousel kartu foto + titik halaman)
+//   -> Sorotan Acara (listing berbayar) -> Rekomendasi (daftar baris kisah)
+// Pencarian dan filter jenis ada di layar Jelajah (pola "News Discover").
+import { useCallback, useEffect, useState } from 'react';
+import { View, ScrollView, RefreshControl, Pressable, StyleSheet, useWindowDimensions } from 'react-native';
 import { Feather } from '@expo/vector-icons';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Teks from '../components/Teks';
-import Input from '../components/Input';
-import Chip from '../components/Chip';
-import KartuKisah from '../components/KartuKisah';
+import KartuPopuler from '../components/KartuPopuler';
+import BarisKisah from '../components/BarisKisah';
 import KartuSorotan from '../components/KartuSorotan';
 import { Memuat, PesanError, Kosong } from '../components/Status';
 import ApiService from '../services/ApiService';
-import { useAuth } from '../context/AuthContext';
-import { warna, JENIS_KISAH } from '../theme';
-import { tempatUntukKisah } from '../utils/lokasi';
+import useWisata from '../utils/useWisata';
+import { warna, bayangan } from '../theme';
 
-const FILTER = [{ value: '', label: 'Semua' }, ...JENIS_KISAH];
+const JUMLAH_POPULER = 5;
+const JARAK_KARTU = 12;
+
+function TombolBulat({ ikon, label, onPress, putih = false }) {
+  return (
+    <Pressable onPress={onPress} accessibilityRole="button" accessibilityLabel={label} hitSlop={4}
+      style={({ pressed }) => [styles.tombolBulat, putih && styles.tombolPutih, pressed && { backgroundColor: warna.es }]}>
+      <Feather name={ikon} size={19} color={warna.gelap} />
+    </Pressable>
+  );
+}
+
+function JudulBagian({ judul, aksi, onAksi }) {
+  return (
+    <View style={styles.judulBagian}>
+      <Teks tebal="judul" ukuran={20}>{judul}</Teks>
+      {aksi ? (
+        <Pressable onPress={onAksi} hitSlop={8}>
+          <Teks tebal="semibold" ukuran={12} warna={warna.primer}>{aksi}</Teks>
+        </Pressable>
+      ) : null}
+    </View>
+  );
+}
 
 export default function BerandaScreen({ navigation }) {
-  const { user } = useAuth();
   const insets = useSafeAreaInsets();
-  const [cari, setCari] = useState('');
-  const [jenis, setJenis] = useState('');
+  const { width } = useWindowDimensions();
+  const lebarKartu = width - 32;
   const [kisah, setKisah] = useState([]);
   const [memuat, setMemuat] = useState(true);
   const [error, setError] = useState(null);
-  const [katalogTempat, setKatalogTempat] = useState([]);
   const [sorotan, setSorotan] = useState([]); // acara Sorotan (listing berbayar) yang sedang aktif
+  const [halaman, setHalaman] = useState(0); // kartu Populer Minggu Ini yang sedang tampil
+  const bisaDikunjungi = useWisata();
 
-  // Nomor permintaan terakhir: jawaban dari pencarian lama yang datang terlambat diabaikan,
-  // supaya tidak menimpa hasil pencarian yang lebih baru.
-  const permintaanTerakhir = useRef(0);
-
-  // useCallback supaya fungsi ini hanya berubah kalau cari/jenis berubah
-  const ambilData = useCallback(async () => {
-    const nomor = ++permintaanTerakhir.current;
-    setError(null);
-    try {
-      const hasil = await ApiService.getStories({ q: cari.trim(), type: jenis, sort: 'popular', limit: 30 });
-      if (nomor === permintaanTerakhir.current) setKisah(hasil.items);
-    } catch (err) {
-      if (nomor === permintaanTerakhir.current) setError(err.message);
-    } finally {
-      if (nomor === permintaanTerakhir.current) setMemuat(false);
-    }
-  }, [cari, jenis]);
-
-  // Katalog Tempat Jelajah Rute diambil sekali. Kalau gagal, penandanya tidak muncul
-  // dan daftar kisah tetap tampil seperti biasa.
+  const [percobaan, setPercobaan] = useState(0); // naik 1 setiap tarik-segarkan atau "Coba lagi"
   useEffect(() => {
     let batal = false;
-    ApiService.getKatalogTempat()
-      .then((items) => { if (!batal) setKatalogTempat(items); })
-      .catch(() => {});
+    ApiService.getStories({ sort: 'popular', limit: 30 })
+      .then((hasil) => { if (!batal) { setKisah(hasil.items); setError(null); } })
+      .catch((err) => { if (!batal) setError(err.message); })
+      .finally(() => { if (!batal) setMemuat(false); });
     return () => { batal = true; };
-  }, []);
+  }, [percobaan]);
+  const ambilData = () => setPercobaan((n) => n + 1);
 
   // Acara Sorotan. Kalau gagal dimuat, bagiannya cukup tidak tampil.
   const ambilSorotan = useCallback(() => {
@@ -63,91 +71,119 @@ export default function BerandaScreen({ navigation }) {
   useEffect(() => { ambilSorotan(); }, [ambilSorotan]);
   const segarkan = () => { ambilData(); ambilSorotan(); };
 
+  const bukaKisah = (id) => navigation.navigate('DetailKisah', { id });
   // Dibuka di stack Beranda sendiri, jadi tombol Kembali langsung ke Beranda
   const bukaAcara = (id) => navigation.navigate('DetailAcara', { id });
   const pasangSorotan = () => navigation.navigate('AcaraSaya');
+  const bukaJelajah = () => navigation.navigate('Jelajah');
+  // Tersimpan ada di stack Profil; initial:false supaya Kembali dari sana ke Profil
+  const bukaTersimpan = () => navigation.navigate('ProfilTab', { screen: 'Tersimpan', initial: false });
 
-  // Penanda "Ada wisata terdekat": aturannya sama dengan Detail Kisah (tempatUntukKisah),
-  // tapi cadangan "kecamatan yang sama" tidak dihitung karena belum tentu dekat.
-  const bisaDikunjungi = (k) => {
-    if (katalogTempat.length === 0) return false;
-    const t = tempatUntukKisah(katalogTempat, k);
-    return t.lokasi.length > 0 || (!t.dariKecamatan && t.lain.length > 0);
+  // Populer Minggu Ini: kisah terpopuler (dibaca 7 hari + 3 × disimpan) yang punya foto;
+  // kartu foto tanpa foto terlihat kosong. Sisanya masuk Rekomendasi.
+  const populer = kisah.filter((k) => k.image_url).slice(0, JUMLAH_POPULER);
+  const idPopuler = new Set(populer.map((k) => k.id));
+  const rekomendasi = kisah.filter((k) => !idPopuler.has(k.id));
+
+  const gantiHalaman = (e) => {
+    const x = e.nativeEvent.contentOffset.x;
+    setHalaman(Math.max(0, Math.min(populer.length - 1, Math.round(x / (lebarKartu + JARAK_KARTU)))));
   };
 
-  const ubahCari = (teks) => { setCari(teks); setMemuat(true); };
-  const ubahJenis = (nilai) => { setJenis(nilai); setMemuat(true); };
-
-  // Ambil ulang data 400 ms setelah user berhenti mengetik (debounce)
-  useEffect(() => {
-    const t = setTimeout(ambilData, 400);
-    return () => clearTimeout(t);
-  }, [ambilData]);
-
-  const header = (
-    <View style={{ gap: 12, paddingBottom: 12 }}>
-      <View>
-        <Teks tebal="extrabold" ukuran={22}>Halo, {user?.display_name || 'Penjelajah'}</Teks>
-        <Teks ukuran={13} warna={warna.redup}>Jelajahi kisah budaya Bandung Raya</Teks>
-      </View>
-      <Input ikon="search" placeholder="Cari kisah, tempat, tradisi..." value={cari} onChangeText={ubahCari} />
-      {sorotan.length > 0 && (
-        <View style={{ gap: 8 }}>
-          <View style={styles.judulBagian}>
-            <Teks tebal="bold" ukuran={15}>Sorotan Acara</Teks>
-            <Pressable onPress={pasangSorotan} hitSlop={8}>
-              <Teks tebal="semibold" ukuran={12} warna={warna.cokelat}>Pasang acaramu</Teks>
-            </Pressable>
-          </View>
-          <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 10 }}>
-            {sorotan.map((a) => <KartuSorotan key={a.id} acara={a} onPress={() => bukaAcara(a.id)} />)}
-          </ScrollView>
-        </View>
-      )}
-      {sorotan.length === 0 && (
-        <Pressable onPress={pasangSorotan} style={({ pressed }) => [styles.ajakan, pressed && { opacity: 0.8 }]}>
-          <Feather name="star" size={16} color={warna.cokelat} />
-          <Teks ukuran={12} style={{ flex: 1 }}>
-            <Teks tebal="bold" ukuran={12}>Punya acara budaya?</Teks> Pasang Sorotan supaya tampil di sini.
-          </Teks>
-          <Feather name="chevron-right" size={16} color={warna.cokelat} />
-        </Pressable>
-      )}
-      <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 8 }}>
-        {FILTER.map((f) => (
-          <Chip key={f.value} label={f.label} aktif={jenis === f.value} onPress={() => ubahJenis(f.value)} />
-        ))}
-      </ScrollView>
-      <Teks tebal="bold" ukuran={15}>Kisah Populer</Teks>
-    </View>
-  );
-
   return (
-    <FlatList
+    <ScrollView
       style={styles.latar}
-      contentContainerStyle={{ paddingHorizontal: 16, paddingTop: insets.top + 8, paddingBottom: 24 }}
-      data={memuat || error ? [] : kisah}
-      keyExtractor={(item) => item.id}
-      ListHeaderComponent={header}
-      ItemSeparatorComponent={() => <View style={{ height: 12 }} />}
-      renderItem={({ item }) => (
-        <KartuKisah kisah={item} bisaDikunjungi={bisaDikunjungi(item)} onPress={() => navigation.navigate('DetailKisah', { id: item.id })} />
-      )}
-      ListEmptyComponent={
-        memuat ? <Memuat />
-          : error ? <PesanError pesan={error} onCobaLagi={ambilData} />
-            : <Kosong ikon="book-open" pesan="Tidak ada kisah yang cocok." />
-      }
-      refreshControl={<RefreshControl refreshing={false} onRefresh={segarkan} tintColor={warna.cokelat} />}
-    />
+      contentContainerStyle={[styles.isi, { paddingTop: insets.top + 8 }]}
+      refreshControl={<RefreshControl refreshing={false} onRefresh={segarkan} tintColor={warna.primer} />}
+    >
+      <View style={styles.header}>
+        <TombolBulat ikon="user" label="Profil" onPress={() => navigation.navigate('ProfilTab')} />
+        <View style={{ flexDirection: 'row', gap: 8 }}>
+          <TombolBulat ikon="search" label="Cari kisah" onPress={bukaJelajah} />
+          <TombolBulat ikon="bookmark" label="Kisah tersimpan" onPress={bukaTersimpan} putih />
+        </View>
+      </View>
+
+      {memuat ? <Memuat />
+        : error ? <PesanError pesan={error} onCobaLagi={ambilData} />
+          : kisah.length === 0 ? <Kosong ikon="book-open" pesan="Belum ada kisah." />
+            : (
+              <>
+                {populer.length > 0 && (
+                  <View style={{ gap: 12 }}>
+                    <JudulBagian judul="Populer Minggu Ini" aksi="Lihat semua" onAksi={bukaJelajah} />
+                    <ScrollView
+                      horizontal
+                      showsHorizontalScrollIndicator={false}
+                      snapToInterval={lebarKartu + JARAK_KARTU}
+                      decelerationRate="fast"
+                      onScroll={gantiHalaman}
+                      scrollEventThrottle={32}
+                      style={{ marginHorizontal: -16 }}
+                      contentContainerStyle={{ gap: JARAK_KARTU, paddingHorizontal: 16, paddingBottom: 4 }}
+                    >
+                      {populer.map((k) => (
+                        <KartuPopuler key={k.id} kisah={k} lebar={lebarKartu} onPress={() => bukaKisah(k.id)} />
+                      ))}
+                    </ScrollView>
+                    {populer.length > 1 && (
+                      <View style={styles.titik}>
+                        {populer.map((k, i) => (
+                          <View key={k.id} style={[styles.satuTitik, i === halaman && styles.titikAktif]} />
+                        ))}
+                      </View>
+                    )}
+                  </View>
+                )}
+
+                {sorotan.length > 0 ? (
+                  <View style={{ gap: 12 }}>
+                    <JudulBagian judul="Sorotan Acara" aksi="Pasang acaramu" onAksi={pasangSorotan} />
+                    <ScrollView horizontal showsHorizontalScrollIndicator={false}
+                      style={{ marginHorizontal: -16 }} contentContainerStyle={{ gap: 12, paddingHorizontal: 16, paddingBottom: 6 }}>
+                      {sorotan.map((a) => <KartuSorotan key={a.id} acara={a} onPress={() => bukaAcara(a.id)} />)}
+                    </ScrollView>
+                  </View>
+                ) : (
+                  <Pressable onPress={pasangSorotan} style={({ pressed }) => [styles.ajakan, pressed && { opacity: 0.85 }]}>
+                    <View style={styles.ikonAjakan}><Feather name="star" size={16} color={warna.amber} /></View>
+                    <Teks ukuran={12} style={{ flex: 1 }}>
+                      <Teks tebal="bold" ukuran={12}>Punya acara budaya?</Teks> Pasang Sorotan supaya tampil di sini.
+                    </Teks>
+                    <Feather name="chevron-right" size={18} color={warna.primer} />
+                  </Pressable>
+                )}
+
+                {rekomendasi.length > 0 && (
+                  <View style={{ gap: 16 }}>
+                    <JudulBagian judul="Rekomendasi" aksi="Lihat semua" onAksi={bukaJelajah} />
+                    {rekomendasi.map((k) => (
+                      <BarisKisah key={k.id} kisah={k} bisaDikunjungi={bisaDikunjungi(k)} onPress={() => bukaKisah(k.id)} />
+                    ))}
+                  </View>
+                )}
+              </>
+            )}
+    </ScrollView>
   );
 }
 
 const styles = StyleSheet.create({
   latar: { flex: 1, backgroundColor: warna.putih },
-  judulBagian: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
-  ajakan: {
-    flexDirection: 'row', alignItems: 'center', gap: 10, backgroundColor: warna.krem, borderRadius: 14,
-    paddingHorizontal: 14, paddingVertical: 12,
+  isi: { paddingHorizontal: 16, paddingBottom: 28, gap: 24 },
+  header: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
+  tombolBulat: {
+    width: 40, height: 40, borderRadius: 20, backgroundColor: warna.abuInput,
+    alignItems: 'center', justifyContent: 'center',
   },
+  tombolPutih: { backgroundColor: warna.putih, borderWidth: 1, borderColor: 'rgba(193,198,214,0.4)', ...bayangan.kecil },
+  judulBagian: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
+  titik: { flexDirection: 'row', justifyContent: 'center', gap: 6 },
+  satuTitik: { width: 6, height: 6, borderRadius: 3, backgroundColor: warna.garis },
+  titikAktif: { width: 20, backgroundColor: warna.primer },
+  ajakan: {
+    flexDirection: 'row', alignItems: 'center', gap: 10, backgroundColor: warna.putih, borderRadius: 16,
+    paddingHorizontal: 12, paddingVertical: 12, borderWidth: 1, borderColor: 'rgba(193,198,214,0.4)', ...bayangan.kecil,
+  },
+  ikonAjakan: { width: 32, height: 32, borderRadius: 16, backgroundColor: '#FEF3C7', alignItems: 'center', justifyContent: 'center' },
 });

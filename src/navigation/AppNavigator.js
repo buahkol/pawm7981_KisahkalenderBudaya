@@ -3,7 +3,7 @@
 //
 // Belum login  -> Stack: Login, Register
 // Sudah login  -> Tab bawah (4 tab), dan beberapa tab punya Stack sendiri:
-//   BerandaTab  : Beranda -> DetailKisah, AcaraSaya -> DetailAcara, FormAcara, PesanSorotan (dari Sorotan)
+//   BerandaTab  : Beranda -> Jelajah (cari & filter) -> DetailKisah, AcaraSaya -> DetailAcara, FormAcara, PesanSorotan (dari Sorotan)
 //   KalenderTab : Kalender -> DetailAcara -> PesanSorotan, FormAcara (kurator: tambah, lainnya: ajukan)
 //   KirimTab    : KirimKisah
 //   ProfilTab   : Profil -> Tersimpan, KirimanSaya -> RevisiKiriman, AcaraSaya -> DetailAcara, FormAcara,
@@ -14,13 +14,14 @@ import { View, ActivityIndicator } from 'react-native';
 import { NavigationContainer } from '@react-navigation/native';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
-import { Feather } from '@expo/vector-icons';
 import { useAuth } from '../context/AuthContext';
-import { warna, font } from '../theme';
+import { warna } from '../theme';
+import TabBarPil from './TabBarPil';
 
 import LoginScreen from '../screens/LoginScreen';
 import RegisterScreen from '../screens/RegisterScreen';
 import BerandaScreen from '../screens/BerandaScreen';
+import JelajahScreen from '../screens/JelajahScreen';
 import DetailKisahScreen from '../screens/DetailKisahScreen';
 import KalenderScreen from '../screens/KalenderScreen';
 import DetailAcaraScreen from '../screens/DetailAcaraScreen';
@@ -44,6 +45,7 @@ function BerandaStack() {
   return (
     <Stack.Navigator screenOptions={tanpaHeader}>
       <Stack.Screen name="Beranda" component={BerandaScreen} />
+      <Stack.Screen name="Jelajah" component={JelajahScreen} />
       <Stack.Screen name="DetailKisah" component={DetailKisahScreen} />
       {/* Sorotan membuka layar ini dari Beranda, jadi Kembali kembali ke Beranda */}
       <Stack.Screen name="AcaraSaya" component={AcaraSayaScreen} />
@@ -89,14 +91,8 @@ const IKON_TAB = { BerandaTab: 'home', KalenderTab: 'calendar', KirimTab: 'edit-
 function MainTabs() {
   return (
     <Tab.Navigator
-      screenOptions={({ route }) => ({
-        headerShown: false,
-        tabBarActiveTintColor: warna.cokelat,
-        tabBarInactiveTintColor: warna.redup,
-        tabBarLabelStyle: { fontFamily: font.semibold, fontSize: 11 },
-        tabBarStyle: { borderTopColor: '#EDE5DA', height: 64, paddingTop: 6 },
-        tabBarIcon: ({ color }) => <Feather name={IKON_TAB[route.name]} size={22} color={color} />,
-      })}
+      screenOptions={{ headerShown: false }}
+      tabBar={(props) => <TabBarPil {...props} ikon={IKON_TAB} />}
     >
       <Tab.Screen name="BerandaTab" component={BerandaStack} options={{ title: 'Beranda' }} />
       <Tab.Screen name="KalenderTab" component={KalenderStack} options={{ title: 'Kalender' }} />
@@ -112,7 +108,7 @@ export default function AppNavigator() {
   if (memuat) {
     return (
       <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center', backgroundColor: warna.putih }}>
-        <ActivityIndicator size="large" color={warna.cokelat} />
+        <ActivityIndicator size="large" color={warna.primer} />
       </View>
     );
   }
