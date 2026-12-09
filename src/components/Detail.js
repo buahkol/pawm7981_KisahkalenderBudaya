@@ -5,7 +5,7 @@ import { Feather } from '@expo/vector-icons';
 import { LinearGradient } from 'expo-linear-gradient';
 import Teks from './Teks';
 import TombolKembali from './TombolKembali';
-import { urlFotoAman, sumberFoto } from './FotoAcara';
+import { useFotoUri } from './FotoAcara';
 import { warna, bayangan } from '../theme';
 
 // Header: tombol kembali bulat, judul satu baris, dan (opsional) tombol ikon di kanan
@@ -28,8 +28,9 @@ export function HeaderDetail({ judul, ikonKanan, warnaIkonKanan = warna.gelap, l
 // Foto besar selebar layar dengan gradasi putih di bawah. Tanpa foto (atau gagal dimuat):
 // kotak biru muda berisi ikon, atau `cadangan` kalau diberikan.
 export function FotoHero({ url, label, ikon = 'image', cadangan }) {
-  const [urlGagal, setUrlGagal] = useState(null);
-  const ada = urlFotoAman(url) && urlGagal !== url;
+  const uri = useFotoUri(url);
+  const [uriGagal, setUriGagal] = useState(null);
+  const ada = Boolean(uri) && uriGagal !== uri;
   if (!ada) {
     return cadangan || (
       <View style={[styles.hero, styles.heroKosong]}>
@@ -39,8 +40,8 @@ export function FotoHero({ url, label, ikon = 'image', cadangan }) {
   }
   return (
     <View style={styles.hero}>
-      <Image source={sumberFoto(url)} style={StyleSheet.absoluteFill} resizeMode="cover"
-        onError={() => setUrlGagal(url)} accessibilityLabel={label} />
+      <Image source={{ uri }} style={StyleSheet.absoluteFill} resizeMode="cover"
+        onError={() => setUriGagal(uri)} accessibilityLabel={label} />
       <LinearGradient pointerEvents="none" colors={['rgba(255,255,255,0)', 'rgba(255,255,255,0.4)', warna.putih]}
         locations={[0, 0.5, 1]} style={styles.pudar} />
     </View>

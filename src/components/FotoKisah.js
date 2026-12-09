@@ -3,19 +3,19 @@
 import { useState } from 'react';
 import { Image } from 'react-native';
 import Gambar from './Gambar';
-import { urlFotoAman, sumberFoto } from './FotoAcara';
+import { useFotoUri } from './FotoAcara';
 import { warna } from '../theme';
 
 export default function FotoKisah({ kisah, ukuran = 72, tinggi }) {
-  const url = kisah?.image_url;
-  const [urlGagal, setUrlGagal] = useState(null);
-  if (!urlFotoAman(url) || urlGagal === url) return <Gambar ukuran={ukuran} tinggi={tinggi} />;
+  const uri = useFotoUri(kisah?.image_url);
+  const [uriGagal, setUriGagal] = useState(null);
+  if (!uri || uriGagal === uri) return <Gambar ukuran={ukuran} tinggi={tinggi} />;
   return (
     <Image
-      source={sumberFoto(url)}
+      source={{ uri }}
       style={{ width: tinggi ? '100%' : ukuran, height: tinggi || ukuran, borderRadius: 12, backgroundColor: warna.biruMuda }}
       resizeMode="cover"
-      onError={() => setUrlGagal(url)}
+      onError={() => setUriGagal(uri)}
       accessibilityLabel={`Foto ${kisah.title}`}
     />
   );
