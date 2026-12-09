@@ -10,6 +10,7 @@ import Tombol from '../components/Tombol';
 import TombolKembali from '../components/TombolKembali';
 import { Memuat, PesanError, Kosong } from '../components/Status';
 import ApiService from '../services/ApiService';
+import { useAuth } from '../context/AuthContext';
 import { warna } from '../theme';
 import { formatPanjang, formatRentang, kemunculanBerikutnya } from '../utils/tanggal';
 import { teksSorotanDijeda } from '../utils/sorotan';
@@ -32,6 +33,8 @@ const STATUS = {
 };
 
 export default function AcaraSayaScreen({ navigation }) {
+  // Kurator tidak memesan Sorotan (aturan R6 di SKENARIO-UJI): ajakan dan tombolnya disembunyikan
+  const kurator = useAuth().user?.role === 'curator';
   const [items, setItems] = useState(null);
   const [pesananTerhapus, setPesananTerhapus] = useState([]);
   const [error, setError] = useState(null);
@@ -61,6 +64,7 @@ export default function AcaraSayaScreen({ navigation }) {
       <Teks tebal="extrabold" ukuran={22}>Acara Saya</Teks>
       <Teks ukuran={13} warna={warna.redup}>Acara yang kamu ajukan ke Kalender Budaya</Teks>
 
+      {!kurator && (
       <View style={styles.info}>
         <View style={styles.baris}>
           <Feather name="star" size={16} color={warna.primer} />
@@ -72,6 +76,7 @@ export default function AcaraSayaScreen({ navigation }) {
           Tekan tombol Pasang Sorotan pada acaramu di bawah.
         </Teks>
       </View>
+      )}
 
       <Tombol label="Ajukan Acara Baru" ikon="plus" onPress={() => navigation.navigate('FormAcara')} />
 
@@ -101,7 +106,7 @@ export default function AcaraSayaScreen({ navigation }) {
                     ) : null}
                   </View>
                   {a.review_note ? <Teks ukuran={12} warna={warna.redup}>Catatan kurator: {a.review_note}</Teks> : null}
-                  {a.status === 'published' && (
+                  {a.status === 'published' && !kurator && (
                     <Pressable onPress={() => navigation.navigate('PesanSorotan', { id: a.id })} hitSlop={6}
                       style={({ pressed }) => [styles.tombolSorotan, pressed && { opacity: 0.7 }]}>
                       <Feather name="star" size={13} color={warna.putih} />

@@ -6,7 +6,7 @@ Dasar penyusunan: kode aplikasi di repo ini dan backend `tst7981_KisahKalenderBu
 
 **Pembaruan 9 Des 2026:** semua temuan di bagian 8 sudah diperbaiki di aplikasi dan backend. Keputusan yang diambil (pertanyaan, pilihan, dan jawaban) dicatat di bagian 9. Hasil yang diharapkan di test case bertanda temuan sudah ditulis ulang menurut perilaku setelah perbaikan. Perilaku lama disebut singkat sebagai "Sebelum perbaikan".
 
-**Putaran kedua, 9 Des 2026:** uji ulang end-to-end semua alur pengguna dan kurator setelah perbaikan di atas menemukan 11 masalah baru. Temuan, cara mengujinya, keputusan, dan status perbaikannya ada di bagian 11. Semuanya sudah diperbaiki.
+**Putaran kedua, 9 Des 2026:** uji ulang end-to-end semua alur pengguna dan kurator setelah perbaikan di atas menemukan 11 masalah baru, ditambah 2 saat pengecekan ulang (S13, R9). Temuan, cara mengujinya, keputusan, dan status perbaikannya ada di bagian 11. Semuanya sudah diperbaiki.
 
 ## 1. Prasyarat
 
@@ -296,6 +296,8 @@ Tingkat memakai arti yang sama dengan bagian 8. Kolom "Bukti" berisi hasil yang 
 | KS-22 | Pilih "Duplikat, tolak" lalu Terbitkan **[S12]** | K1 pilih "Duplikat, tolak" pada kandidat, kosongkan alasan, tekan Terbitkan. | Tombol dan dialog jelas bahwa ini menolak, dan alasan diminta sebelum dialog. | Dialog "Terbitkan kisah ini?", lalu 422 "Alasan wajib diisi untuk tolak atau minta revisi". |
 | SR-21 | Kurator dan Sorotan untuk acaranya sendiri **[R6]** | K1 buat acara, buka Detail Acara. Lewat API, pesan Sorotan. | Aplikasi dan API sepakat. | API 201 (pesanan dibuat), tapi tombol Pasang Sorotan disembunyikan untuk kurator. |
 | AC-21 | Alasan penolakan di Detail Acara **[R7]** | K1 tolak acara P dengan alasan. P buka acaranya dari Acara Saya. | Alasan tampil juga di Detail Acara. | Detail hanya menulis "Acara ditolak kurator."; alasan hanya ada di kartu Acara Saya. |
+| KS-24 | Duplikat dipilih lalu Minta revisi **[S13]** | K1 pilih "Duplikat, tolak" pada kandidat, isi alasan, tekan Minta revisi. | Kiriman berstatus Perlu revisi, jadi W bisa memperbaikinya. | Kiriman berstatus Ditolak: backend mengubah keputusan apa pun menjadi tolak begitu `duplicate_resolution.kind = duplicate`. |
+| SR-22 | Ajakan Sorotan untuk kurator **[R9]** | K1 buka Beranda (tanpa Sorotan aktif) dan Acara Saya berisi acara terbit. | Kurator tidak ditawari Pasang Sorotan, sesuai R6. | Beranda menampilkan "Punya acara budaya? Pasang Sorotan...", Acara Saya menampilkan kotak ajakan dan tombol Pasang Sorotan, dan Buat Pesanan berakhir dengan 403. |
 | KS-23 | Kiriman terbit di Kiriman Saya **[R8]** | W ketuk kiriman berstatus Terbit. | Kisahnya terbuka. | Kartu tidak bisa diketuk (hanya draf dan perlu revisi). |
 
 Yang diuji dan **tidak** bermasalah:
@@ -336,6 +338,12 @@ Yang diuji dan **tidak** bermasalah:
 
 **R8.** Kiriman berstatus Terbit di Kiriman Saya tidak membuka kisahnya (`story_id` sudah ada di data).
 
+Dua temuan berikut ditemukan saat pengecekan ulang setelah perbaikan di atas:
+
+**S13 (Sedang).** `decide()` mengubah keputusan menjadi `rejected` setiap kali kurator memilih "duplikat", juga saat kurator menekan Minta revisi. Penulis kehilangan kesempatan merevisi, padahal kurator tidak menolak.
+
+**R9 (Rendah).** Sisa dari R6: Beranda dan Acara Saya masih mengajak kurator memasang Sorotan.
+
 ### 11.3 Keputusan perbaikan
 
 Pilihan bertanda *(saran)* adalah rekomendasi saat ditanyakan.
@@ -367,9 +375,13 @@ Kolom "Bukti" di 11.1 menggambarkan keadaan sebelum perbaikan. Hasil yang dihara
 | R6 | Backend menolak pesanan Sorotan dari kurator (403). SR-09 sudah ditulis ulang. | Backend: `create_order()`. Aplikasi: mock `pesanSorotan` |
 | R7 | Detail Acara menulis "Acara ditolak kurator. Alasan: ...". | Aplikasi: `DetailAcaraScreen.js` |
 | R8 | Kiriman berstatus Terbit di Kiriman Saya bertuliskan "Buka kisah" dan membuka kisahnya. | Aplikasi: `KirimanSayaScreen.js` |
+| S13 | Pilihan duplikat hanya mengubah Terbitkan menjadi tolak. Minta revisi dan Tolak tetap seperti yang ditekan. Mode mock disamakan. | Backend: `decide()`. Aplikasi: mock `decideSubmission` |
+| R9 | Beranda tidak menampilkan "Pasang acaramu" dan ajakan Sorotan untuk kurator. Acara Saya menyembunyikan kotak ajakan dan tombol Pasang Sorotan untuk kurator. | Aplikasi: `BerandaScreen.js`, `AcaraSayaScreen.js` |
 
 Tes otomatis:
-- Backend: `tests/test_putaran2.py` mencakup T6, T7, T8 (kiriman baru dan kiriman lama), S9, S11, dan R6. Selain itu `test_curator_cannot_order_sorotan` di `tests/test_sorotan.py` menggantikan tes lama yang membiarkan kurator memesan. Hasil: 98 tes lulus.
-- Aplikasi: `__tests__/putaran2.test.js` mencakup S10, S8, S12 dengan T8 (kandidat tampil walau AI masih antre), T6, T7, S9, R8, dan daftar pesanan acara yang dihapus. Hasil: 69 tes lulus.
+- Backend: `tests/test_putaran2.py` mencakup T6, T7, T8 (kiriman baru dan kiriman lama), S9, S11, S13, dan R6. Selain itu `test_curator_cannot_order_sorotan` di `tests/test_sorotan.py` menggantikan tes lama yang membiarkan kurator memesan. Hasil: 99 tes lulus.
+- Aplikasi: `__tests__/putaran2.test.js` mencakup S10, S8, S12 dengan T8 (kandidat tampil walau AI masih antre), T6, T7, S9, R8, dan daftar pesanan acara yang dihapus. `__tests__/beranda.test.js` mencakup R9. Hasil: 70 tes lulus.
+- Skrip E2E backend `tests/e2e_live.py` terhadap server lokal (uvicorn, DB baru, Sorotan dibuka): 102/102 lolos.
+- Skrip uji putaran kedua dijalankan ulang setelah perbaikan. Terbit tanpa memutuskan duplikat ditolak 422, tautan versi lain dua arah dan dilepas saat kisah diturunkan, keputusan Sorotan untuk acara yang ditinjau atau dihapus dibalas 409 dengan pesan yang benar, dan pesanan oleh kurator ditolak 403.
 - Test case 11.1 belum dijalankan ulang secara manual di perangkat.
 

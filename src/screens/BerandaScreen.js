@@ -14,6 +14,7 @@ import KartuSorotan from '../components/KartuSorotan';
 import { Memuat, PesanError, Kosong } from '../components/Status';
 import ApiService from '../services/ApiService';
 import useWisata from '../utils/useWisata';
+import { useAuth } from '../context/AuthContext';
 import { warna, bayangan } from '../theme';
 
 const JUMLAH_POPULER = 5;
@@ -47,6 +48,8 @@ function JudulBagian({ judul, aksi, onAksi, ikonAksi = 'chevron-right' }) {
 
 export default function BerandaScreen({ navigation }) {
   const insets = useSafeAreaInsets();
+  // Kurator memverifikasi pembayaran Sorotan, jadi tidak ditawari memasang Sorotan (backend menolak, 403)
+  const kurator = useAuth().user?.role === 'curator';
   const { width } = useWindowDimensions();
   const lebarKartu = width - 32;
   const [kisah, setKisah] = useState({ populer: [], terbaru: [] });
@@ -146,13 +149,14 @@ export default function BerandaScreen({ navigation }) {
 
                 {sorotan.length > 0 ? (
                   <View style={{ gap: 12 }}>
-                    <JudulBagian judul="Sorotan Acara" aksi="Pasang acaramu" ikonAksi="plus" onAksi={pasangSorotan} />
+                    <JudulBagian judul="Sorotan Acara" aksi={kurator ? undefined : 'Pasang acaramu'} ikonAksi="plus"
+                      onAksi={pasangSorotan} />
                     <ScrollView horizontal showsHorizontalScrollIndicator={false}
                       style={{ marginHorizontal: -16 }} contentContainerStyle={{ gap: 12, paddingHorizontal: 16, paddingBottom: 6 }}>
                       {sorotan.map((a) => <KartuSorotan key={a.id} acara={a} onPress={() => bukaAcara(a)} />)}
                     </ScrollView>
                   </View>
-                ) : (
+                ) : kurator ? null : (
                   <Pressable onPress={pasangSorotan} style={({ pressed }) => [styles.ajakan, pressed && { opacity: 0.85 }]}>
                     <View style={styles.ikonAjakan}><Feather name="star" size={16} color={warna.amber} /></View>
                     <Teks ukuran={12} style={{ flex: 1 }}>

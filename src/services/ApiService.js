@@ -767,7 +767,8 @@ const ApiService = {
       if (keputusan.decision !== 'published' && !keputusan.reason?.trim()) {
         throw new ApiError('Alasan wajib diisi untuk tolak atau minta revisi', 422);
       }
-      const decision = keputusan.duplicate_resolution?.kind === 'duplicate' ? 'rejected' : keputusan.decision;
+      const decision = keputusan.duplicate_resolution?.kind === 'duplicate' && keputusan.decision === 'published'
+        ? 'rejected' : keputusan.decision;
       s.status = decision;
       s.review = { decision, reason: keputusan.reason, decided_at: new Date().toISOString() };
       return s;

@@ -7,6 +7,8 @@ import ApiService from '../src/services/ApiService';
 jest.mock('react-native-safe-area-context', () => require('react-native-safe-area-context/jest/mock').default);
 jest.mock('@react-navigation/native', () => ({ useNavigation: () => ({ goBack: jest.fn() }) }));
 jest.mock('../src/utils/useWisata', () => () => () => false);
+const mockPeran = { current: 'contributor' };
+jest.mock('../src/context/AuthContext', () => ({ useAuth: () => ({ user: { id: 'usr_1', role: mockPeran.current } }) }));
 jest.mock('../src/services/ApiService', () => ({
   __esModule: true,
   default: { getStories: jest.fn(), getAcaraSorotan: jest.fn(), getRegions: jest.fn() },
@@ -68,6 +70,21 @@ describe('<BerandaScreen />', () => {
     });
     await render(<BerandaScreen navigation={navigation} />);
     expect(await screen.findByText('Server sedang tidak bisa dihubungi. Coba lagi nanti.')).toBeTruthy();
+  });
+});
+
+describe('<BerandaScreen /> Sorotan dan peran', () => {
+  const navigation = { navigate: jest.fn() };
+  afterEach(() => { mockPeran.current = 'contributor'; });
+
+  test('penyelenggara diajak memasang Sorotan, kurator tidak (kurator tidak bisa memesan)', async () => {
+    await render(<BerandaScreen navigation={navigation} />);
+    expect(await screen.findByText('Punya acara budaya?')).toBeTruthy();
+
+    mockPeran.current = 'curator';
+    await render(<BerandaScreen navigation={navigation} />);
+    await screen.findByText('Kisah Terbaru');
+    expect(screen.queryByText('Punya acara budaya?')).toBeNull();
   });
 });
 
