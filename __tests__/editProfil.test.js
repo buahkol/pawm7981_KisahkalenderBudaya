@@ -1,15 +1,17 @@
 // Uji layar Edit Profil: validasi di app, data yang dikirim, dan pesan saat kata sandi lama salah.
 import { render, screen, fireEvent, waitFor } from '@testing-library/react-native';
 import EditProfilScreen from '../src/screens/EditProfilScreen';
-import ApiService, { ApiError } from '../src/services/ApiService';
+import { ApiError } from '../src/services/ApiService';
 
 const mockUpdateProfil = jest.fn();
+const mockGantiKataSandi = jest.fn();
 jest.mock('react-native-safe-area-context', () => require('react-native-safe-area-context/jest/mock').default);
 jest.mock('@react-navigation/native', () => ({ useNavigation: () => ({ goBack: jest.fn() }) }));
 jest.mock('../src/context/AuthContext', () => ({
   useAuth: () => ({
     user: { email: 'warga@test.id', display_name: 'Warga Lama', home_region_code: '32.04.32' },
     updateProfil: mockUpdateProfil,
+    gantiKataSandi: mockGantiKataSandi,
   }),
 }));
 jest.mock('../src/services/ApiService', () => {
@@ -19,7 +21,10 @@ jest.mock('../src/services/ApiService', () => {
   return {
     __esModule: true,
     ApiError,
-    default: { searchRegionCodes: jest.fn(), gantiKataSandi: jest.fn(), regionName: (c) => `Kec ${c}` },
+    default: {
+      searchRegionCodes: jest.fn(),
+      wilayah: (c) => (c ? { code: c, name: `Kec ${c}`, kabkota: 'Kabupaten Uji' } : null),
+    },
   };
 });
 
@@ -30,7 +35,8 @@ beforeEach(() => jest.clearAllMocks());
 test('menyimpan nama baru dan menghapus kecamatan asal', async () => {
   mockUpdateProfil.mockResolvedValueOnce({});
   await render(<EditProfilScreen navigation={navigation} />);
-  expect(screen.getByText('Kec 32.04.32')).toBeTruthy();
+  // kecamatan tersimpan tampil lengkap dengan kabupaten/kotanya (R5)
+  expect(screen.getByText('Kec 32.04.32, Kabupaten Uji')).toBeTruthy();
 
   await fireEvent.changeText(screen.getByLabelText('Nama tampilan'), '  Warga Baru ');
   await fireEvent.press(screen.getByLabelText('Hapus kecamatan asal'));
@@ -55,11 +61,18 @@ test('ganti kata sandi: validasi lokal lalu pesan khusus kalau sandi lama salah'
   await fireEvent.changeText(screen.getByLabelText('Ulangi kata sandi baru'), 'beda-12345');
   await fireEvent.press(screen.getAllByText('Ganti Kata Sandi')[1]); // [0] judul bagian, [1] tombol
   expect(await screen.findByText('Kata sandi tidak sama')).toBeTruthy();
-  expect(ApiService.gantiKataSandi).not.toHaveBeenCalled();
+  expect(mockGantiKataSandi).not.toHaveBeenCalled();
 
-  ApiService.gantiKataSandi.mockRejectedValueOnce(new ApiError('Kata sandi lama salah', 403));
+  mockGantiKataSandi.mockRejectedValueOnce(new ApiError('Kata sandi lama salah', 403));
   await fireEvent.changeText(screen.getByLabelText('Ulangi kata sandi baru'), 'baru-12345');
   await fireEvent.press(screen.getAllByText('Ganti Kata Sandi')[1]);
   await waitFor(() => expect(screen.getByText('Kata sandi lama salah')).toBeTruthy());
-  expect(ApiService.gantiKataSandi).toHaveBeenCalledWith('lama-12345', 'baru-12345');
+  expect(mockGantiKataSandi).toHaveBeenCalledWith('lama-12345', 'baru-12345');
+});
+
+test('kolom kata sandi dibatasi 128 karakter seperti backend (R3)', async () => {
+  await render(<EditProfilScreen navigation={navigation} />);
+  for (const label of ['Kata sandi sekarang', 'Kata sandi baru', 'Ulangi kata sandi baru']) {
+    expect(screen.getByLabelText(label).props.maxLength).toBe(128);
+  }
 });

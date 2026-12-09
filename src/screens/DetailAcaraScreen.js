@@ -2,7 +2,8 @@
 //   - Open-Meteo: prakiraan cuaca di lokasi & tanggal acara
 //   - Jelajah Rute: tempat menarik di sekitar lokasi acara (Katalog Tempat)
 //   - SIGAP: faskes terdekat dari lokasi acara (Direktori Faskes) dan rute aman ke faskes (Rute Aman)
-// Kurator juga bisa mengubah, menghapus, atau menjadikan acara Sorotan dari layar ini.
+// Kurator juga bisa mengubah atau menghapus acara dari layar ini. Sorotan diaktifkan lewat
+// antrean pembayaran Sorotan (pesanan penyelenggara), bukan dari sini.
 // Penyelenggara bisa mengubah acaranya sendiri; kalau sudah terbit, acara dicek ulang kurator.
 import { useCallback, useState } from 'react';
 import { View, StyleSheet } from 'react-native';
@@ -19,7 +20,7 @@ import KartuFaskes from '../components/KartuFaskes';
 import { Memuat, PesanError } from '../components/Status';
 import ApiService from '../services/ApiService';
 import { useAuth } from '../context/AuthContext';
-import { konfirmasi, beriTahu } from '../utils/konfirmasi';
+import { konfirmasi } from '../utils/konfirmasi';
 import { warna } from '../theme';
 import { formatPanjang, formatRentang, keISO, tambahHari, dariISO, BULAN_PENDEK } from '../utils/tanggal';
 import { bukaTautan, tautanAman } from '../utils/tautan';
@@ -61,7 +62,6 @@ export default function DetailAcaraScreen({ route, navigation }) {
   const { user } = useAuth();
   const kurator = user?.role === 'curator';
   const [menghapus, setMenghapus] = useState(false);
-  const [menyorot, setMenyorot] = useState(false);
   const [acara, setAcara] = useState(null);
   const [cuaca, setCuaca] = useState(null);
   const [faskes, setFaskes] = useState(null);
@@ -107,7 +107,12 @@ export default function DetailAcaraScreen({ route, navigation }) {
   // Penyelenggara (bukan kurator) mengubah acaranya sendiri
   function ubahSebagaiPenyelenggara() {
     if (acara.status === 'published') {
-      konfirmasi('Ubah acara?', 'Acara akan disembunyikan dari Kalender sampai kurator menyetujui perubahannya.',
+      const sorotan = acara.featured
+        ? `\n\nSorotan acara ini (sampai ${formatPanjang(acara.featured_until)}) dijeda selama ditinjau. `
+          + 'Setelah disetujui, sisa harinya dihitung lagi mulai hari itu, jadi tidak ada hari yang hilang.'
+        : '';
+      konfirmasi('Ubah acara?',
+        `Acara akan disembunyikan dari Kalender sampai kurator menyetujui perubahannya.${sorotan}`,
         'Lanjut', () => navigation.navigate('FormAcara', { acara }));
     } else {
       navigation.navigate('FormAcara', { acara });
@@ -118,7 +123,10 @@ export default function DetailAcaraScreen({ route, navigation }) {
     const pesan = acara?.recurrence === 'annual'
       ? 'Acara tahunan ini akan hilang dari semua tahun di Kalender.'
       : 'Acara akan hilang dari Kalender.';
-    konfirmasi('Hapus acara?', `${acara?.name}\n${pesan}`, 'Hapus', async () => {
+    // Hapus lunak di backend: catatan pesanan dan pembayaran Sorotan tetap tersimpan
+    const sorotan = 'Pesanan Sorotan yang belum dibayar dibatalkan. Riwayat pesanan dan pembayarannya tetap '
+      + 'tersimpan; transfer yang menunggu verifikasi tetap ada di antrean Sorotan untuk ditolak dan dikembalikan.';
+    konfirmasi('Hapus acara?', `${acara?.name}\n${pesan}\n${sorotan}`, 'Hapus', async () => {
       setMenghapus(true);
       try {
         await ApiService.deleteEvent(id);
@@ -126,23 +134,6 @@ export default function DetailAcaraScreen({ route, navigation }) {
       } catch (err) {
         setMenghapus(false);
         setError(err.message);
-      }
-    });
-  }
-
-  // Dipanggil kurator setelah transfer penyelenggara diterima. Tiap tekan = tambah 1 minggu.
-  function jadikanSorotan() {
-    const pesan = acara?.featured
-      ? `Sorotan aktif sampai ${formatPanjang(acara.featured_until)}. Perpanjang 1 minggu?`
-      : 'Pastikan pembayaran penyelenggara sudah diterima. Sorotan berlaku 7 hari mulai hari ini.';
-    konfirmasi('Jadikan Sorotan?', pesan, 'Ya, aktifkan', async () => {
-      setMenyorot(true);
-      try {
-        setAcara(await ApiService.featureEvent(id, 1));
-      } catch (err) {
-        beriTahu('Gagal', err.message);
-      } finally {
-        setMenyorot(false);
       }
     });
   }
@@ -281,10 +272,6 @@ export default function DetailAcaraScreen({ route, navigation }) {
               <Tombol label="Hapus" ikon="trash-2" sekunder loading={menghapus} onPress={hapus} />
             </View>
           </View>
-          {(acara.status || 'published') === 'published' && (
-            <Tombol label={acara.featured ? 'Perpanjang Sorotan 1 minggu' : 'Jadikan Sorotan 1 minggu'} ikon="star"
-              sekunder loading={menyorot} onPress={jadikanSorotan} />
-          )}
         </View>
       )}
     </Layar>

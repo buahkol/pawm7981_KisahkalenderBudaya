@@ -118,7 +118,6 @@ export default function PesanSorotanScreen({ route }) {
     }
   }
 
-  const pesan = () => jalankan('pesan', () => ApiService.pesanSorotan(id, minggu));
 
   function sudahTransfer(order) {
     if (pengirim.trim().length < 2) { setSalahForm('Isi nama pemilik rekening pengirim'); return; }
@@ -143,8 +142,12 @@ export default function PesanSorotanScreen({ route }) {
   const terakhir = status.history[0];
 
   // Perkiraan masa tayang kalau disetujui hari ini (perpanjangan dihitung dari akhir Sorotan yang berjalan)
+  // Minggu yang dibeli tidak boleh melewati akhir acara (acara yang sudah lewat tidak tampil di Beranda)
+  const maksMinggu = Math.min(info.max_weeks, status.max_weeks ?? info.max_weeks);
+  const durasi = Math.max(1, Math.min(minggu, maksMinggu));
   const mulai = status.featured ? tambahHari(dariISO(status.featured_until), 1) : new Date();
-  const sampai = keISO(tambahHari(mulai, 7 * minggu - 1));
+  const sampai = keISO(tambahHari(mulai, 7 * durasi - 1));
+  const pesan = () => jalankan('pesan', () => ApiService.pesanSorotan(id, durasi));
 
   return (
     <Layar scroll>
@@ -171,6 +174,9 @@ export default function PesanSorotanScreen({ route }) {
           <Feather name="alert-circle" size={18} color={warna.primer} />
           <Teks ukuran={13} style={{ flex: 1 }}>
             Sorotan hanya untuk acara yang sudah tampil di Kalender. Tunggu acaramu disetujui kurator dulu.
+            {status.featured_paused_since
+              ? ' Sorotanmu sedang dijeda selama perubahan ditinjau; sisa harinya dilanjutkan setelah disetujui.'
+              : ''}
           </Teks>
         </View>
       ) : (
@@ -199,7 +205,16 @@ export default function PesanSorotanScreen({ route }) {
           )}
 
           {langkah === 0 && (
-            !status.slot_available ? (
+            maksMinggu < 1 ? (
+              <View style={styles.info}>
+                <Feather name="calendar" size={18} color={warna.primer} />
+                <Teks ukuran={13} style={{ flex: 1 }}>
+                  {status.featured
+                    ? 'Sorotan yang berjalan sudah sampai akhir acara, jadi tidak perlu diperpanjang.'
+                    : 'Acara ini sudah selesai, jadi Sorotan tidak bisa dipasang.'}
+                </Teks>
+              </View>
+            ) : !status.slot_available ? (
               <View style={styles.info}>
                 <Feather name="slash" size={18} color={warna.primer} />
                 <Teks ukuran={13} style={{ flex: 1 }}>
@@ -210,16 +225,21 @@ export default function PesanSorotanScreen({ route }) {
               <View style={styles.kartu}>
                 <Teks tebal="bold" ukuran={15}>Berapa lama?</Teks>
                 <View style={styles.pilihan}>
-                  {Array.from({ length: info.max_weeks }, (_, i) => i + 1).map((n) => (
-                    <Chip key={n} label={`${n} minggu`} aktif={minggu === n} onPress={() => setMinggu(n)} />
+                  {Array.from({ length: maksMinggu }, (_, i) => i + 1).map((n) => (
+                    <Chip key={n} label={`${n} minggu`} aktif={durasi === n} onPress={() => setMinggu(n)} />
                   ))}
                 </View>
+                {status.event_end && maksMinggu < info.max_weeks ? (
+                  <Teks ukuran={11} warna={warna.redup}>
+                    Acara selesai {formatPanjang(status.event_end)}, jadi Sorotan paling lama {maksMinggu} minggu.
+                  </Teks>
+                ) : null}
                 <View style={styles.garis} />
                 <Baris label="Harga per minggu" nilai={formatRupiah(info.price_per_week)} />
-                <Baris label="Durasi" nilai={`${minggu} minggu`} />
+                <Baris label="Durasi" nilai={`${durasi} minggu`} />
                 <Baris label={status.featured ? 'Diperpanjang sampai' : 'Tayang sampai (perkiraan)'} nilai={formatPanjang(sampai)} />
                 <View style={styles.garis} />
-                <Baris label="Total" nilai={formatRupiah(info.price_per_week * minggu)} tebal />
+                <Baris label="Total" nilai={formatRupiah(info.price_per_week * durasi)} tebal />
                 <Teks ukuran={11} warna={warna.redup}>
                   Kode unik 3 digit ditambahkan ke nominal transfer supaya pembayaranmu mudah dikenali.
                   Masa tayang dihitung sejak kurator memverifikasi pembayaran.

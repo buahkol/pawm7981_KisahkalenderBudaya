@@ -111,3 +111,12 @@ export function statusBuka(jamBuka, tanggal) {
   const titik = (s) => s.replace(':', '.');
   return { buka: true, teks: `Buka ${titik(jam[0])}–${titik(jam[1])}` };
 }
+
+// "-6.9211, 107.6094" (format salinan Google Maps) -> { lat, lon }, atau null kalau bukan koordinat
+export function bacaKoordinat(teks) {
+  const angka = (teks || '').split(/[,\s]+/).filter(Boolean).map(Number);
+  if (angka.length !== 2 || angka.some(Number.isNaN)) return null;
+  const [lat, lon] = angka;
+  if (lat < -90 || lat > 90 || lon < -180 || lon > 180) return null;
+  return { lat, lon };
+}

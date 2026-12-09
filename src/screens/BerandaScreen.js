@@ -82,9 +82,9 @@ export default function BerandaScreen({ navigation }) {
   // Tersimpan ada di stack Profil; initial:false supaya Kembali dari sana ke Profil
   const bukaTersimpan = () => navigation.navigate('ProfilTab', { screen: 'Tersimpan', initial: false });
 
-  // Populer Minggu Ini: kisah terpopuler (dibaca 7 hari + 3 × disimpan) yang punya foto;
-  // kartu foto tanpa foto terlihat kosong. Sisanya masuk Rekomendasi.
-  const populer = kisah.filter((k) => k.image_url).slice(0, JUMLAH_POPULER);
+  // Populer Minggu Ini: murni kisah dengan skor tertinggi (dibaca 7 hari + 3 × disimpan), berfoto
+  // atau tidak. Kartu tanpa foto memakai ikon jenis di latar navy. Sisanya masuk Rekomendasi.
+  const populer = kisah.slice(0, JUMLAH_POPULER);
   const idPopuler = new Set(populer.map((k) => k.id));
   const rekomendasi = kisah.filter((k) => !idPopuler.has(k.id));
 

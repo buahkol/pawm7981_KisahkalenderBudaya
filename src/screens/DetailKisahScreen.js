@@ -16,6 +16,7 @@ import Tombol from '../components/Tombol';
 import TombolKembali from '../components/TombolKembali';
 import Panel from '../components/Panel';
 import KartuTempat from '../components/KartuTempat';
+import { LABEL_SETEMPAT, KETERANGAN_SETEMPAT } from '../components/BarisKisah';
 import Input from '../components/Input';
 import { Memuat, PesanError } from '../components/Status';
 import ApiService from '../services/ApiService';
@@ -37,7 +38,7 @@ function TombolHero({ ikon, label, onPress, aktif = false, memuat = false }) {
 }
 
 const LABEL_SUMBER = {
-  wikipedia: 'Wikipedia', buku: 'Buku', wawancara_warga: 'Wawancara warga', artikel: 'Artikel',
+  wikipedia: 'Wikipedia', buku: 'Buku', wawancara_warga: 'Wawancara warga', artikel: 'Artikel', lainnya: 'Lainnya',
 };
 
 // Lisensi sumber (US-04). Kisah seed dari Wikipedia wajib berlisensi CC BY-SA (aturan bisnis 11),
@@ -141,6 +142,11 @@ export default function DetailKisahScreen({ route, navigation }) {
     <ScrollView style={styles.latar} contentContainerStyle={{ paddingBottom: 32 }} keyboardShouldPersistTaps="handled">
       {/* Foto hero penuh; tanpa foto tetap blok navy */}
       <View style={[styles.hero, { height: 320 + insets.top, paddingTop: insets.top + 8 }]}>
+        {/* Tanpa foto: ikon jenis samar di latar navy; tertutup sendiri kalau fotonya ada */}
+        <View pointerEvents="none" style={styles.ikonLatar}>
+          <Feather name={JENIS_KISAH.find((j) => j.value === kisah.type)?.ikon || 'book-open'} size={160}
+            color="rgba(255,255,255,0.1)" />
+        </View>
         <FotoAcara url={kisah.image_url} style={StyleSheet.absoluteFill} label={`Foto ${kisah.title}`} />
         <LinearGradient pointerEvents="none" colors={['rgba(22,42,69,0.35)', 'rgba(22,42,69,0.4)', warna.navy]}
           locations={[0, 0.45, 1]} style={StyleSheet.absoluteFill} />
@@ -177,14 +183,14 @@ export default function DetailKisahScreen({ route, navigation }) {
             <View style={{ flexDirection: 'row', alignItems: 'center', gap: 5 }}>
               <Teks tebal="judulSedang" ukuran={15} numberOfLines={1} style={{ flexShrink: 1 }}>{kisah.author_display}</Teks>
               <Feather name="check-circle" size={14} color={warna.primer} />
-              {/* Label warga lokal: wilayah kisah sama dengan wilayah asal kontributor */}
               {kisah.local_label ? (
                 <View style={styles.wargaLokal}>
-                  <Teks tebal="semibold" ukuran={10} warna={warna.primer}>Warga lokal</Teks>
+                  <Teks tebal="semibold" ukuran={10} warna={warna.primer}>{LABEL_SETEMPAT}</Teks>
                 </View>
               ) : null}
             </View>
             <Teks ukuran={11} warna={warna.redup}>Dikurasi tim kurator · {kisah.save_count ?? 0} menyimpan</Teks>
+            {kisah.local_label ? <Teks ukuran={11} warna={warna.redup}>{KETERANGAN_SETEMPAT}</Teks> : null}
           </View>
         </View>
 
@@ -202,10 +208,12 @@ export default function DetailKisahScreen({ route, navigation }) {
         </View>
 
         {kisah.image_url && kisah.image_credit ? (
-          // Kredit wajib untuk lisensi CC: pembuat, lisensi, dan tautan ke halaman berkasnya
+          // Kredit foto: pembuat dan lisensi. Foto dari Wikimedia Commons (kisah seed) punya image_page,
+          // tautan ke halaman berkasnya; foto kiriman warga tidak.
           <Teks ukuran={11} warna={tautanAman(kisah.image_page) ? warna.primer : warna.redup}
             onPress={tautanAman(kisah.image_page) ? () => bukaTautan(kisah.image_page) : undefined}>
-            Foto sampul: {kisah.image_credit} · {kisah.image_license} · Wikimedia Commons
+            Foto sampul: {[kisah.image_credit, kisah.image_license, tautanAman(kisah.image_page) ? 'Wikimedia Commons' : null]
+              .filter(Boolean).join(' · ')}
           </Teks>
         ) : null}
 
@@ -262,6 +270,7 @@ export default function DetailKisahScreen({ route, navigation }) {
 }
 
 const styles = StyleSheet.create({
+  ikonLatar: { position: 'absolute', right: 24, bottom: 96 },
   wargaLokal: { backgroundColor: warna.es, borderRadius: 999, paddingHorizontal: 8, paddingVertical: 2 },
   ringkasan: { backgroundColor: warna.es, borderRadius: 12, padding: 14, gap: 4 },
   latar: { flex: 1, backgroundColor: warna.putih },

@@ -73,6 +73,11 @@ export default function AcaraSayaScreen({ navigation }) {
                         Sorotan sampai {formatPanjang(a.featured_until)}
                       </Teks>
                     )}
+                    {a.featured_paused_since ? (
+                      <Teks tebal="semibold" ukuran={11} warna={warna.redup}>
+                        Sorotan dijeda selama ditinjau, sisa harinya dilanjutkan setelah disetujui
+                      </Teks>
+                    ) : null}
                   </View>
                   {a.review_note ? <Teks ukuran={12} warna={warna.redup}>Catatan kurator: {a.review_note}</Teks> : null}
                   {a.status === 'published' && (

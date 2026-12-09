@@ -13,6 +13,8 @@ import Chip from '../components/Chip';
 import Tombol from '../components/Tombol';
 import LabelJenis from '../components/LabelJenis';
 import TombolKembali from '../components/TombolKembali';
+import FotoAcara from '../components/FotoAcara';
+import { tautanPeta } from '../components/Detail';
 import { Memuat, PesanError } from '../components/Status';
 import ApiService from '../services/ApiService';
 import { useAuth } from '../context/AuthContext';
@@ -95,6 +97,7 @@ export default function TinjauKirimanScreen({ route, navigation }) {
 
   if (error) return <Layar><TombolKembali label="Antrean" /><PesanError pesan={error} onCobaLagi={muatUlang} /></Layar>;
   if (!kiriman) return <Layar><TombolKembali label="Antrean" /><Memuat /></Layar>;
+  const wilayah = ApiService.wilayah(kiriman.region_code);
 
   const ai = kiriman.ai_assist || {};
   const kandidat = ai.duplicate_candidates || [];
@@ -161,10 +164,33 @@ export default function TinjauKirimanScreen({ route, navigation }) {
       <LabelJenis jenis={kiriman.type} />
       <Teks tebal="extrabold" ukuran={20}>{kiriman.title}</Teks>
       <Teks ukuran={12} warna={warna.redup}>
-        Oleh {penulis || 'warga'} · {ApiService.regionName(kiriman.region_code)}
+        Oleh {penulis || 'warga'} · {wilayah ? [wilayah.name, wilayah.kabkota].filter(Boolean).join(', ') : '-'}
       </Teks>
+      {kiriman.location ? (
+        <Pressable onPress={() => bukaTautan(tautanPeta(kiriman.location.lat, kiriman.location.lon))} style={styles.baris}
+          accessibilityRole="link">
+          <Feather name="map-pin" size={14} color={warna.primer} />
+          <Teks ukuran={12} warna={warna.primer}>
+            Titik lokasi {kiriman.location.lat}, {kiriman.location.lon} (buka di peta)
+          </Teks>
+        </Pressable>
+      ) : null}
 
       <Teks ukuran={14} style={{ lineHeight: 22 }}>{kiriman.body}</Teks>
+
+      {kiriman.image_url ? (
+        <Bagian judul="Foto sampul">
+          {/* Kurator memeriksa foto dan kreditnya sebelum terbit: foto ikut tampil di kisah */}
+          <FotoAcara url={kiriman.image_url} style={styles.foto} label={`Foto ${kiriman.title}`} />
+          <Teks ukuran={12} warna={warna.redup}>
+            {[kiriman.image_credit, kiriman.image_license].filter(Boolean).join(' · ') || 'Tanpa keterangan pemilik'}
+          </Teks>
+          <Pressable onPress={() => bukaTautan(kiriman.image_url)} style={styles.baris} accessibilityRole="link">
+            <Feather name="external-link" size={14} color={warna.primer} />
+            <Teks ukuran={12} warna={warna.primer} numberOfLines={1} style={{ flex: 1 }}>{kiriman.image_url}</Teks>
+          </Pressable>
+        </Bagian>
+      ) : null}
 
       <Bagian judul="Sumber">
         {kiriman.oral_knowledge && (
@@ -280,6 +306,7 @@ export default function TinjauKirimanScreen({ route, navigation }) {
 const styles = StyleSheet.create({
   bagian: { backgroundColor: warna.abuMenu, borderRadius: 14, padding: 14, gap: 8 },
   baris: { flexDirection: 'row', alignItems: 'center', gap: 8 },
+  foto: { width: '100%', aspectRatio: 16 / 9, borderRadius: 12 },
   lencana: { alignSelf: 'flex-start', borderWidth: 1, borderRadius: 6, paddingHorizontal: 6, paddingVertical: 2 },
   saklar: { flexDirection: 'row', alignItems: 'center', gap: 12 },
   dihapus: { textDecorationLine: 'line-through' },

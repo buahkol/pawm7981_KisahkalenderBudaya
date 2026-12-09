@@ -1,7 +1,7 @@
 // ============================================================
 // AuthContext: menyimpan status login untuk seluruh aplikasi.
 // Layar mana pun bisa memanggil useAuth() untuk tahu siapa user-nya,
-// lalu memanggil login(), register(), logout(), atau updateProfil().
+// lalu memanggil login(), register(), logout(), updateProfil(), atau gantiKataSandi().
 // Token disimpan di AsyncStorage supaya tetap login setelah app ditutup.
 // Data user (peran, jumlah terbit) diperbarui dari GET /api/me saat app dibuka dan lewat refreshUser().
 // Kalau backend menolak token (401, misal sudah kedaluwarsa), user otomatis keluar.
@@ -73,6 +73,16 @@ export function AuthProvider({ children }) {
     return terbaru;
   }
 
+  // Ganti kata sandi: backend mencabut semua sesi lama dan memberi token baru untuk perangkat ini
+  async function gantiKataSandi(lama, baru) {
+    const hasil = await ApiService.gantiKataSandi(lama, baru);
+    if (!hasil?.access_token) return;
+    setAuthToken(hasil.access_token);
+    setToken(hasil.access_token);
+    const raw = await AsyncStorage.getItem(KUNCI);
+    if (raw) await AsyncStorage.setItem(KUNCI, JSON.stringify({ ...JSON.parse(raw), token: hasil.access_token }));
+  }
+
   async function simpanSesi(hasil) {
     setAuthToken(hasil.access_token);
     setToken(hasil.access_token);
@@ -91,7 +101,7 @@ export function AuthProvider({ children }) {
   }
 
   return (
-    <AuthContext.Provider value={{ token, user, memuat, login, register, logout, refreshUser, updateProfil }}>
+    <AuthContext.Provider value={{ token, user, memuat, login, register, logout, refreshUser, updateProfil, gantiKataSandi }}>
       {children}
     </AuthContext.Provider>
   );

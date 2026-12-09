@@ -15,8 +15,14 @@ jest.mock('react-native/Libraries/Utilities/useWindowDimensions', () => ({
 jest.mock('react-native-safe-area-context', () => require('react-native-safe-area-context/jest/mock').default);
 jest.mock('../src/services/ApiService', () => ({
   __esModule: true,
-  default: { submitStory: jest.fn(), searchRegionCodes: jest.fn(), regionName: (c) => c },
+  default: {
+    submitStory: jest.fn(), resubmitStory: jest.fn(), searchRegionCodes: jest.fn(), regionName: (c) => c,
+    wilayah: (c) => (c ? { code: c, name: `Kec ${c}`, kabkota: 'Kota Bandung' } : null),
+  },
 }));
+const mockUser = { current: { id: 'usr_1', home_region_code: '32.73.01' } };
+jest.mock('@react-navigation/native', () => ({ useNavigation: () => ({ goBack: jest.fn() }) }));
+jest.mock('../src/context/AuthContext', () => ({ useAuth: () => ({ user: mockUser.current }) }));
 
 describe('<KartuAcara /> status waktu acara', () => {
   const acara = (start_date, end_date) => ({
@@ -92,6 +98,66 @@ describe('<KirimKisahScreen /> validasi form (US-01)', () => {
     });
     // setelah terkirim, form dikosongkan untuk kisah berikutnya
     await waitFor(() => expect(screen.getByPlaceholderText('Contoh: Asal Usul Situ Patenggang').props.value).toBe(''));
+  });
+
+  test('banyak sumber dengan jenisnya, titik lokasi, dan foto ikut terkirim (T1, S2, S3)', async () => {
+    ApiService.submitStory.mockClear();
+    ApiService.searchRegionCodes.mockResolvedValue({ items: [{ code: '32.17.01', name: 'Lembang', kabkota: 'Kabupaten Bandung Barat' }] });
+    ApiService.submitStory.mockResolvedValue({ id: 'sub_2', status: 'in_review' });
+    await render(<KirimKisahScreen navigation={navigation} route={{}} />);
+
+    await fireEvent.changeText(screen.getByPlaceholderText('Contoh: Asal Usul Situ Patenggang'), 'Legenda Curug Omas');
+    await fireEvent.press(screen.getByText('Legenda'));
+    await fireEvent.changeText(screen.getByPlaceholderText('Ketik nama kecamatan...'), 'Lemb');
+    await fireEvent.press(await screen.findByText('Lembang', {}, { timeout: 2000 }));
+    await fireEvent.changeText(screen.getByPlaceholderText(/Ceritakan kisahnya/), 'Air terjun ini dikisahkan warga. '.repeat(6));
+    await fireEvent.changeText(screen.getByLabelText('Sumber 1'), 'https://id.wikipedia.org/wiki/Curug_Omas');
+    await fireEvent.press(screen.getByText('Tambah sumber'));
+    await fireEvent.changeText(screen.getByLabelText('Sumber 2'), 'Pak Dede, pemandu');
+    await fireEvent.press(screen.getAllByText('Wawancara warga')[1]);
+    await fireEvent.changeText(screen.getByLabelText('Titik lokasi (opsional)'), '-6.8143, 107.6510');
+    await fireEvent.changeText(screen.getByLabelText('Link foto (opsional)'), 'https://contoh.id/curug.jpg');
+
+    // foto tanpa pemilik ditolak
+    await fireEvent.press(screen.getByText('Kirim ke Kurator'));
+    expect(await screen.findByText('Tulis siapa yang memotret atau pemilik foto')).toBeTruthy();
+    expect(ApiService.submitStory).not.toHaveBeenCalled();
+
+    await fireEvent.changeText(screen.getByLabelText('Pemilik atau pembuat foto'), 'Dede Suhendar');
+    await fireEvent.press(screen.getByText('Kirim ke Kurator'));
+    await waitFor(() => expect(ApiService.submitStory).toHaveBeenCalledTimes(1));
+    expect(ApiService.submitStory.mock.calls[0][0]).toMatchObject({
+      lat: -6.8143, lon: 107.651,
+      sources: [
+        { kind: 'wikipedia', url_or_ref: 'https://id.wikipedia.org/wiki/Curug_Omas' },
+        { kind: 'wawancara_warga', url_or_ref: 'Pak Dede, pemandu' },
+      ],
+      image_url: 'https://contoh.id/curug.jpg', image_credit: 'Dede Suhendar', image_license: null,
+    });
+  });
+
+  test('pengingat kecamatan asal tampil kalau profil belum mengisinya (S5)', async () => {
+    await render(<KirimKisahScreen navigation={navigation} route={{}} />);
+    expect(screen.queryByText(/Kecamatan asalmu belum diisi/)).toBeNull();
+
+    mockUser.current = { id: 'usr_1', home_region_code: null };
+    await render(<KirimKisahScreen navigation={navigation} route={{}} />);
+    await fireEvent.press(screen.getByText(/Kecamatan asalmu belum diisi/));
+    expect(navigation.navigate).toHaveBeenCalledWith('ProfilTab', { screen: 'EditProfil', initial: false });
+    mockUser.current = { id: 'usr_1', home_region_code: '32.73.01' };
+  });
+
+  test('revisi yang gagal dikirim memberi tahu bahwa perubahan tersimpan sebagai draf (S6)', async () => {
+    const err = Object.assign(new Error('Isi kisah minimal 150 karakter'), { tersimpanSebagaiDraf: true });
+    ApiService.resubmitStory.mockRejectedValueOnce(err);
+    const kiriman = {
+      id: 'sub_9', title: 'Legenda Curug Omas', type: 'legenda', region_code: '32.17.01', oral_knowledge: true,
+      body: 'Air terjun ini dikisahkan warga. '.repeat(6), sources: [], review: { reason: 'Tambah sumber' },
+    };
+    await render(<KirimKisahScreen navigation={navigation} route={{ params: { kiriman } }} />);
+    expect(screen.getByText('Kec 32.17.01, Kota Bandung')).toBeTruthy();
+    await fireEvent.press(screen.getByText('Kirim Revisi ke Kurator'));
+    expect(await screen.findByText(/tersimpan sebagai draf/)).toBeTruthy();
   });
 });
 

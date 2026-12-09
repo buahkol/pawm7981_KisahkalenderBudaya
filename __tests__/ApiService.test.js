@@ -52,19 +52,52 @@ describe('profil', () => {
     expect(JSON.parse(opsi.body)).toEqual({ display_name: 'Nama Baru', home_region_code: null });
   });
 
-  test('gantiKataSandi: 204 tanpa isi berhasil, 403 diteruskan sebagai error', async () => {
+  test('gantiKataSandi: mengembalikan token baru, 403 diteruskan sebagai error', async () => {
     setAuthToken('t');
-    fetch.mockResolvedValueOnce(balas(204, ''));
-    await expect(ApiService.gantiKataSandi('lama-12345', 'baru-12345')).resolves.toBeNull();
+    fetch.mockResolvedValueOnce(balas(200, { access_token: 'token-baru', token_type: 'bearer' }));
+    await expect(ApiService.gantiKataSandi('lama-12345', 'baru-12345')).resolves.toMatchObject({ access_token: 'token-baru' });
     expect(fetch.mock.calls[0][0]).toBe(`${KKB_BASE_URL}/api/me/password`);
     expect(JSON.parse(fetch.mock.calls[0][1].body)).toEqual({ old_password: 'lama-12345', new_password: 'baru-12345' });
 
     fetch.mockResolvedValueOnce(balas(403, { detail: 'Kata sandi lama salah' }));
     await expect(ApiService.gantiKataSandi('salah-123', 'baru-12345')).rejects.toMatchObject({ status: 403 });
   });
+
+  test('register mengirim kecamatan asal yang opsional', async () => {
+    fetch.mockResolvedValueOnce(balas(201, { access_token: 't', user: {} }));
+    await ApiService.register({ email: 'a@b.id', password: 'rahasia-123', display_name: 'Asep', home_region_code: '32.73.01' });
+    expect(JSON.parse(fetch.mock.calls[0][1].body)).toMatchObject({ home_region_code: '32.73.01' });
+  });
+
+  test('wilayah() memberi nama kecamatan beserta kabupaten/kotanya', () => {
+    expect(ApiService.wilayah('32.04.05')).toEqual({ code: '32.04.05', name: 'Cileunyi', kabkota: 'Kabupaten Bandung' });
+    expect(ApiService.wilayah(null)).toBeNull();
+  });
 });
 
 describe('menangani error', () => {
+  test('detail berbentuk { code, message } dari backend tampil sebagai pesannya (T5)', async () => {
+    setAuthToken('t');
+    fetch.mockResolvedValueOnce(balas(429, { detail: { code: 'daily_limit', message: 'Batas 5 kiriman per hari tercapai' } }));
+    const err = await ApiService.submitStory({}).catch((e) => e);
+    expect(err.status).toBe(429);
+    expect(err.message).toBe('Batas 5 kiriman per hari tercapai');
+  });
+
+  test('revisi yang gagal di langkah kirim ditandai sudah tersimpan sebagai draf (S6)', async () => {
+    setAuthToken('t');
+    fetch
+      .mockResolvedValueOnce(balas(200, { id: 'sub_1', status: 'draft' }))
+      .mockResolvedValueOnce(balas(422, { detail: { errors: ['Isi kisah minimal 150 karakter'] } }));
+    const err = await ApiService.resubmitStory('sub_1', { title: 'x' }).catch((e) => e);
+    expect(err.tersimpanSebagaiDraf).toBe(true);
+    expect(err.message).toBe('Isi kisah minimal 150 karakter');
+
+    fetch.mockResolvedValueOnce(balas(409, { detail: 'Kiriman berstatus in_review tidak bisa diubah' }));
+    const err2 = await ApiService.resubmitStory('sub_1', { title: 'x' }).catch((e) => e);
+    expect(err2.tersimpanSebagaiDraf).toBeUndefined();
+  });
+
   test('error validasi 422 dari FastAPI jadi pesan yang bisa dibaca', async () => {
     setAuthToken('t');
     fetch.mockResolvedValueOnce(balas(422, { detail: [{ loc: ['body', 'title'], msg: 'Field required' }] }));

@@ -5,9 +5,8 @@
 //           kurator -> status tetap; penyelenggara -> acara dicek ulang kurator (kembali in_review)
 // Validasi di sini sama dengan aturan backend: kecamatan harus dikenal,
 // tanggal selesai tidak boleh sebelum tanggal mulai, dan koordinat wajib diisi.
-import { useEffect, useState } from 'react';
-import { View, Pressable, StyleSheet } from 'react-native';
-import { Feather } from '@expo/vector-icons';
+import { useState } from 'react';
+import { View, StyleSheet } from 'react-native';
 import Layar from '../components/Layar';
 import Teks from '../components/Teks';
 import Input from '../components/Input';
@@ -15,27 +14,27 @@ import Chip from '../components/Chip';
 import Tombol from '../components/Tombol';
 import FotoAcara from '../components/FotoAcara';
 import TombolKembali from '../components/TombolKembali';
+import CariKecamatan from '../components/CariKecamatan';
+import PilihTanggal from '../components/PilihTanggal';
 import ApiService from '../services/ApiService';
 import { useAuth } from '../context/AuthContext';
 import { beriTahu } from '../utils/konfirmasi';
+import { bacaKoordinat } from '../utils/lokasi';
+import { dariISO } from '../utils/tanggal';
 import { warna } from '../theme';
 
 const POLA_TANGGAL = /^\d{4}-\d{2}-\d{2}$/;
+// Sama dengan backend (app/domain.py): tahun 2000-2100, acara paling lama 90 hari (termasuk hari mulai)
+const TAHUN_MIN = 2000;
+const TAHUN_MAKS = 2100;
+const DURASI_MAKS = 90;
+const SEHARI = 24 * 3600 * 1000;
 
 function tanggalValid(s) {
   if (!POLA_TANGGAL.test(s)) return false;
   const [y, m, d] = s.split('-').map(Number);
   const t = new Date(y, m - 1, d);
   return t.getFullYear() === y && t.getMonth() === m - 1 && t.getDate() === d;
-}
-
-// "-6.9211, 107.6094" (format salinan Google Maps) -> { lat, lon }
-function bacaKoordinat(teks) {
-  const angka = teks.split(/[,\s]+/).filter(Boolean).map(Number);
-  if (angka.length !== 2 || angka.some(Number.isNaN)) return null;
-  const [lat, lon] = angka;
-  if (lat < -90 || lat > 90 || lon < -180 || lon > 180) return null;
-  return { lat, lon };
 }
 
 function formDariAcara(a) {
@@ -48,7 +47,7 @@ function formDariAcara(a) {
   return {
     name: a.name || '',
     description: a.description || '',
-    region: { code: a.region_code, name: ApiService.regionName(a.region_code), kabkota: '' },
+    region: ApiService.wilayah(a.region_code),
     start_date: a.start_date || '',
     end_date: a.end_date || '',
     location_text: a.location_text || '',
@@ -71,24 +70,7 @@ export default function FormAcaraScreen({ route, navigation }) {
   const [form, setForm] = useState(() => formDariAcara(acaraLama));
   const [error, setError] = useState({});
   const [loading, setLoading] = useState(false);
-  const [cariWilayah, setCariWilayah] = useState('');
-  const [saranWilayah, setSaranWilayah] = useState([]);
-
   const ubah = (kunci, nilai) => setForm((f) => ({ ...f, [kunci]: nilai }));
-
-  // Cari kecamatan saat kurator mengetik (minimal 2 huruf)
-  useEffect(() => {
-    if (form.region || cariWilayah.trim().length < 2) return;
-    const t = setTimeout(async () => {
-      try {
-        const hasil = await ApiService.searchRegionCodes(cariWilayah.trim());
-        setSaranWilayah(hasil.items.slice(0, 5));
-      } catch { setSaranWilayah([]); }
-    }, 300);
-    return () => clearTimeout(t);
-  }, [cariWilayah, form.region]);
-
-  const tampilSaran = form.region || cariWilayah.trim().length < 2 ? [] : saranWilayah;
 
   function validasi() {
     const e = {};
@@ -96,10 +78,16 @@ export default function FormAcaraScreen({ route, navigation }) {
     if (nama.length < 3) e.name = 'Nama acara minimal 3 karakter';
     else if (nama.length > 150) e.name = 'Nama acara maksimal 150 karakter';
     if (!form.region) e.region = 'Kecamatan wajib dipilih dari daftar';
-    if (!tanggalValid(form.start_date)) e.start_date = 'Format tanggal: TTTT-BB-HH, contoh 2026-12-20';
+    const tahunOk = (s) => { const y = Number(s.slice(0, 4)); return y >= TAHUN_MIN && y <= TAHUN_MAKS; };
+    if (!tanggalValid(form.start_date)) e.start_date = 'Pilih tanggal mulai (format TTTT-BB-HH, contoh 2026-12-20)';
+    else if (!tahunOk(form.start_date)) e.start_date = `Tahun acara harus di antara ${TAHUN_MIN} dan ${TAHUN_MAKS}`;
     if (form.end_date && !tanggalValid(form.end_date)) e.end_date = 'Format tanggal: TTTT-BB-HH';
+    else if (form.end_date && !tahunOk(form.end_date)) e.end_date = `Tahun acara harus di antara ${TAHUN_MIN} dan ${TAHUN_MAKS}`;
     else if (form.end_date && tanggalValid(form.start_date) && form.end_date < form.start_date) {
       e.end_date = 'Tanggal selesai tidak boleh sebelum tanggal mulai';
+    } else if (form.end_date && tanggalValid(form.start_date)
+      && Math.round((dariISO(form.end_date) - dariISO(form.start_date)) / SEHARI) + 1 > DURASI_MAKS) {
+      e.end_date = `Acara paling lama ${DURASI_MAKS} hari`;
     }
     if (form.location_text.trim().length < 3) e.location_text = 'Tulis nama tempat acara';
     if (!bacaKoordinat(form.koordinat)) e.koordinat = 'Isi seperti -6.9211, 107.6094 (salin dari Google Maps)';
@@ -170,38 +158,13 @@ export default function FormAcaraScreen({ route, navigation }) {
       <Input label="Deskripsi (opsional)" placeholder="Apa saja yang ada di acara ini?" value={form.description}
         onChangeText={(v) => ubah('description', v)} multiline maxLength={2000} />
 
-      {form.region ? (
-        <View style={{ gap: 6 }}>
-          <Teks tebal="semibold" ukuran={12}>Kecamatan</Teks>
-          <View style={styles.wilayahTerpilih}>
-            <Feather name="map-pin" size={16} color={warna.primer} />
-            <Teks tebal="semibold" style={{ flex: 1 }}>
-              {form.region.name}{form.region.kabkota ? `, ${form.region.kabkota}` : ''}
-            </Teks>
-            <Pressable onPress={() => ubah('region', null)} hitSlop={10}>
-              <Feather name="x" size={18} color={warna.redup} />
-            </Pressable>
-          </View>
-        </View>
-      ) : (
-        <View style={{ gap: 6 }}>
-          <Input label="Kecamatan" ikon="map-pin" placeholder="Ketik nama kecamatan..." value={cariWilayah}
-            onChangeText={setCariWilayah} error={error.region} />
-          {tampilSaran.map((r) => (
-            <Pressable key={r.code} style={styles.saran} onPress={() => { ubah('region', r); setCariWilayah(''); }}>
-              <Teks tebal="semibold" ukuran={13}>{r.name}</Teks>
-              <Teks ukuran={11} warna={warna.redup}>{r.kabkota}</Teks>
-            </Pressable>
-          ))}
-        </View>
-      )}
+      <CariKecamatan label="Kecamatan" nilai={form.region} onUbah={(r) => ubah('region', r)} error={error.region} />
 
-      <View style={styles.duaKolom}>
-        <Input style={{ flex: 1 }} label="Tanggal mulai" placeholder="2026-12-20" value={form.start_date}
-          onChangeText={(v) => ubah('start_date', v.trim())} error={error.start_date} maxLength={10} autoCapitalize="none" />
-        <Input style={{ flex: 1 }} label="Tanggal selesai" placeholder="Kosong = 1 hari" value={form.end_date}
-          onChangeText={(v) => ubah('end_date', v.trim())} error={error.end_date} maxLength={10} autoCapitalize="none" />
-      </View>
+      <PilihTanggal label="Tanggal mulai" nilai={form.start_date} onUbah={(v) => ubah('start_date', v)}
+        error={error.start_date} />
+      <PilihTanggal label="Tanggal selesai (opsional)" placeholder="Kosong = acara 1 hari" nilai={form.end_date}
+        onUbah={(v) => ubah('end_date', v)} awal={form.start_date} bisaDikosongkan error={error.end_date} />
+      <Teks ukuran={11} warna={warna.redup}>Acara paling lama {DURASI_MAKS} hari.</Teks>
 
       <Input label="Nama tempat" ikon="map" placeholder="Contoh: Gedung Merdeka, Jalan Asia Afrika" value={form.location_text}
         onChangeText={(v) => ubah('location_text', v)} error={error.location_text} maxLength={200} />
@@ -249,10 +212,4 @@ export default function FormAcaraScreen({ route, navigation }) {
 
 const styles = StyleSheet.create({
   chips: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
-  duaKolom: { flexDirection: 'row', gap: 10 },
-  wilayahTerpilih: {
-    flexDirection: 'row', alignItems: 'center', gap: 8, backgroundColor: warna.es,
-    borderRadius: 20, paddingHorizontal: 14, paddingVertical: 12,
-  },
-  saran: { backgroundColor: warna.abuMenu, borderRadius: 12, paddingHorizontal: 14, paddingVertical: 10 },
 });
