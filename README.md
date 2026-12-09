@@ -8,14 +8,15 @@ Aplikasi React Native (Expo) untuk Tugas Besar II3140 PAWM. Aplikasi ini memakai
 |---|---|---|
 | Login | Stack (sebelum login) | Validasi email dan kata sandi, simpan token JWT |
 | Daftar Akun | Stack (sebelum login) | Form dengan validasi, akun baru jadi kontributor |
-| Beranda | Tab | **Sorotan Acara** (acara berbayar, berlabel), kisah populer, pencarian, filter jenis, penanda **"Ada wisata terdekat"** (Jelajah Rute) |
-| Detail Kisah | Stack di tab Beranda | Isi kisah, sumber, simpan atau hapus simpanan, **"Lokasi kisah ini"** dan **"Wisata lain di sekitar"** (Jelajah Rute) |
-| Kalender | Tab | Acara budaya per minggu, pilih hari |
+| Beranda | Tab | Populer Minggu Ini, **Sorotan Acara** (acara berbayar, berlabel), rekomendasi kisah, penanda **"Ada wisata terdekat"** (Jelajah Rute) |
+| Jelajah | Stack di tab Beranda | Pencarian kisah, filter wilayah budaya, filter jenis |
+| Detail Kisah | Stack di tab Beranda | Ringkasan, isi kisah, sumber dan lisensi, kontributor dan label warga lokal, jumlah dibaca dan disimpan, simpan atau hapus simpanan, **"Lokasi kisah ini"** dan **"Wisata lain di sekitar"** (Jelajah Rute) |
+| Kalender | Tab | Acara budaya per minggu dan per wilayah budaya, pilih hari, penanda Berlangsung/Hari ini/Selesai |
 | Detail Acara | Stack di tab Kalender | Info acara + **cuaca dari Open-Meteo** + **tempat menarik di sekitar dari Jelajah Rute** + **faskes terdekat dan rute aman ke faskes dari SIGAP** |
-| Kirim Kisah | Tab | Form dengan validasi (judul, jenis, kecamatan, isi 150 sampai 3000 karakter, sumber) |
+| Tulis Kisah | Tab Tulis | Form dengan validasi (judul, jenis, kecamatan, isi 150 sampai 3000 karakter, sumber) |
 | Profil | Tab | Data akun, statistik, keluar |
 | Kisah Tersimpan | Stack di tab Profil | Daftar kisah yang disimpan |
-| Kiriman Saya | Stack di tab Profil | Status kiriman (dicek kurator, terbit, ditolak, perlu revisi) |
+| Kiriman Saya | Stack di tab Profil | Status kiriman (dicek kurator, terbit, ditolak, perlu revisi), saran AI (ringkasan, hal yang perlu dicek), revisi |
 | Ajukan Acara | Tombol + di Kalender, atau Acara Saya | Penyelenggara mengajukan acara (gratis), tampil setelah disetujui kurator |
 | Acara Saya | Stack di tab Profil | Status acara yang diajukan, catatan kurator, tombol Pasang Sorotan |
 | Pesan Sorotan | Dari Acara Saya / Detail Acara | Pilih durasi, transfer sesuai nominal + kode unik, konfirmasi, tunggu verifikasi kurator |
@@ -33,6 +34,46 @@ npx expo start --tunnel # kalau HP dan laptop beda jaringan
 ```
 
 Akun untuk mode mock: email apa saja dengan kata sandi minimal 8 karakter.
+
+### Akun demo (backend asli `https://ciciclaypot.stei.fun`)
+
+| Peran | Email | Kata sandi | Untuk mencoba |
+|---|---|---|---|
+| Kontributor | `GANTI: email demo kontributor` | `GANTI` | Tulis kisah, Kiriman Saya (status dan saran AI), simpan kisah, ajukan acara |
+| Kurator | `GANTI: email demo kurator` | `GANTI` | Antrean Kurasi (terbit, revisi, tolak), Antrean Acara, Verifikasi Sorotan |
+
+Atau daftar akun baru lewat layar Daftar Akun; akun baru otomatis menjadi kontributor.
+
+## Testing
+
+Unit test memakai Jest (`jest-expo`) dan React Native Testing Library, tanpa jaringan: `fetch` diganti tiruan.
+
+```bash
+npm test               # jalankan semua test sekali
+npm run test:watch     # ulangi otomatis saat file berubah
+npm run test:coverage  # dengan laporan cakupan
+```
+
+| File | Yang diuji |
+|---|---|
+| `__tests__/ApiService.test.js` | Menyusun URL dan header `Authorization`, filter wilayah, buang acara ganda, error 422 FastAPI, 429 berupa HTML, 401 memicu logout, GET diulang 1 kali saat jaringan atau 503 gagal, POST tidak diulang, timeout 5 detik layanan lain, cache wilayah |
+| `__tests__/komponen.test.js` | Validasi form Tulis Kisah (US-01) dan data yang dikirim, status Berlangsung/Hari ini/Selesai dan label Sorotan di kartu acara, ukuran navbar per perangkat |
+| `__tests__/utils.test.js` | Perbandingan ejaan AI (`diffKata`), format rupiah, tautan aman, jarak dan pencocokan tempat Jelajah Rute, status buka tempat |
+| `__tests__/tanggal.test.js` | Fungsi tanggal (ISO lokal, awal minggu Senin, format Indonesia) |
+
+Uji fungsional dan uji integrasi API terhadap backend asli ada di `docs/E2E-TEST-PLAN.md`.
+
+## Build APK release
+
+Ikon dan splash memakai motif kawung dengan palet Stitch (`assets/`, diatur di `app.json`).
+Profil build ada di `eas.json`: profil `release` menghasilkan APK release yang bisa langsung diinstal.
+
+```bash
+npx eas-cli@latest login
+npx eas-cli@latest build -p android --profile release
+```
+
+Unduh APK dari tautan yang diberikan EAS, lalu simpan sebagai `Aplikasi_Release.apk`.
 
 ## Mengatur alamat API
 
@@ -61,6 +102,7 @@ Kalau backend sudah online, ubah `USE_MOCK` menjadi `false` dan isi URL-nya.
 | Kisah & Kalender Budaya | `POST/DELETE /api/stories/{id}/save`, `GET /api/me/saved` | Detail Kisah, Tersimpan |
 | Kisah & Kalender Budaya | `POST /api/submissions?submit=true`, `GET /api/submissions` | Kirim Kisah, Kiriman Saya |
 | Kisah & Kalender Budaya | `GET /api/regions/codes?q=` | Pilih kecamatan |
+| Kisah & Kalender Budaya | `GET /api/regions` (cache 5 menit) | Filter wilayah budaya di Jelajah dan Kalender |
 | Kisah & Kalender Budaya | `GET /api/events?from&to`, `GET /api/events/{id}` | Kalender, Detail Acara |
 | Kisah & Kalender Budaya | `POST /api/events/submit`, `GET /api/events/mine` | Ajukan Acara, Acara Saya |
 | Kisah & Kalender Budaya | `GET /api/event-queue`, `POST /api/event-queue/{id}/decision`, `POST /api/events/{id}/feature` | Antrean Acara, Detail Acara (kurator) |
@@ -98,7 +140,7 @@ Sebaliknya, layanan lain juga memakai data kami, misalnya Jelajah Rute membaca r
 1. **Ambil data dari pemiliknya.** Cuaca diambil langsung dari Open-Meteo, bukan lewat `/weather` Jelajah Rute, karena Jelajah Rute hanya meneruskan data Open-Meteo. Data tempat diambil dari Jelajah Rute karena merekalah pemilik Katalog Tempat. Begitu juga `/kondisi-jalan/cuaca` SIGAP tidak dipakai karena hanya meneruskan Open-Meteo.
 2. **Data layanan lain hanya pelengkap tampilan.** Data tempat dari Jelajah Rute tidak disimpan di backend kami dan tidak mengubah aturan domain kami. Urutan Kisah Populer tetap ditentukan skor populer kami. Kisah yang tidak punya wisata terdekat tetap tampil seperti biasa.
 3. **Ada lapisan penerjemah (anti-corruption layer).** Layar tidak tahu bentuk JSON layanan lain. `ApiService.js` mengubahnya ke bentuk yang kami pakai, jadi perubahan di pihak mereka cukup ditangani di satu tempat.
-4. **Layanan lain mati, aplikasi tetap jalan.** Kalau Jelajah Rute, Open-Meteo, atau SIGAP gagal, bagian terkait disembunyikan atau diberi keterangan, sedangkan kisah dan acara tetap tampil.
+4. **Layanan lain mati, aplikasi tetap jalan.** Kalau Jelajah Rute, Open-Meteo, atau SIGAP gagal, bagian terkait disembunyikan atau diberi keterangan, sedangkan kisah dan acara tetap tampil. Panggilan ke layanan lain dibatasi 5 detik, GET yang gagal karena jaringan atau server (502/503/504) dicoba ulang 1 kali, dan data rujukan (Katalog Tempat, Direktori Faskes, wilayah budaya) disimpan sementara di memori.
 5. **Kode kecamatan sebagai bahasa bersama.** Kami dan Jelajah Rute sama-sama memakai kode kecamatan Kemendagri (`region_code`), sehingga data kedua layanan bisa dicocokkan tanpa saling bergantung.
 
 ### Arti penanda dan bagian tempat
@@ -122,13 +164,18 @@ Aturan tempat untuk kisah ada di satu fungsi, `tempatUntukKisah()` di `src/utils
 
 ```
 App.js                     pintu masuk: font, provider, navigasi
+__tests__/                 unit test Jest
+eas.json                   profil build EAS (APK release)
 src/
   config/index.js          alamat API dan USE_MOCK
   theme.js                 warna, font, jenis kisah
   services/ApiService.js   semua pemanggilan API
   context/AuthContext.js   status login dan token
-  navigation/AppNavigator.js  Tab + Stack
-  screens/                 10 layar
+  navigation/
+    AppNavigator.js        Tab + Stack
+    TabBarPil.js           tab bar pil melengkung
+  hooks/useUkuranNavbar.js lebar, lengkung, dan posisi navbar sesuai perangkat
+  screens/                 18 layar
   components/              komponen UI yang dipakai ulang
   mock/data.json           data contoh (disalin dari seed backend)
   utils/tanggal.js         fungsi bantu tanggal
