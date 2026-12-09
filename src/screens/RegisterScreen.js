@@ -1,20 +1,20 @@
-import { useState } from 'react';
-import { View } from 'react-native';
-import Layar from '../components/Layar';
-import Teks from '../components/Teks';
+// Daftar: kerangka sama dengan Masuk (bagian atas navy lebih pendek + tombol kembali).
+import { useRef, useState } from 'react';
 import Input from '../components/Input';
 import Tombol from '../components/Tombol';
-import TombolKembali from '../components/TombolKembali';
+import LayarAuth, { PesanGagal, TautanBawah } from '../components/LayarAuth';
 import { useAuth } from '../context/AuthContext';
-import { warna } from '../theme';
 
 const POLA_EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
-export default function RegisterScreen() {
+export default function RegisterScreen({ navigation }) {
   const { register } = useAuth();
   const [form, setForm] = useState({ display_name: '', email: '', password: '', ulang: '' });
   const [error, setError] = useState({});
   const [loading, setLoading] = useState(false);
+  const kolomEmail = useRef(null);
+  const kolomSandi = useRef(null);
+  const kolomUlang = useRef(null);
 
   // Satu fungsi untuk mengubah field mana pun: ubah('email')(teks)
   const ubah = (kunci) => (nilai) => setForm({ ...form, [kunci]: nilai });
@@ -36,25 +36,27 @@ export default function RegisterScreen() {
       await register({ display_name: form.display_name.trim(), email: form.email.trim(), password: form.password });
     } catch (err) {
       setError({ umum: err.message });
-    } finally {
       setLoading(false);
     }
   }
 
   return (
-    <Layar scroll>
-      <TombolKembali label="Masuk" />
-      <Teks tebal="extrabold" ukuran={22}>Daftar Akun</Teks>
-      <Teks ukuran={13} warna={warna.redup}>Akun baru otomatis menjadi kontributor kisah</Teks>
-      <Input label="Nama tampilan" placeholder="Nama kamu" value={form.display_name} onChangeText={ubah('display_name')} error={error.display_name} />
-      <Input label="Email" placeholder="nama@email.com" value={form.email} onChangeText={ubah('email')}
-        keyboardType="email-address" autoCapitalize="none" error={error.email} />
-      <Input label="Kata sandi" placeholder="Minimal 8 karakter" value={form.password} onChangeText={ubah('password')} secureTextEntry error={error.password} />
-      <Input label="Ulangi kata sandi" placeholder="Ketik ulang" value={form.ulang} onChangeText={ubah('ulang')} secureTextEntry error={error.ulang}
-        returnKeyType="go" onSubmitEditing={daftar} />
-      {error.umum ? <Teks tebal="medium" ukuran={12} warna={warna.merah}>{error.umum}</Teks> : null}
-      <View style={{ height: 4 }} />
+    <LayarAuth kembali="Masuk" judul="Buat akun" subjudul="Akun baru otomatis menjadi kontributor kisah.">
+      <Input label="Nama tampilan" ikon="user" placeholder="Nama kamu" value={form.display_name}
+        onChangeText={ubah('display_name')} autoComplete="name" textContentType="name" returnKeyType="next" submitBehavior="submit" onSubmitEditing={() => kolomEmail.current?.focus()}
+        error={error.display_name} />
+      <Input ref={kolomEmail} label="Email" ikon="mail" placeholder="nama@email.com" value={form.email}
+        onChangeText={ubah('email')} keyboardType="email-address" autoCapitalize="none" autoComplete="email"
+        textContentType="emailAddress" returnKeyType="next" submitBehavior="submit" onSubmitEditing={() => kolomSandi.current?.focus()} error={error.email} />
+      <Input ref={kolomSandi} label="Kata sandi" ikon="lock" sandi placeholder="Minimal 8 karakter" value={form.password}
+        onChangeText={ubah('password')} autoComplete="new-password" textContentType="newPassword"
+        returnKeyType="next" submitBehavior="submit" onSubmitEditing={() => kolomUlang.current?.focus()} error={error.password} />
+      <Input ref={kolomUlang} label="Ulangi kata sandi" ikon="lock" sandi placeholder="Ketik ulang" value={form.ulang}
+        onChangeText={ubah('ulang')} autoComplete="new-password" textContentType="newPassword"
+        returnKeyType="go" onSubmitEditing={daftar} error={error.ulang} />
+      <PesanGagal pesan={error.umum} />
       <Tombol label="Daftar" onPress={daftar} loading={loading} />
-    </Layar>
+      <TautanBawah teks="Sudah punya akun?" aksi="Masuk" onPress={() => navigation.goBack()} />
+    </LayarAuth>
   );
 }
