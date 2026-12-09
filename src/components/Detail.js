@@ -5,7 +5,7 @@ import { Feather } from '@expo/vector-icons';
 import { LinearGradient } from 'expo-linear-gradient';
 import Teks from './Teks';
 import TombolKembali from './TombolKembali';
-import { urlFotoAman } from './FotoAcara';
+import { urlFotoAman, sumberFoto } from './FotoAcara';
 import { warna, bayangan } from '../theme';
 
 // Header: tombol kembali bulat, judul satu baris, dan (opsional) tombol ikon di kanan
@@ -39,7 +39,7 @@ export function FotoHero({ url, label, ikon = 'image', cadangan }) {
   }
   return (
     <View style={styles.hero}>
-      <Image source={{ uri: url.trim() }} style={StyleSheet.absoluteFill} resizeMode="cover"
+      <Image source={sumberFoto(url)} style={StyleSheet.absoluteFill} resizeMode="cover"
         onError={() => setUrlGagal(url)} accessibilityLabel={label} />
       <LinearGradient pointerEvents="none" colors={['rgba(255,255,255,0)', 'rgba(255,255,255,0.4)', warna.putih]}
         locations={[0, 0.5, 1]} style={styles.pudar} />

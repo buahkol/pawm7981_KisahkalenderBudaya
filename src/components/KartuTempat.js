@@ -4,6 +4,7 @@ import { useState } from 'react';
 import { Image, Linking, Pressable, View, StyleSheet } from 'react-native';
 import Teks from './Teks';
 import Gambar from './Gambar';
+import { urlFotoAman, sumberFoto } from './FotoAcara';
 import { warna } from '../theme';
 import { formatJarak, statusBuka } from '../utils/lokasi';
 
@@ -20,9 +21,9 @@ export default function KartuTempat({ tempat, tanggal, keteranganHari }) {
 
   return (
     <Pressable onPress={bukaPeta} style={({ pressed }) => [styles.kartu, pressed && { opacity: 0.7 }]}>
-      {tempat.foto && !fotoGagal ? (
+      {tempat.foto && urlFotoAman(tempat.foto.url) && !fotoGagal ? (
         <Image
-          source={{ uri: tempat.foto.url }}
+          source={sumberFoto(tempat.foto.url)}
           style={styles.foto}
           onError={() => setFotoGagal(true)}
           accessibilityLabel={`Foto ${tempat.nama}`}

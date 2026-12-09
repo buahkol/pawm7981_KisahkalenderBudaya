@@ -3,7 +3,7 @@
 import { useState } from 'react';
 import { Image } from 'react-native';
 import Gambar from './Gambar';
-import { urlFotoAman } from './FotoAcara';
+import { urlFotoAman, sumberFoto } from './FotoAcara';
 import { warna } from '../theme';
 
 export default function FotoKisah({ kisah, ukuran = 72, tinggi }) {
@@ -12,7 +12,7 @@ export default function FotoKisah({ kisah, ukuran = 72, tinggi }) {
   if (!urlFotoAman(url) || urlGagal === url) return <Gambar ukuran={ukuran} tinggi={tinggi} />;
   return (
     <Image
-      source={{ uri: url.trim() }}
+      source={sumberFoto(url)}
       style={{ width: tinggi ? '100%' : ukuran, height: tinggi || ukuran, borderRadius: 12, backgroundColor: warna.biruMuda }}
       resizeMode="cover"
       onError={() => setUrlGagal(url)}
