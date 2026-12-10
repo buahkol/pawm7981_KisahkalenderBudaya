@@ -104,8 +104,17 @@ export default function AcaraSayaScreen({ navigation }) {
                     {a.featured_paused_since ? (
                       <Teks tebal="semibold" ukuran={11} warna={warna.redup}>{teksSorotanDijeda(a)}</Teks>
                     ) : null}
+                    {a.pending_changes ? (
+                      <View style={[styles.status, { backgroundColor: warna.aksen }]}>
+                        <Teks tebal="bold" ukuran={10} warna={warna.putih}>PERUBAHAN DICEK</Teks>
+                      </View>
+                    ) : null}
                   </View>
-                  {a.review_note ? <Teks ukuran={12} warna={warna.redup}>Catatan kurator: {a.review_note}</Teks> : null}
+                  {a.review_note && !a.pending_changes ? (
+                    <Teks ukuran={12} warna={warna.redup}>
+                      {a.status === 'published' ? 'Perubahan terakhir ditolak' : 'Catatan kurator'}: {a.review_note}
+                    </Teks>
+                  ) : null}
                   {a.status === 'published' && !kurator && (
                     <Pressable onPress={() => navigation.navigate('PesanSorotan', { id: a.id })} hitSlop={6}
                       style={({ pressed }) => [styles.tombolSorotan, pressed && { opacity: 0.7 }]}>

@@ -22,8 +22,9 @@ import ApiService from '../services/ApiService';
 import { useAuth } from '../context/AuthContext';
 import { konfirmasi } from '../utils/konfirmasi';
 import { warna } from '../theme';
-import { formatPanjang, formatRentang, keISO, tambahHari, dariISO, BULAN_PENDEK, kemunculanBerikutnya } from '../utils/tanggal';
+import { formatRentang, keISO, tambahHari, dariISO, BULAN_PENDEK, kemunculanBerikutnya } from '../utils/tanggal';
 import { teksSorotanDijeda } from '../utils/sorotan';
+import { teksPerubahanMenunggu } from '../utils/antreanAcara';
 import { bukaTautan, tautanAman } from '../utils/tautan';
 
 // Prakiraan cuaca Open-Meteo hanya ada untuk hari ini s.d. ~15 hari ke depan.
@@ -107,30 +108,15 @@ export default function DetailAcaraScreen({ route, navigation }) {
   const cobaLagi = () => { setError(null); setPercobaan((n) => n + 1); };
 
   // Penyelenggara (bukan kurator) mengubah acaranya sendiri
-  async function ubahSebagaiPenyelenggara() {
+  function ubahSebagaiPenyelenggara() {
     if (acara.status !== 'published') {
       navigation.navigate('FormAcara', { acara });
       return;
     }
-    // Pesanan Sorotan yang sedang berjalan tetap bisa dibayar atau dibatalkan selama acara ditinjau
-    let pesanan = null;
-    try {
-      pesanan = (await ApiService.getSorotanAcara(acara.id)).open_order;
-    } catch {
-      // tanpa info pesanan, dialog tetap tampil
-    }
-    const sorotan = acara.featured
-      ? `\n\nSorotan acara ini (sampai ${formatPanjang(acara.featured_until)}) dijeda selama ditinjau. `
-        + 'Setelah disetujui, sisa harinya dihitung lagi mulai hari itu, jadi tidak ada hari yang hilang.'
-      : '';
-    const teksPesanan = !pesanan ? ''
-      : pesanan.status === 'awaiting_payment'
-        ? '\n\nPesanan Sorotanmu yang belum dibayar tetap bisa dibayar atau dibatalkan di Pasang Sorotan. '
-          + 'Kurator mengaktifkannya setelah perubahan acara disetujui.'
-        : '\n\nTransfer Sorotanmu tetap menunggu verifikasi. Kurator mengaktifkannya setelah perubahan acara '
-          + 'disetujui. Kalau perubahan ditolak, kurator bisa menolak pesanan dan mengembalikan dananya.';
+    // Acara terbit tetap tampil (data lama) selama perubahannya ditinjau; Sorotan dan pesanannya tidak terganggu
+    const sorotan = acara.featured ? ' Sorotannya juga tetap berjalan.' : '';
     konfirmasi('Ubah acara?',
-      `Acara akan disembunyikan dari Kalender sampai kurator menyetujui perubahannya.${sorotan}${teksPesanan}`,
+      `Perubahanmu dicek kurator dulu. Sampai disetujui, acara tetap tampil di Kalender dengan data lama.${sorotan}`,
       'Lanjut', () => navigation.navigate('FormAcara', { acara }));
   }
 
@@ -274,6 +260,15 @@ export default function DetailAcaraScreen({ route, navigation }) {
           <Teks tebal="bold" ukuran={13} warna={warna.redup}>ACARA SAYA</Teks>
           {acara.featured_paused_since ? (
             <Teks ukuran={12} style={{ lineHeight: 18 }}>{teksSorotanDijeda(acara)}</Teks>
+          ) : null}
+          {acara.pending_changes ? (
+            <Teks tebal="semibold" ukuran={12} warna={warna.aksen} style={{ lineHeight: 18 }}>
+              {teksPerubahanMenunggu(acara)}
+            </Teks>
+          ) : acara.status === 'published' && acara.review_note ? (
+            <Teks ukuran={12} warna={warna.redup} style={{ lineHeight: 18 }}>
+              Perubahan terakhir ditolak kurator. Alasan: {acara.review_note}
+            </Teks>
           ) : null}
           {acara.status === 'published' && (
             <Tombol label={acara.featured ? 'Perpanjang Sorotan' : 'Pasang Sorotan di Beranda'} ikon="star"
