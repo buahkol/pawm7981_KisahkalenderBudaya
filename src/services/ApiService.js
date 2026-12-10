@@ -395,8 +395,9 @@ const ApiService = {
   },
 
   // ---------- Kisah ----------
-  // params: { q, type, cultural_region, sort: 'popular' | 'newest', limit, offset }
-  //   popular = skor populer (dibaca 7 hari + 3 × disimpan), newest = tanggal terbit terbaru
+  // params: { q, type, cultural_region, origin, local_only, sort: 'popular' | 'newest' | 'top', limit, offset }
+  //   popular = skor populer (dibaca 7 hari + 3 × disimpan + 5 × suara bersih), newest = tanggal terbit terbaru,
+  //   top = suara naik - turun. Server menambah dorongan tingkat penulis di popular dan top (mock tidak).
   async getStories(params = {}) {
     if (USE_MOCK) {
       await jeda();
@@ -415,7 +416,7 @@ const ApiService = {
       } else if (params.sort === 'top') {
         items.sort((a, b) => b.score - a.score);
       } else {
-        items.sort((a, b) => b.popularity - a.popularity);
+        items.sort((a, b) => (b.popularity + 5 * b.score) - (a.popularity + 5 * a.score));
       }
       return { total: items.length, items: params.limit ? items.slice(0, params.limit) : items };
     }
