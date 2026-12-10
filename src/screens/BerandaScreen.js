@@ -4,7 +4,7 @@
 // Kisah Terbaru ada supaya kisah warga yang baru terbit (skor populernya masih 0) tetap terlihat.
 // Daftar lengkap, pencarian, filter jenis/wilayah, dan urutan Populer/Terbaru ada di layar Jelajah.
 import { useCallback, useEffect, useState } from 'react';
-import { View, ScrollView, RefreshControl, Pressable, StyleSheet, useWindowDimensions } from 'react-native';
+import { View, ScrollView, RefreshControl, Pressable, Image, StyleSheet, useWindowDimensions } from 'react-native';
 import { Feather } from '@expo/vector-icons';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Teks from '../components/Teks';
@@ -20,6 +20,7 @@ import { warna, bayangan } from '../theme';
 const JUMLAH_POPULER = 5;
 const JUMLAH_TERBARU = 5;
 const JARAK_KARTU = 12;
+const LOGO = require('../../assets/icon.png');
 
 function TombolBulat({ ikon, label, onPress, putih = false }) {
   return (
@@ -108,6 +109,11 @@ export default function BerandaScreen({ navigation }) {
       refreshControl={<RefreshControl refreshing={false} onRefresh={segarkan} tintColor={warna.primer} />}
     >
       <View style={styles.header}>
+        {/* Logo di tengah baris, tidak ikut menggeser tombol kiri dan kanan.
+            Pakai ikon app karena logo.png putih, tidak terlihat di latar putih. */}
+        <View style={styles.logoTengah} pointerEvents="none">
+          <Image source={LOGO} style={styles.logo} accessibilityLabel="Kisah & Kalender Budaya" />
+        </View>
         <TombolBulat ikon="user" label="Profil" onPress={() => navigation.navigate('ProfilTab')} />
         <View style={{ flexDirection: 'row', gap: 8 }}>
           <TombolBulat ikon="search" label="Cari kisah" onPress={() => bukaJelajah()} />
@@ -184,6 +190,8 @@ const styles = StyleSheet.create({
   latar: { flex: 1, backgroundColor: warna.putih },
   isi: { paddingHorizontal: 16, paddingBottom: 28, gap: 24 },
   header: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
+  logoTengah: { position: 'absolute', top: 0, right: 0, bottom: 0, left: 0, alignItems: 'center', justifyContent: 'center' },
+  logo: { width: 40, height: 40, borderRadius: 12 },
   tombolBulat: {
     width: 40, height: 40, borderRadius: 20, backgroundColor: warna.abuInput,
     alignItems: 'center', justifyContent: 'center',
