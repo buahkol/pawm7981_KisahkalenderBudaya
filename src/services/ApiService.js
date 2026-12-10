@@ -599,14 +599,23 @@ const ApiService = {
   async updateEvent(id, data) {
     if (USE_MOCK) {
       await jeda(500);
-      // Perubahan dari penyelenggara (bukan kurator) dicek ulang kurator; Sorotan yang berjalan dijeda
+      // Sama dengan backend: perubahan penyelenggara atas acara terbit disimpan di pending_changes,
+      // acaranya tetap tampil dengan data lama. Acara ditolak kembali in_review.
       const lama = eventsMock().find((x) => x.id === id);
-      const tinjauUlang = mockState.user?.role !== 'curator' && lama?.status !== 'in_review'
-        ? {
-          status: 'in_review', review_note: null,
-          ...(lama?.status === 'published' && lama.featured ? { featured_paused_since: keISO(new Date()) } : {}),
-        }
-        : {};
+      const kurator = mockState.user?.role === 'curator';
+      if (!kurator && lama?.status === 'published') {
+        const nilaiLama = (k) => (k === 'lat' || k === 'lon' ? lama.location?.[k] : lama[k]);
+        const gabung = { ...(lama.pending_changes || {}), ...data };
+        const beda = Object.fromEntries(Object.entries(gabung).filter(([k, v]) => v !== nilaiLama(k)));
+        const ada = Object.keys(beda).length > 0;
+        mockState.acaraDiubah[id] = {
+          ...(mockState.acaraDiubah[id] || {}), pending_changes: ada ? beda : null, review_note: null,
+          pending_since: ada ? (lama.pending_since || new Date().toISOString()) : null,
+        };
+        return eventsMock().find((x) => x.id === id);
+      }
+      const tinjauUlang = !kurator && lama?.status === 'rejected'
+        ? { status: 'in_review', review_note: null } : {};
       mockState.acaraDiubah[id] = { ...(mockState.acaraDiubah[id] || {}), ...acaraDariForm(data), ...tinjauUlang };
       return eventsMock().find((x) => x.id === id);
     }
@@ -657,9 +666,21 @@ const ApiService = {
     return kkb('/api/me/sorotan-orders', { auth: true });
   },
 
-  // Kurator: acara ajuan pengguna yang menunggu keputusan
+  // Kurator: acara baru dan perubahan acara terbit yang menunggu keputusan, paling mendesak dulu.
+  // Tiap item: review_kind 'new' | 'edit', urgency { featured, days_until, waiting_since }.
+  // Mock hanya mendahulukan Sorotan; urutan lengkap (14 hari, lama menunggu) ada di backend.
   async getEventQueue() {
-    if (USE_MOCK) { await jeda(); return { items: eventsMock().filter((e) => e.status === 'in_review') }; }
+    if (USE_MOCK) {
+      await jeda();
+      const items = eventsMock()
+        .filter((e) => e.status === 'in_review' || (e.status === 'published' && e.pending_changes))
+        .map((e) => ({
+          ...e, review_kind: e.status === 'published' ? 'edit' : 'new',
+          urgency: { featured: !!e.featured, days_until: null, waiting_since: e.pending_since || null },
+        }))
+        .sort((a, b) => Number(b.urgency.featured) - Number(a.urgency.featured));
+      return { items };
+    }
     return kkb('/api/event-queue', { auth: true });
   },
 
@@ -670,8 +691,21 @@ const ApiService = {
       if (keputusan.decision === 'rejected' && !keputusan.reason?.trim()) {
         throw new ApiError('Alasan wajib diisi saat menolak', 422);
       }
-      const perubahan = { status: keputusan.decision, review_note: keputusan.reason || null };
       const e = eventsMock().find((x) => x.id === id);
+      if (e?.status === 'published' && e.pending_changes) {
+        // Perubahan acara terbit: setuju = diterapkan, tolak = dibuang (acara tetap dengan data lama)
+        const setuju = keputusan.decision === 'published';
+        const p = { ...e.pending_changes };
+        if (setuju && keputusan.expected_attendance != null) p.expected_attendance = keputusan.expected_attendance;
+        const { lat, lon, ...lain } = p;
+        mockState.acaraDiubah[id] = {
+          ...(mockState.acaraDiubah[id] || {}),
+          ...(setuju ? { ...lain, location: { lat: lat ?? e.location?.lat, lon: lon ?? e.location?.lon } } : {}),
+          pending_changes: null, pending_since: null, review_note: setuju ? null : keputusan.reason,
+        };
+        return eventsMock().find((x) => x.id === id);
+      }
+      const perubahan = { status: keputusan.decision, review_note: keputusan.reason || null };
       if (keputusan.decision === 'published' && e?.featured_paused_since) {
         perubahan.featured_until = lanjutkanSorotan(e.featured_until, e.featured_paused_since);
         perubahan.featured_paused_since = null;

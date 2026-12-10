@@ -2,7 +2,8 @@
 //   Tambah: navigation.navigate('FormAcara')
 //           kurator -> acara langsung terbit; pengguna lain -> diajukan dan menunggu kurator
 //   Ubah  : navigation.navigate('FormAcara', { acara })
-//           kurator -> status tetap; penyelenggara -> acara dicek ulang kurator (kembali in_review)
+//           kurator -> langsung berlaku; penyelenggara -> perubahan acara terbit menunggu kurator,
+//           acaranya tetap tampil dengan data lama. Form diisi dengan perubahan yang masih menunggu.
 // Validasi di sini sama dengan aturan backend: kecamatan harus dikenal,
 // tanggal selesai tidak boleh sebelum tanggal mulai, dan koordinat wajib diisi.
 import { useState } from 'react';
@@ -21,6 +22,7 @@ import { useAuth } from '../context/AuthContext';
 import { beriTahu } from '../utils/konfirmasi';
 import { bacaKoordinat } from '../utils/lokasi';
 import { dariISO } from '../utils/tanggal';
+import { acaraDenganPerubahan } from '../utils/antreanAcara';
 import { warna } from '../theme';
 
 const POLA_TANGGAL = /^\d{4}-\d{2}-\d{2}$/;
@@ -67,7 +69,7 @@ export default function FormAcaraScreen({ route, navigation }) {
   const kurator = user?.role === 'curator';
   const modeAjukan = !modeUbah && !kurator;
   const ubahPerluTinjauan = modeUbah && !kurator; // penyelenggara mengubah acaranya sendiri
-  const [form, setForm] = useState(() => formDariAcara(acaraLama));
+  const [form, setForm] = useState(() => formDariAcara(acaraDenganPerubahan(acaraLama)));
   const [error, setError] = useState({});
   const [loading, setLoading] = useState(false);
   const ubah = (kunci, nilai) => setForm((f) => ({ ...f, [kunci]: nilai }));
@@ -122,9 +124,10 @@ export default function FormAcaraScreen({ route, navigation }) {
       };
       if (modeUbah) {
         await ApiService.updateEvent(acaraLama.id, data);
-        beriTahu('Tersimpan', ubahPerluTinjauan
-          ? 'Perubahan dikirim ke kurator. Acara tampil lagi di Kalender setelah disetujui.'
-          : 'Perubahan acara sudah disimpan.');
+        beriTahu('Tersimpan', !ubahPerluTinjauan ? 'Perubahan acara sudah disimpan.'
+          : acaraLama.status === 'published'
+            ? 'Perubahan dikirim ke kurator. Sampai disetujui, acara tetap tampil dengan data lama.'
+            : 'Perubahan dikirim ke kurator. Acara tampil di Kalender setelah disetujui.');
       } else if (modeAjukan) {
         await ApiService.submitEvent(data);
         beriTahu('Acara diajukan', 'Kurator akan meninjau acaramu. Pantau statusnya di Profil > Acara Saya.');
