@@ -17,7 +17,8 @@ import useWisata from '../utils/useWisata';
 import { warna, font, bayangan, JENIS_KISAH } from '../theme';
 
 const FILTER = [{ value: '', label: 'Semua' }, ...JENIS_KISAH];
-// Teratas = suara naik dikurangi suara turun dari pembaca
+// Populer = dibaca, disimpan dan suara pembaca; Teratas = suara naik dikurangi suara turun.
+// Di keduanya server memberi dorongan kecil untuk kisah dari penulis bertingkat Penutur ke atas.
 const URUTAN = [
   { value: 'popular', label: 'Populer' }, { value: 'newest', label: 'Terbaru' }, { value: 'top', label: 'Teratas' },
 ];

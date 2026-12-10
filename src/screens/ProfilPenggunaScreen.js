@@ -57,7 +57,8 @@ export default function ProfilPenggunaScreen({ route, navigation }) {
         <Teks tebal="semibold" ukuran={12} warna={warna.gelap}>Apa itu Euy Points?</Teks>
         <Teks ukuran={12} warna={warna.redup} style={{ lineHeight: 18 }}>
           Tiap kisah yang lolos kurasi bernilai 10 poin, ditambah suara naik dan dikurangi suara turun dari
-          pembaca. Makin tinggi poinnya, makin dipercaya penulisnya.
+          pembaca. Makin tinggi poinnya, makin dipercaya penulisnya. Kisah dari Penutur ke atas juga sedikit
+          lebih diutamakan di urutan Populer dan Teratas.
         </Teks>
         <View style={styles.tingkat}>
           {TINGKAT_EUY.map((t) => (
