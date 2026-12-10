@@ -2,7 +2,7 @@
   "expo": {
     "name": "Kisah & Kalender Budaya",
     "slug": "kisah-kalender-budaya",
-    "version": "1.0.0",
+    "version": "1.1.0",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
     "userInterfaceStyle": "light",
@@ -16,7 +16,8 @@
         "backgroundImage": "./assets/android-icon-background.png",
         "monochromeImage": "./assets/android-icon-monochrome.png"
       },
-      "package": "id.ac.itb.kisahkalenderbudaya"
+      "package": "id.ac.itb.kisahkalenderbudaya",
+      "versionCode": 2
     },
     "web": {
       "favicon": "./assets/favicon.png"
@@ -42,6 +43,12 @@
           "microphonePermission": false
         }
       ]
-    ]
+    ],
+    "extra": {
+      "eas": {
+        "projectId": "0913e39d-d570-4871-b7b0-b1820a3539c2"
+      }
+    },
+    "owner": "rafipeen"
   }
 }
