@@ -1,7 +1,8 @@
 // Pembungkus setiap layar: latar putih + jarak aman dari notch/status bar.
-// scroll=true kalau isinya panjang.
+// scroll=true kalau isinya panjang (otomatis menggulir kolom isian ke atas keyboard).
 import { ScrollView, View, StyleSheet } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import HindariKeyboard, { propsScrollKeyboard } from './HindariKeyboard';
 import { warna } from '../theme';
 
 export default function Layar({ children, scroll = false, style }) {
@@ -9,13 +10,15 @@ export default function Layar({ children, scroll = false, style }) {
   const atas = { paddingTop: insets.top + 8 };
   if (scroll) {
     return (
-      <ScrollView
-        style={styles.latar}
-        contentContainerStyle={[styles.isi, atas, style]}
-        keyboardShouldPersistTaps="handled"
-      >
-        {children}
-      </ScrollView>
+      <HindariKeyboard style={styles.latar}>
+        <ScrollView
+          style={styles.latar}
+          contentContainerStyle={[styles.isi, atas, style]}
+          {...propsScrollKeyboard}
+        >
+          {children}
+        </ScrollView>
+      </HindariKeyboard>
     );
   }
   return <View style={[styles.latar, styles.isi, atas, style]}>{children}</View>;

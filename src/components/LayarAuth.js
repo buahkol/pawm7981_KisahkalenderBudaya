@@ -1,12 +1,13 @@
 // Kerangka layar Masuk & Daftar: bagian atas navy (logo, nama, slogan) dan lembar putih
 // bersudut bulat yang menumpuk di atasnya berisi formulir (pola lembar di Detail Kisah).
 //   besar: bagian atas tinggi dengan daftar fitur (Masuk); kecil untuk Daftar (ada tombol kembali)
-import { View, Image, ScrollView, KeyboardAvoidingView, Pressable, Platform, StyleSheet, useWindowDimensions } from 'react-native';
+import { View, Image, ScrollView, Pressable, StyleSheet, useWindowDimensions } from 'react-native';
 import { Feather } from '@expo/vector-icons';
 import { StatusBar } from 'expo-status-bar';
 import { useNavigation } from '@react-navigation/native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Teks from './Teks';
+import HindariKeyboard, { propsScrollKeyboard } from './HindariKeyboard';
 import { warna } from '../theme';
 
 const logo = require('../../assets/logo.png');
@@ -23,9 +24,9 @@ export default function LayarAuth({ besar = false, kembali, judul, subjudul, chi
   const navigation = useNavigation();
 
   return (
-    <KeyboardAvoidingView style={styles.latar} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
+    <HindariKeyboard style={styles.latar}>
       <StatusBar style="light" />
-      <ScrollView contentContainerStyle={{ flexGrow: 1 }} keyboardShouldPersistTaps="handled" bounces={false}>
+      <ScrollView contentContainerStyle={{ flexGrow: 1 }} {...propsScrollKeyboard} bounces={false}>
         <View style={[styles.atas, { paddingTop: insets.top + 16, minHeight: besar ? Math.min(height * 0.44, 380) : undefined }]}>
           {/* Hiasan riak di pojok kanan atas, senada dengan layar pembuka */}
           <View pointerEvents="none" style={[styles.riak, { width: 360, height: 360, borderRadius: 180, top: -150, right: -130 }]} />
@@ -70,7 +71,7 @@ export default function LayarAuth({ besar = false, kembali, judul, subjudul, chi
           {children}
         </View>
       </ScrollView>
-    </KeyboardAvoidingView>
+    </HindariKeyboard>
   );
 }
 

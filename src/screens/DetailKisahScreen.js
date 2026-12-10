@@ -18,6 +18,7 @@ import Panel from '../components/Panel';
 import KartuTempat from '../components/KartuTempat';
 import { LABEL_SETEMPAT, KETERANGAN_SETEMPAT } from '../components/BarisKisah';
 import Input from '../components/Input';
+import HindariKeyboard, { propsScrollKeyboard } from '../components/HindariKeyboard';
 import { LencanaEuy } from '../components/LencanaEuy';
 import FotoProfil from '../components/FotoProfil';
 import { Memuat, PesanError } from '../components/Status';
@@ -196,7 +197,8 @@ export default function DetailKisahScreen({ route, navigation }) {
   const paragraf = (kisah.body || '').split(/\n\s*\n/).map((x) => x.trim()).filter(Boolean);
 
   return (
-    <ScrollView style={styles.latar} contentContainerStyle={{ paddingBottom: 32 }} keyboardShouldPersistTaps="handled">
+    <HindariKeyboard style={styles.latar}>
+    <ScrollView style={styles.latar} contentContainerStyle={{ paddingBottom: 32 }} {...propsScrollKeyboard}>
       {/* Foto hero penuh; tanpa foto tetap blok navy */}
       <View style={[styles.hero, { height: 320 + insets.top, paddingTop: insets.top + 8 }]}>
         {/* Tanpa foto: ikon jenis samar di latar navy; tertutup sendiri kalau fotonya ada */}
@@ -346,6 +348,7 @@ export default function DetailKisahScreen({ route, navigation }) {
         )}
       </View>
     </ScrollView>
+    </HindariKeyboard>
   );
 }
 
